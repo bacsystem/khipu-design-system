@@ -73,3 +73,16 @@ test("el comentario de especificidad dice la verdad: pointer en :where() (0), no
   assert.match(BASE, /not-allowed. suma la de su `:is\(\.\.\.\)` \(0,1,0\)/);
   assert.doesNotMatch(BASE, /siempre le gana. Deshabilitado/);
 });
+
+// Sin pointer-events-none un deshabilitado recibe el :hover del mouse: su fondo no debe cambiar. Un enlace con buttonVariants no tiene :enabled, así que se usa not-disabled:.
+const HOVER_SUELTO = /(^|[\s"`])(dark:)?hover:/;
+
+test("el hover de las recetas de botón y de buttonVariants solo vale con el control habilitado (not-disabled:hover:)", () => {
+  const sueltos = leer("src/lib/estilos.ts")
+    .split("\n")
+    .filter((l) => !l.trimStart().startsWith("//") && (l.includes("DESHABILITADO") || l.includes("disabled:cursor-not-allowed")) && !l.includes("const DESHABILITADO ="))
+    .filter((l) => HOVER_SUELTO.test(l));
+  assert.deepEqual(sueltos.map((l) => l.slice(0, 60)), [], "recetas con un hover: que también aplica a un deshabilitado");
+  assert.doesNotMatch(leer("src/components/ui/button.tsx"), HOVER_SUELTO, "buttonVariants tiene un hover: que también aplica a un deshabilitado");
+  assert.match(leer("src/components/ui/button.tsx"), /not-disabled:hover:bg-primary\/90/);
+});
