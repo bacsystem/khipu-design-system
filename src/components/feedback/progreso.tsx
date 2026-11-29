@@ -29,23 +29,37 @@ const COLOR_TRAZO: Record<TonoProgreso, string> = {
  * Barra de progreso lineal. `valor` en `0–100`; omítelo (o pásalo `null`) para el estado indeterminado
  * (subida de certificado, envío por lotes) — un tramo que barre el track en vez de un ancho fijo.
  * `etiqueta` + `mostrarValor` arman la fila "Subiendo certificado.p12… 64 %"; sin ninguna de las dos es solo la barra.
+ *
+ * Accesibilidad: `textoAccesible` es lo que anuncia el lector de pantalla en lugar del porcentaje («12 de 30 documentos»): base-ui lo recibe como `getAriaValueText`, y sin él se anuncia el
+ * porcentaje. `nombreAccesible` pone el `aria-label` cuando no hay una `etiqueta` visible que dé el nombre. El `<span role="presentation">` que base-ui pone en el valor se conserva.
  */
 export function ProgresoLineal({
   valor,
   tono = "primary",
   etiqueta,
   mostrarValor = true,
+  textoAccesible,
+  nombreAccesible,
   className,
 }: {
   valor?: number | null;
   tono?: TonoProgreso;
   etiqueta?: ReactNode;
   mostrarValor?: boolean;
+  /** Lo que anuncia el lector de pantalla en vez del porcentaje (`aria-valuetext`). Sin él se anuncia el porcentaje. */
+  textoAccesible?: string;
+  /** Nombre accesible (`aria-label`) cuando no hay una `etiqueta` visible que lo dé. */
+  nombreAccesible?: string;
   className?: string;
 }) {
   const indeterminado = valor == null;
   return (
-    <ProgressPrimitive.Root value={valor ?? null} className={cn("grid gap-1.5", className)}>
+    <ProgressPrimitive.Root
+      value={valor ?? null}
+      getAriaValueText={textoAccesible === undefined ? undefined : () => textoAccesible}
+      aria-label={nombreAccesible}
+      className={cn("grid gap-1.5", className)}
+    >
       {etiqueta || (mostrarValor && !indeterminado) ? (
         <div className="flex items-center justify-between gap-2">
           {etiqueta ? <ProgressPrimitive.Label className="text-control font-medium text-foreground">{etiqueta}</ProgressPrimitive.Label> : <span />}
