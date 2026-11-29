@@ -216,7 +216,8 @@
   }
   /*
    * El preflight de Tailwind 4 deja `cursor: default` en los botones (y un `<a>` sin href tampoco lo cambia): todo lo que se pulsa lo recupera acá, una sola vez, en la capa base y sin clase por clase.
-   * `:where()` mantiene la especificidad en cero: una clase de componente (`cursor-not-allowed`, `cursor-text`) o una utilidad siempre le gana. Deshabilitado, `not-allowed`.
+   * El grupo de `pointer` va en `:where()` (especificidad cero) y el de `not-allowed` suma la de su `:is(...)` (0,1,0): ambos siguen por debajo de una clase de componente o utilidad, que están en una capa posterior.
+   * El `<input role="combobox">` (Combobox, Autocomplete) queda fuera: es un campo de texto y conserva el cursor de texto. Deshabilitado, `not-allowed`.
    */
   :where(
     button,
@@ -233,7 +234,7 @@
     [role="radio"],
     [role="checkbox"],
     [role="switch"],
-    [role="combobox"]
+    [role="combobox"]:not(input)
   ) {
     cursor: pointer;
   }
@@ -250,7 +251,7 @@
     [role="radio"],
     [role="checkbox"],
     [role="switch"],
-    [role="combobox"]
+    [role="combobox"]:not(input)
   ):is(:disabled, [aria-disabled="true"], [data-disabled]) {
     cursor: not-allowed;
   }

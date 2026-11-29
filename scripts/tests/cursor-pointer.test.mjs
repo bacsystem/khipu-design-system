@@ -20,7 +20,7 @@ function selectoresCon(valor) {
   return m[1].replace(/\s+/g, " ");
 }
 
-const PULSABLES = ['button', 'summary', 'select', 'a[href]', '[role="button"]', '[role="tab"]', '[role="menuitem"]', '[role="option"]', '[role="radio"]', '[role="checkbox"]', '[role="switch"]', '[role="combobox"]'];
+const PULSABLES = ['button', 'summary', 'select', 'a[href]', '[role="button"]', '[role="tab"]', '[role="menuitem"]', '[role="option"]', '[role="radio"]', '[role="checkbox"]', '[role="switch"]', '[role="combobox"]:not(input)'];
 const DESHABILITABLES = PULSABLES.filter((s) => s !== "summary" && s !== "a[href]");
 
 test("la capa base pone cursor: pointer en todo lo que se pulsa", () => {
@@ -51,4 +51,25 @@ test("los ítems de menú, select, combobox, autocomplete y selector de contexto
   const item = select.slice(select.indexOf('data-slot="select-item"'), select.indexOf("{...props}", select.indexOf('data-slot="select-item"')));
   assert.doesNotMatch(item, /cursor-default/);
   assert.match(item, /cursor-pointer data-disabled:cursor-not-allowed/);
+});
+
+test("el <input role=combobox> (Combobox, Autocomplete) conserva el cursor de texto: el combobox pulsable excluye a los input, y CAMPO lleva cursor-text", () => {
+  for (const valor of ["pointer", "not-allowed"]) assert.match(selectoresCon(valor), /\[role="combobox"\]:not\(input\)/, `cursor: ${valor} toca los input role=combobox`);
+  assert.match(leer("src/lib/estilos.ts").match(/export const CAMPO =\s*"([^"]*)"/)?.[1] ?? "", /(^| )cursor-text( |$)/, "CAMPO no lleva cursor-text");
+});
+
+test("un deshabilitado no lleva pointer-events-none (Button, recetas de acción, ítems de Menu y Select): sin eso `not-allowed` nunca se vería ni el navegador mostraría el title con el motivo", () => {
+  const estilos = leer("src/lib/estilos.ts");
+  assert.match(estilos, /const DESHABILITADO = "disabled:cursor-not-allowed disabled:opacity-60";/);
+  assert.doesNotMatch(estilos.replace(/\/\/[^\n]*/g, ""), /disabled:pointer-events-none/, "una receta de estilos.ts sigue con disabled:pointer-events-none");
+  for (const archivo of ["src/components/ui/button.tsx", "src/components/ui/menu.tsx", "src/components/ui/select.tsx"]) {
+    assert.doesNotMatch(leer(archivo).replace(/aria-disabled:pointer-events-none/g, ""), /(^|[\s"`])(data-)?disabled:pointer-events-none/, `${archivo} sigue con disabled:pointer-events-none`);
+  }
+  // Un enlace con aria-disabled (no tiene :disabled) sí lo lleva.
+  assert.match(leer("src/components/ui/button.tsx"), /aria-disabled:pointer-events-none/);
+});
+
+test("el comentario de especificidad dice la verdad: pointer en :where() (0), not-allowed suma la de su :is()", () => {
+  assert.match(BASE, /not-allowed. suma la de su `:is\(\.\.\.\)` \(0,1,0\)/);
+  assert.doesNotMatch(BASE, /siempre le gana. Deshabilitado/);
 });
