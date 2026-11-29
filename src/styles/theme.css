@@ -214,6 +214,47 @@
   h3 {
     @apply font-heading;
   }
+  /*
+   * El preflight de Tailwind 4 deja `cursor: default` en los botones (y un `<a>` sin href tampoco lo cambia): todo lo que se pulsa lo recupera acá, una sola vez, en la capa base y sin clase por clase.
+   * El grupo de `pointer` va en `:where()` (especificidad cero) y el de `not-allowed` suma la de su `:is(...)` (0,1,0): ambos siguen por debajo de una clase de componente o utilidad, que están en una capa posterior.
+   * El `<input role="combobox">` (Combobox, Autocomplete) queda fuera: es un campo de texto y conserva el cursor de texto. Deshabilitado, `not-allowed`.
+   */
+  :where(
+    button,
+    summary,
+    select,
+    a[href],
+    input:is([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="file"]),
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="menuitemcheckbox"],
+    [role="menuitemradio"],
+    [role="option"],
+    [role="radio"],
+    [role="checkbox"],
+    [role="switch"],
+    [role="combobox"]:not(input)
+  ) {
+    cursor: pointer;
+  }
+  :where(
+    button,
+    select,
+    input:is([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="file"]),
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="menuitemcheckbox"],
+    [role="menuitemradio"],
+    [role="option"],
+    [role="radio"],
+    [role="checkbox"],
+    [role="switch"],
+    [role="combobox"]:not(input)
+  ):is(:disabled, [aria-disabled="true"], [data-disabled]) {
+    cursor: not-allowed;
+  }
 }
 
 /*

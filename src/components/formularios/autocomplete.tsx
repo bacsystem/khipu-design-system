@@ -47,7 +47,7 @@ export function Autocomplete({
                 <AutocompletePrimitive.Item
                   key={item}
                   value={item}
-                  className="relative flex w-full cursor-default items-center rounded-md px-2 py-1.5 text-control font-medium outline-none select-none data-highlighted:bg-accent/70 data-highlighted:text-accent-foreground"
+                  className="relative flex w-full cursor-pointer data-disabled:cursor-not-allowed items-center rounded-md px-2 py-1.5 text-control font-medium outline-none select-none data-highlighted:bg-accent/70 data-highlighted:text-accent-foreground"
                 >
                   {item}
                 </AutocompletePrimitive.Item>

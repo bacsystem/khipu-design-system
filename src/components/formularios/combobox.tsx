@@ -67,7 +67,7 @@ export function Combobox({
                 <ComboboxPrimitive.Item
                   key={item.value}
                   value={item}
-                  className="relative flex w-full cursor-default items-center gap-2 rounded-md py-1.5 pr-8 pl-2 text-control font-medium outline-none select-none data-highlighted:bg-accent/70 data-highlighted:text-accent-foreground"
+                  className="relative flex w-full cursor-pointer data-disabled:cursor-not-allowed items-center gap-2 rounded-md py-1.5 pr-8 pl-2 text-control font-medium outline-none select-none data-highlighted:bg-accent/70 data-highlighted:text-accent-foreground"
                 >
                   <span className="grid min-w-0 flex-1">
                     <span className="truncate">{item.label}</span>
