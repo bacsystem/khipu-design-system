@@ -84,7 +84,7 @@ export function SelectorContexto({
           <SelectPrimitive.Item
             key={item.id}
             value={item.id}
-            className="relative flex w-full cursor-default items-center gap-2.5 rounded-md py-1.5 pr-8 pl-2 outline-none select-none data-highlighted:bg-accent/70 data-highlighted:text-accent-foreground"
+            className="relative flex w-full cursor-pointer data-disabled:cursor-not-allowed items-center gap-2.5 rounded-md py-1.5 pr-8 pl-2 outline-none select-none data-highlighted:bg-accent/70 data-highlighted:text-accent-foreground"
           >
             <Avatar item={item} activo={item.id === activo?.id} />
             <div className="min-w-0 flex-1 overflow-hidden">

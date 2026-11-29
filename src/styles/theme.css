@@ -214,6 +214,46 @@
   h3 {
     @apply font-heading;
   }
+  /*
+   * El preflight de Tailwind 4 deja `cursor: default` en los botones (y un `<a>` sin href tampoco lo cambia): todo lo que se pulsa lo recupera acá, una sola vez, en la capa base y sin clase por clase.
+   * `:where()` mantiene la especificidad en cero: una clase de componente (`cursor-not-allowed`, `cursor-text`) o una utilidad siempre le gana. Deshabilitado, `not-allowed`.
+   */
+  :where(
+    button,
+    summary,
+    select,
+    a[href],
+    input:is([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="file"]),
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="menuitemcheckbox"],
+    [role="menuitemradio"],
+    [role="option"],
+    [role="radio"],
+    [role="checkbox"],
+    [role="switch"],
+    [role="combobox"]
+  ) {
+    cursor: pointer;
+  }
+  :where(
+    button,
+    select,
+    input:is([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="file"]),
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="menuitemcheckbox"],
+    [role="menuitemradio"],
+    [role="option"],
+    [role="radio"],
+    [role="checkbox"],
+    [role="switch"],
+    [role="combobox"]
+  ):is(:disabled, [aria-disabled="true"], [data-disabled]) {
+    cursor: not-allowed;
+  }
 }
 
 /*
