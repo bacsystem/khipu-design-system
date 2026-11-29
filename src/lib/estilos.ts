@@ -36,13 +36,13 @@ const DESHABILITADO = "disabled:cursor-not-allowed disabled:opacity-60";
 
 // ── Acciones de página: top bar, barra de filtros, acciones sueltas en tarjetas, alertas o estados vacíos ──
 // La principal es casi negra (primary) en claro y casi blanca en oscuro: el color de la paleta vive en superficies, no en botones.
-export const ACCION_PRINCIPAL = `inline-flex h-control items-center gap-1.5 rounded-full bg-primary px-4 text-control font-semibold whitespace-nowrap text-primary-foreground shadow-xs ${TRANSICION_CONTROL} hover:bg-primary/85 ${FOCO} ${PRESION} ${DESHABILITADO}`;
+export const ACCION_PRINCIPAL = `inline-flex h-control items-center gap-1.5 rounded-full bg-primary px-4 text-control font-semibold whitespace-nowrap text-primary-foreground shadow-xs ${TRANSICION_CONTROL} not-disabled:hover:bg-primary/85 ${FOCO} ${PRESION} ${DESHABILITADO}`;
 /**
  * Acción flotante redonda (la de `BarraInferior`): 56 px, un solo icono. Es la única receta de acción **sin** `h-control` a propósito (no forma fila con
  * otros controles): con `ACCION_PRINCIPAL` + `size-14`, en Tailwind v4 gana `h-control` y el botón mide 56×34 en vez de un círculo.
  */
-export const ACCION_FLOTANTE = `inline-flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ${TRANSICION_CONTROL} hover:bg-primary/85 ${FOCO} ${PRESION} ${DESHABILITADO}`;
-export const ACCION_SECUNDARIA = `inline-flex h-control items-center gap-1.5 rounded-full bg-card px-3.5 text-control font-medium whitespace-nowrap text-foreground ring-1 ring-border ${TRANSICION_CONTROL} hover:bg-secondary ${FOCO} ${PRESION} ${DESHABILITADO}`;
+export const ACCION_FLOTANTE = `inline-flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ${TRANSICION_CONTROL} not-disabled:hover:bg-primary/85 ${FOCO} ${PRESION} ${DESHABILITADO}`;
+export const ACCION_SECUNDARIA = `inline-flex h-control items-center gap-1.5 rounded-full bg-card px-3.5 text-control font-medium whitespace-nowrap text-foreground ring-1 ring-border ${TRANSICION_CONTROL} not-disabled:hover:bg-secondary ${FOCO} ${PRESION} ${DESHABILITADO}`;
 // Select, buscador y refrescar de una barra de filtros: la misma altura que las acciones de arriba.
 export const CONTROL_FILTRO = "h-control rounded-full border border-border bg-card text-control font-medium text-foreground";
 /**
@@ -59,7 +59,7 @@ export const SEGMENTADO = `inline-flex min-h-control w-fit flex-nowrap items-cen
  * la caja segmentada de `Tabs` y `TabsRuta` se desplaza en horizontal (`overflow-x-auto`) y recorta también en vertical.
  */
 export const SEGMENTO_BASE =
-  "relative inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-control font-medium whitespace-nowrap text-muted-foreground transition-colors duration-(--duracion-rapida) ease-salida outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-active:text-foreground aria-[current=page]:text-foreground [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+  "relative inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-control font-medium whitespace-nowrap text-muted-foreground transition-colors duration-(--duracion-rapida) ease-salida outline-none not-disabled:hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-active:text-foreground aria-[current=page]:text-foreground [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
 // El segmento activo se marca con `data-active` (base-ui) o con `aria-current="page"` (un enlace a la vista actual).
 // En oscuro el activo usa `input` (blanco translúcido): `card` es más oscuro que `secondary` y el activo se hundiría.
 export const SEGMENTO = `${SEGMENTO_BASE} data-active:bg-card data-active:shadow-sm dark:data-active:bg-input aria-[current=page]:bg-card aria-[current=page]:shadow-sm dark:aria-[current=page]:bg-input`;
@@ -70,7 +70,7 @@ export const SEGMENTO = `${SEGMENTO_BASE} data-active:bg-card data-active:shadow
  * la fila es `overflow-x-auto` y recorta también en vertical, y un anillo con separación se cortaría.
  */
 export const PESTANA_LINEA_BASE =
-  "inline-flex h-10 items-center gap-1.5 px-1 text-control font-medium whitespace-nowrap text-muted-foreground transition-colors duration-(--duracion-rapida) ease-salida outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+  "inline-flex h-10 items-center gap-1.5 px-1 text-control font-medium whitespace-nowrap text-muted-foreground transition-colors duration-(--duracion-rapida) ease-salida outline-none not-disabled:hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
 /** Contador de una pestaña (`Tabs`, `TabsRuta`): cada una le añade su estado activo. */
 export const CONTADOR_PESTANA = "rounded-full bg-secondary px-1.5 py-px text-etiqueta font-semibold text-muted-foreground tabular-nums";
 
@@ -96,9 +96,9 @@ export const SELECT_NATIVO =
 
 // Un deshabilitado NO lleva pointer-events-none (igual que ui/button.tsx): con él `cursor-not-allowed` nunca se vería y el navegador no mostraría su `title`, que es donde el portal dice por qué
 // está bloqueado. Un enlace con `aria-disabled` sí lo lleva (no tiene `:disabled`).
-export const BOTON_PRIMARIO = `inline-flex h-control items-center justify-center gap-1.5 rounded-full bg-primary px-4 text-control font-semibold text-primary-foreground shadow-xs ${TRANSICION_CONTROL} hover:bg-primary/85 ${FOCO} ${PRESION} ${DESHABILITADO}`;
-export const BOTON_SECUNDARIO = `inline-flex h-control items-center justify-center gap-1.5 rounded-full bg-card px-4 text-control font-medium text-foreground ring-1 ring-border ${TRANSICION_CONTROL} hover:bg-secondary ${FOCO} ${PRESION} ${DESHABILITADO}`;
-export const BOTON_DESTRUCTIVO = `inline-flex h-control items-center justify-center gap-1.5 rounded-full bg-destructive px-4 text-control font-semibold text-destructive-foreground shadow-xs ${TRANSICION_CONTROL} hover:bg-destructive/90 ${FOCO} ${PRESION} ${DESHABILITADO}`;
+export const BOTON_PRIMARIO = `inline-flex h-control items-center justify-center gap-1.5 rounded-full bg-primary px-4 text-control font-semibold text-primary-foreground shadow-xs ${TRANSICION_CONTROL} not-disabled:hover:bg-primary/85 ${FOCO} ${PRESION} ${DESHABILITADO}`;
+export const BOTON_SECUNDARIO = `inline-flex h-control items-center justify-center gap-1.5 rounded-full bg-card px-4 text-control font-medium text-foreground ring-1 ring-border ${TRANSICION_CONTROL} not-disabled:hover:bg-secondary ${FOCO} ${PRESION} ${DESHABILITADO}`;
+export const BOTON_DESTRUCTIVO = `inline-flex h-control items-center justify-center gap-1.5 rounded-full bg-destructive px-4 text-control font-semibold text-destructive-foreground shadow-xs ${TRANSICION_CONTROL} not-disabled:hover:bg-destructive/90 ${FOCO} ${PRESION} ${DESHABILITADO}`;
 
 // El pie de diálogo, PanelLateral, TarjetaPaso y Drawer ya no tiene una altura propia: usa los mismos botones.
 /** @deprecated Desde 0.2.0 es igual a `BOTON_PRIMARIO`. Se conserva para no romper imports. */
@@ -114,10 +114,10 @@ export const ROTULO = "text-etiqueta font-semibold uppercase tracking-[0.04em] t
 // ── Tablas ──
 // Acciones de la barra que aparece al seleccionar filas en `TablaDatos` (barra oscura: `foreground` de fondo).
 /** Botón de acción masiva: píldora clara sobre la barra oscura de selección. */
-export const ACCION_MASIVA = `inline-flex h-control items-center gap-1.5 rounded-full px-3 text-control font-medium whitespace-nowrap text-background/90 ${TRANSICION_CONTROL} hover:bg-background/12 hover:text-background focus-visible:ring-2 focus-visible:ring-acento focus-visible:outline-none ${DESHABILITADO}`;
+export const ACCION_MASIVA = `inline-flex h-control items-center gap-1.5 rounded-full px-3 text-control font-medium whitespace-nowrap text-background/90 ${TRANSICION_CONTROL} not-disabled:hover:bg-background/12 not-disabled:hover:text-background focus-visible:ring-2 focus-visible:ring-acento focus-visible:outline-none ${DESHABILITADO}`;
 /** Acción masiva destructiva (anular, eliminar). La barra invierte el tema (oscura en claro, clara en oscuro), así que el rojo
  * también: rosa claro sobre la barra oscura (9.2:1) y rojo oscuro sobre la clara (6.2:1). Hex a propósito: no hay token invertido. */
-export const ACCION_MASIVA_PELIGRO = `inline-flex h-control items-center gap-1.5 rounded-full px-3 text-control font-medium whitespace-nowrap text-[#ff9fb0] ${TRANSICION_CONTROL} hover:bg-[#ff9fb0]/15 focus-visible:ring-2 focus-visible:ring-acento focus-visible:outline-none dark:text-[#a3263c] dark:hover:bg-[#a3263c]/10 ${DESHABILITADO}`;
+export const ACCION_MASIVA_PELIGRO = `inline-flex h-control items-center gap-1.5 rounded-full px-3 text-control font-medium whitespace-nowrap text-[#ff9fb0] ${TRANSICION_CONTROL} not-disabled:hover:bg-[#ff9fb0]/15 focus-visible:ring-2 focus-visible:ring-acento focus-visible:outline-none dark:text-[#a3263c] dark:not-disabled:hover:bg-[#a3263c]/10 ${DESHABILITADO}`;
 
 // Celda de cabecera de la tabla estándar (`TableHead`). `patrones/pie-tabla` la re-exporta para no romper a quien la importa desde allí.
 export const CABECERA_TABLA = `h-auto px-3 pt-2.5 pb-1 ${ROTULO}`;

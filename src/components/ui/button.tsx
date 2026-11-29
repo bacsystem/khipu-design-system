@@ -7,19 +7,19 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
+        default: "bg-primary text-primary-foreground shadow-xs not-disabled:hover:bg-primary/90",
         outline:
-          "border-border bg-card hover:bg-secondary hover:text-foreground aria-expanded:bg-secondary aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+          "border-border bg-card not-disabled:hover:bg-secondary not-disabled:hover:text-foreground aria-expanded:bg-secondary aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:not-disabled:hover:bg-input/50",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+          "bg-secondary text-secondary-foreground not-disabled:hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+          "not-disabled:hover:bg-muted not-disabled:hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:not-disabled:hover:bg-muted/50",
         destructive:
-          "bg-destructive-suave text-destructive-texto hover:bg-[color-mix(in_oklch,var(--destructive-suave),var(--destructive)_12%)] focus-visible:ring-destructive/40",
+          "bg-destructive-suave text-destructive-texto not-disabled:hover:bg-[color-mix(in_oklch,var(--destructive-suave),var(--destructive)_12%)] focus-visible:ring-destructive/40",
         // Acción secundaria con presencia: relleno tintado (`accent`) y texto de acento. Entre `ghost`/`outline` y `default`.
         suave:
-          "bg-accent text-accent-foreground hover:bg-[color-mix(in_oklch,var(--accent),var(--accent-foreground)_8%)] aria-expanded:bg-accent aria-expanded:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+          "bg-accent text-accent-foreground not-disabled:hover:bg-[color-mix(in_oklch,var(--accent),var(--accent-foreground)_8%)] aria-expanded:bg-accent aria-expanded:text-accent-foreground",
+        link: "text-primary underline-offset-4 not-disabled:hover:underline",
       },
       // Todos los tamaños miden h-control (34 px, la altura única de control, §4): cambian el padding y el texto, no la altura.
       // `xs`/`icon-xs` son la excepción: solo van DENTRO de otro control (un copiar dentro de un input), nunca en una fila.
