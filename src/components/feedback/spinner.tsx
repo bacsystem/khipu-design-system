@@ -17,16 +17,19 @@ const TAMANOS = {
  */
 export function Spinner({
   tamano = "default",
+  etiqueta = "Cargando",
   className,
   ...props
 }: {
   tamano?: keyof typeof TAMANOS;
+  /** El nombre accesible del indicador (`aria-label`); por defecto «Cargando» (pásalo traducido en otro idioma). */
+  etiqueta?: string;
   className?: string;
 } & Omit<SVGProps<SVGSVGElement>, "className">) {
   return (
     <CircleNotchIcon weight="bold"
       role="status"
-      aria-label="Cargando"
+      aria-label={etiqueta}
       className={cn("animate-spin text-current", TAMANOS[tamano], className)}
       {...props}
     />

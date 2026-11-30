@@ -14,11 +14,15 @@ import { cn } from "@/lib/utils";
 export function BotonCopiar({
   texto,
   titulo = "Copiar",
+  textoCopiado = "Copiado",
   etiqueta = false,
   className,
 }: {
   texto: string;
+  /** El nombre del botón («Copiar»); también es el texto visible con `etiqueta`. */
   titulo?: string;
+  /** Lo que dice el botón durante el segundo y medio tras copiar («Copiado»). */
+  textoCopiado?: string;
   etiqueta?: boolean;
   className?: string;
 }) {
@@ -28,7 +32,7 @@ export function BotonCopiar({
     <button
       type="button"
       title={titulo}
-      aria-label={copiado ? "Copiado" : titulo}
+      aria-label={copiado ? textoCopiado : titulo}
       onClick={async (e) => {
         e.stopPropagation();
         try {
@@ -57,7 +61,7 @@ export function BotonCopiar({
           {copiado ? <CheckIcon weight="bold" className="size-3.5 text-success-foreground" /> : <CopyIcon weight="bold" className="size-3.5" />}
         </m.span>
       </AnimatePresence></MovimientoLocal>
-      {etiqueta ? (copiado ? "Copiado" : "Copiar") : null}
+      {etiqueta ? (copiado ? textoCopiado : titulo) : null}
     </button>
   );
 }

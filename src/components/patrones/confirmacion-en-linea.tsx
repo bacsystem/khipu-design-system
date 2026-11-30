@@ -28,12 +28,15 @@ export function ConfirmacionEnLinea({
   pregunta,
   confirmar,
   icon: Icon = ProhibitIcon,
+  textoCancelar = "Cancelar",
   onConfirmar,
 }: {
   etiqueta: string;
   pregunta: string;
   confirmar: string;
   icon?: IconoComponente;
+  /** El texto del botón que cierra la pregunta sin hacer nada; por defecto «Cancelar» (pásalo traducido en otro idioma). */
+  textoCancelar?: string;
   onConfirmar: () => Promise<string | null | void>;
 }) {
   const [abierto, setAbierto] = useState(false);
@@ -65,7 +68,7 @@ export function ConfirmacionEnLinea({
                 {confirmar}
               </button>
               <button type="button" disabled={pendiente} onClick={() => setAbierto(false)} className={ACCION_SECUNDARIA}>
-                Cancelar
+                {textoCancelar}
               </button>
             </m.div>
           ) : (
