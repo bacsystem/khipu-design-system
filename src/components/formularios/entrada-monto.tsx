@@ -20,6 +20,7 @@ export function EntradaMonto({
   moneda = "PEN",
   monedas = ["PEN", "USD"],
   onMoneda,
+  etiquetaMoneda = "Moneda",
   disabled,
   className,
 }: {
@@ -29,6 +30,8 @@ export function EntradaMonto({
   moneda?: string;
   monedas?: string[];
   onMoneda?: (m: string) => void;
+  /** El nombre accesible del selector de moneda; por defecto «Moneda». */
+  etiquetaMoneda?: string;
   /** Las dos variantes miden h-control (altura única de control); se conserva por compatibilidad. Igual que StepperNumerico. */
   variante?: "filtro" | "campo";
   disabled?: boolean;
@@ -61,7 +64,7 @@ export function EntradaMonto({
       />
       {monedas.length > 1 && onMoneda ? (
         <select
-          aria-label="Moneda"
+          aria-label={etiquetaMoneda}
           value={moneda}
           disabled={disabled}
           onChange={(e) => onMoneda(e.target.value)}

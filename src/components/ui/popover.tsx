@@ -49,11 +49,14 @@ function PopoverHeader({
   titulo,
   descripcion,
   conCierre = true,
+  etiquetaCerrar = "Cerrar",
   className,
 }: {
   titulo: ReactNode;
   descripcion?: ReactNode;
   conCierre?: boolean;
+  /** El nombre accesible del botón de cerrar (con `conCierre`); por defecto «Cerrar». */
+  etiquetaCerrar?: string;
   className?: string;
 }) {
   return (
@@ -63,7 +66,7 @@ function PopoverHeader({
         {descripcion ? <PopoverPrimitive.Description className="mt-0.5 text-control text-muted-foreground">{descripcion}</PopoverPrimitive.Description> : null}
       </div>
       {conCierre ? (
-        <PopoverClose aria-label="Cerrar" className={cn(OBJETIVO_TACTIL, "shrink-0 rounded p-0.5 text-muted-foreground/70 transition-colors hover:bg-secondary hover:text-foreground")}>
+        <PopoverClose aria-label={etiquetaCerrar} className={cn(OBJETIVO_TACTIL, "shrink-0 rounded p-0.5 text-muted-foreground/70 transition-colors hover:bg-secondary hover:text-foreground")}>
           <XIcon weight="bold" className="size-3.5" />
         </PopoverClose>
       ) : null}

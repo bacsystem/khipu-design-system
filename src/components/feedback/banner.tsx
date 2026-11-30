@@ -24,6 +24,7 @@ export function Banner({
   children,
   accion,
   onCerrar,
+  etiquetaCerrar = "Cerrar aviso",
   icon,
   className,
 }: {
@@ -31,6 +32,8 @@ export function Banner({
   children: ReactNode;
   accion?: ReactNode;
   onCerrar?: () => void;
+  /** El nombre accesible del botón de cerrar (con `onCerrar`); por defecto «Cerrar aviso». */
+  etiquetaCerrar?: string;
   icon?: IconoComponente;
   className?: string;
 }) {
@@ -42,7 +45,7 @@ export function Banner({
       {accion ? <div className="shrink-0">{accion}</div> : null}
       {onCerrar ? (
         // La X mide 18 px y su halo táctil sobresale 13 px: `ml-0.5` suma 2 px al `gap-3` (12) para que el halo no tape la acción.
-        <button type="button" onClick={onCerrar} aria-label="Cerrar aviso" className={cn(OBJETIVO_TACTIL, "ml-0.5 shrink-0 rounded p-0.5 opacity-70 transition-opacity hover:opacity-100")}>
+        <button type="button" onClick={onCerrar} aria-label={etiquetaCerrar} className={cn(OBJETIVO_TACTIL, "ml-0.5 shrink-0 rounded p-0.5 opacity-70 transition-opacity hover:opacity-100")}>
           <XIcon weight="bold" className="size-3.5" />
         </button>
       ) : null}

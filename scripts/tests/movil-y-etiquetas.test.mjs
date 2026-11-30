@@ -153,7 +153,7 @@ test("el halo táctil de la X del Banner no tapa la acción de al lado", () => {
   const banner = leer("src/components/feedback/banner.tsx");
   const px = (paso) => Number(paso) * 4;
   const gap = px(banner.match(/role=\{tono === "error"[^>]*className=\{cn\("flex items-center gap-([\d.]+)/)?.[1]);
-  const boton = banner.match(/aria-label="Cerrar aviso" className=\{cn\(OBJETIVO_TACTIL, "([^"]*)"/)?.[1] ?? "";
+  const boton = banner.match(/aria-label=\{etiquetaCerrar\} className=\{cn\(OBJETIVO_TACTIL, "([^"]*)"/)?.[1] ?? "";
   const margen = px(boton.match(/(?:^| )ml-([\d.]+)/)?.[1] ?? 0);
   const relleno = px(boton.match(/(?:^| )p-([\d.]+)/)?.[1]);
   const icono = px(banner.match(/<XIcon weight="bold" className="size-([\d.]+)"/)?.[1]);
