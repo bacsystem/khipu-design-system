@@ -5,11 +5,8 @@ import type { IconoComponente } from "@/lib/iconos";
 import { AnimatePresence, m } from "motion/react";
 import { useState, useTransition } from "react";
 import { MovimientoLocal } from "@/components/movimiento";
+import { ACCION_SECUNDARIA, BOTON_DESTRUCTIVO } from "@/lib/estilos";
 import { CURVA_SALIDA, DURACION } from "@/lib/movimiento";
-import { cn } from "@/lib/utils";
-
-const ACCION =
-  "inline-flex h-control items-center gap-1 rounded-lg px-2.5 text-control font-medium whitespace-nowrap transition-colors duration-(--duracion-rapida) ease-salida disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60";
 
 // La acción sale hacia la izquierda y la confirmación entra desde la derecha (y al revés al cancelar).
 const CAMBIO = {
@@ -22,6 +19,9 @@ const CAMBIO = {
 /**
  * Acción irreversible confirmada en línea (sin diálogo): "Revocar" → "¿Revocar de forma permanente? [Sí, revocar] [Cancelar]".
  * `onConfirmar` puede devolver un mensaje de error para mostrarlo debajo.
+ *
+ * El disparador es el mismo botón neutro que las demás acciones de una fila (`ACCION_SECUNDARIA`, `h-control`, con su ícono): el rojo no se gasta en un botón que solo abre la
+ * pregunta. El rojo queda en el botón que confirma (`BOTON_DESTRUCTIVO`); «Cancelar» vuelve a ser neutro.
  */
 export function ConfirmacionEnLinea({
   etiqueta,
@@ -60,17 +60,17 @@ export function ConfirmacionEnLinea({
           {abierto ? (
             <m.div key="confirmar" {...CAMBIO} className="flex items-center justify-end gap-1">
               <span className="mr-1 text-etiqueta text-muted-foreground">{pregunta}</span>
-              <button type="button" disabled={pendiente} onClick={ejecutar} className={cn(ACCION, "bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90")}>
+              <button type="button" disabled={pendiente} onClick={ejecutar} className={BOTON_DESTRUCTIVO}>
                 {pendiente ? <ArrowClockwiseIcon weight="bold" className="size-3.5 animate-spin" /> : <Icon className="size-3.5" />}
                 {confirmar}
               </button>
-              <button type="button" disabled={pendiente} onClick={() => setAbierto(false)} className={cn(ACCION, "border border-border bg-card text-foreground shadow-xs hover:bg-secondary")}>
+              <button type="button" disabled={pendiente} onClick={() => setAbierto(false)} className={ACCION_SECUNDARIA}>
                 Cancelar
               </button>
             </m.div>
           ) : (
             <m.div key="accion" {...CAMBIO}>
-              <button type="button" onClick={() => setAbierto(true)} className={cn(ACCION, "text-destructive-texto hover:bg-destructive-suave")}>
+              <button type="button" onClick={() => setAbierto(true)} className={ACCION_SECUNDARIA}>
                 <Icon className="size-3.5" />
                 {etiqueta}
               </button>
