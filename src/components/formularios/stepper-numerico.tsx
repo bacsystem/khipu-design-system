@@ -57,7 +57,8 @@ export function StepperNumerico({
   const sumando = typeof paso === "number" && Number.isFinite(paso) && paso > 0 ? paso : 1;
   const actual = valorFinito(valor);
   const negativo = admiteNegativos(min);
-  const texto = (v: number | null) => textoConDecimales(v, { minimos: 0, maximos: dec });
+  // Lo que se ve, `aria-valuenow`, `aria-valuetext` y las flechas siguen la misma regla: el valor ya ajustado a `decimales` (con 0, 2.7 es 2: se trunca, como en `ajustarDecimal`).
+  const texto = (v: number | null) => textoConDecimales(v === null ? null : ajustarDecimal(v, dec), { minimos: 0, maximos: dec });
   const campo = useRef<HTMLInputElement>(null);
   const puntero = useRef<string | undefined>(undefined);
   const [escrito, setEscrito] = useState(texto(actual));

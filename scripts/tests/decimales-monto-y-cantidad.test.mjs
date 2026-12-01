@@ -190,6 +190,18 @@ test("StepperNumerico muestra el valor completo, sin cortarlo a 3 decimales ni r
   assert.match(stepper, /aria-valuenow=\{actual === null \? undefined : ajustarDecimal\(actual, dec\)\}/);
 });
 
+test("con `decimales={0}` un valor no entero del padre se ve, se anuncia y se mueve con la misma regla (se trunca): 2.7 es 2", () => {
+  const marcado = html(StepperNumerico, { ...CANTIDAD, valor: 2.7, decimales: 0 });
+  assert.equal(visto(marcado), "2");
+  assert.match(marcado, /aria-valuenow="2"/);
+  assert.match(marcado, /aria-valuetext="2"/);
+  // ↑ desde lo que se ve (2) da 3: cambia lo visible.
+  assert.equal(moverValor(ajustarDecimal(2.7, 0), 1, { decimales: 0 }), 3);
+  assert.match(stepper, /textoConDecimales\(v === null \? null : ajustarDecimal\(v, dec\), \{ minimos: 0, maximos: dec \}\)/);
+  // Con decimales no pasa nada raro: 2.7 con 1 decimal se ve 2.7.
+  assert.equal(visto(html(StepperNumerico, { ...CANTIDAD, valor: 2.7, decimales: 1 })), "2.7");
+});
+
 test("el texto editable de una cantidad no es nunca «5e-7»: al teclear un dígito más no se convierte en 571", () => {
   const editable = textoConDecimales(5e-7, { minimos: 0, maximos: 10 });
   assert.equal(editable, "0.0000005");
