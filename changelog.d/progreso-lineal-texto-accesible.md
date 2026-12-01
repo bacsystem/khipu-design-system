@@ -1,2 +1,0 @@
-### Added
-- **`ProgresoLineal`** (`feedback/progreso`): las props opcionales `textoAccesible` y `nombreAccesible`. `textoAccesible` es lo que anuncia el lector de pantalla en lugar del porcentaje («12 de 30 documentos»): se pasa a la raíz de base-ui como `getAriaValueText` (antes no había cómo, y se anunciaba «0 %»); sin él se anuncia el porcentaje como hasta ahora. `nombreAccesible` pone el `aria-label` cuando no hay una `etiqueta` visible que dé el nombre. El `<span role="presentation">` que base-ui pone en el valor se conserva.
