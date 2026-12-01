@@ -12,6 +12,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import {
   acotarAlMinimo,
   acotarDecimales,
+  cambioAlSalir,
+  enfocaAlPulsar,
   admiteNegativos,
   ajustarDecimal,
   interpretarEntrada,
@@ -175,7 +177,17 @@ test("StepperNumerico muestra el valor completo, sin cortarlo a 3 decimales ni r
   assert.equal(caso(0.1 + 0.2), "0.3", "un resto de coma flotante del padre no se ve");
   assert.equal(caso(1180.5), "1180.5");
   assert.equal(caso(1500), "1500", "sin separador de miles");
-  assert.match(html(StepperNumerico, { ...CANTIDAD, valor: 0.1 + 0.2 }), /aria-valuenow="0\.30000000000000004"|aria-valuenow="0\.3"/);
+  // Lo que lee el lector de pantalla es lo que se ve: `aria-valuenow` redondeado a `decimales` y `aria-valuetext` con el mismo texto, nunca «0.30000000000000004» ni «1e-7».
+  const aria = (valor) => {
+    const marcado = html(StepperNumerico, { ...CANTIDAD, valor });
+    return { ahora: marcado.match(/aria-valuenow="([^"]*)"/)?.[1], texto: marcado.match(/aria-valuetext="([^"]*)"/)?.[1] };
+  };
+  assert.deepEqual(aria(0.1 + 0.2), { ahora: "0.3", texto: "0.3" });
+  assert.deepEqual(aria(1e-7), { ahora: "1e-7", texto: "0.0000001" });
+  assert.deepEqual(aria(2.5), { ahora: "2.5", texto: "2.5" });
+  assert.deepEqual(aria(null), { ahora: undefined, texto: undefined });
+  assert.match(stepper, /aria-valuetext=\{actual === null \? undefined : texto\(actual\)\}/);
+  assert.match(stepper, /aria-valuenow=\{actual === null \? undefined : ajustarDecimal\(actual, dec\)\}/);
 });
 
 test("el texto editable de una cantidad no es nunca «5e-7»: al teclear un dígito más no se convierte en 571", () => {
@@ -202,7 +214,6 @@ test("StepperNumerico: el campo es de texto con rol spinbutton, y los botones ll
 
 test("StepperNumerico: el foco vuelve al campo tras pulsar ± (mousedown sin quitárselo, y focus al pulsar), Inicio/Fin y Mayús/Alt con las flechas", () => {
   assert.equal([...stepper.matchAll(/onMouseDown=\{\(e\) => e\.preventDefault\(\)\}/g)].length, 2, "los dos botones");
-  assert.match(stepper, /campo\.current\?\.focus\(\);\s*mover\(direccion\)/);
   assert.match(stepper, /e\.key === "Home" && min !== undefined/);
   assert.match(stepper, /e\.key === "End" && max !== undefined/);
   assert.match(stepper, /pasoConModificadores\(sumando, \{ shift: e\.shiftKey, alt: e\.altKey \}\)/);
@@ -210,6 +221,18 @@ test("StepperNumerico: el foco vuelve al campo tras pulsar ± (mousedown sin qui
   assert.equal(pasoConModificadores(1, { shift: true }), 10);
   assert.equal(pasoConModificadores(1, { alt: true }), 0.1);
   assert.equal(moverValor(2, 1, { paso: pasoConModificadores(1, { alt: true }), decimales: 10 }), 2.1);
+});
+
+test("con el dedo o un lápiz, pulsar ± no le da el foco al campo (abriría el teclado en cada toque); con un mouse sí", () => {
+  assert.equal(enfocaAlPulsar("mouse"), true);
+  assert.equal(enfocaAlPulsar(undefined), true);
+  assert.equal(enfocaAlPulsar("touch"), false);
+  assert.equal(enfocaAlPulsar("pen"), false);
+  // Los dos botones guardan el tipo de puntero en `pointerdown` y `pulsar` lo consulta antes de enfocar.
+  assert.equal([...stepper.matchAll(/onPointerDown=\{\(e\) => \{\s*puntero\.current = e\.pointerType;\s*\}\}/g)].length, 2);
+  assert.match(stepper, /if \(enfocaAlPulsar\(puntero\.current\)\) campo\.current\?\.focus\(\);\s*mover\(direccion\);/);
+  // El foco que se mantiene (mousedown sin quitárselo) no depende del tipo de puntero.
+  assert.equal([...stepper.matchAll(/onMouseDown=\{\(e\) => e\.preventDefault\(\)\}/g)].length, 2);
 });
 
 test("el ancho del campo no depende de `field-sizing`: `size` sigue al texto con un mínimo de 3", () => {
@@ -226,7 +249,19 @@ test("al salir del campo, un valor por debajo de `min` vuelve a `min`", () => {
   assert.equal(acotarAlMinimo(0, 0), 0);
   assert.equal(acotarAlMinimo(null, 0), null, "vacío sigue vacío");
   assert.equal(acotarAlMinimo(-3, undefined), -3);
-  assert.match(stepper, /acotarAlMinimo\(actual, min\)/);
+  // Lo que se confirma al salir: `min` si quedó por debajo y nada si no hay nada que cambiar.
+  assert.equal(cambioAlSalir(-3, 0), 0);
+  assert.equal(cambioAlSalir(2, 0), undefined);
+  assert.equal(cambioAlSalir(0, 0), undefined);
+  assert.equal(cambioAlSalir(null, 0), undefined);
+  assert.equal(cambioAlSalir(-3, undefined), undefined);
+  // El componente confirma lo que devuelve (si se descarta el resultado, un valor por debajo de `min` se queda).
+  assert.match(stepper, /const cambio = cambioAlSalir\(actual, min\);\s*if \(cambio !== undefined\) confirmar\(cambio\);/);
+});
+
+test("el componente toma la regla de negativos de `admiteNegativos(min)` (no un valor fijo)", () => {
+  assert.match(stepper, /const negativo = admiteNegativos\(min\);/);
+  assert.match(stepper, /interpretarEntrada\(e\.target\.value, \{ decimales: dec, max, negativo \}\)/);
 });
 
 test("negativos: la misma regla al teclear y al pulsar ↓ (se admiten solo sin `min` o con `min` negativo)", () => {

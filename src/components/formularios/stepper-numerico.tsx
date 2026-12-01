@@ -2,7 +2,7 @@
 
 import { MinusIcon, PlusIcon } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
-import { acotarAlMinimo, acotarDecimales, admiteNegativos, esNormalizacionDelTexto, interpretarEntrada, moverValor, pasoConModificadores, textoConDecimales, valorFinito } from "@/lib/decimal";
+import { acotarDecimales, admiteNegativos, ajustarDecimal, cambioAlSalir, enfocaAlPulsar, esNormalizacionDelTexto, interpretarEntrada, moverValor, pasoConModificadores, textoConDecimales, valorFinito } from "@/lib/decimal";
 import { cn } from "@/lib/utils";
 
 // Las dos variantes miden h-control (altura única de control); `variante` se conserva por compatibilidad.
@@ -59,6 +59,7 @@ export function StepperNumerico({
   const negativo = admiteNegativos(min);
   const texto = (v: number | null) => textoConDecimales(v, { minimos: 0, maximos: dec });
   const campo = useRef<HTMLInputElement>(null);
+  const puntero = useRef<string | undefined>(undefined);
   const [escrito, setEscrito] = useState(texto(actual));
   const [editando, setEditando] = useState(false);
   // Último valor que este campo comunicó: si `valor` es otro, vino de fuera y el texto se rehace.
@@ -80,9 +81,9 @@ export function StepperNumerico({
   const mover = (direccion: 1 | -1, p = sumando) => ir(moverValor(actual, direccion, { paso: p, min, max, decimales: dec }));
   const alMinimo = actual !== null && min !== undefined && actual <= min;
   const alMaximo = actual !== null && max !== undefined && actual >= max;
-  // Un clic en ± no le quita el foco al campo (`onMouseDown`) y, si no lo tenía, se lo da: así ↑/↓ siguen respondiendo tras usar los botones.
+  // Un clic en ± no le quita el foco al campo (`onMouseDown`) y, si no lo tenía, se lo da: así ↑/↓ siguen respondiendo tras usar los botones. Con el dedo o un lápiz no: abriría el teclado en cada toque.
   const pulsar = (direccion: 1 | -1) => {
-    campo.current?.focus();
+    if (enfocaAlPulsar(puntero.current)) campo.current?.focus();
     mover(direccion);
   };
 
@@ -95,6 +96,9 @@ export function StepperNumerico({
         disabled={disabled || alMinimo}
         tabIndex={-1}
         onMouseDown={(e) => e.preventDefault()}
+        onPointerDown={(e) => {
+          puntero.current = e.pointerType;
+        }}
         onClick={() => pulsar(-1)}
         className={cn(
           "flex shrink-0 items-center justify-center text-muted-foreground transition-colors outline-none hover:bg-secondary hover:text-foreground focus-visible:bg-secondary disabled:pointer-events-none disabled:opacity-40",
@@ -110,7 +114,8 @@ export function StepperNumerico({
         role="spinbutton"
         inputMode={dec === 0 ? "numeric" : "decimal"}
         autoComplete="off"
-        aria-valuenow={actual ?? undefined}
+        aria-valuenow={actual === null ? undefined : ajustarDecimal(actual, dec)}
+        aria-valuetext={actual === null ? undefined : texto(actual)}
         aria-valuemin={min}
         aria-valuemax={max}
         // El ancho sigue al texto sin depender de una propiedad CSS que no todos los navegadores tienen: `size` son caracteres.
@@ -141,8 +146,8 @@ export function StepperNumerico({
         }}
         onBlur={() => {
           setEditando(false);
-          const acotado = acotarAlMinimo(actual, min);
-          if (acotado !== actual) confirmar(acotado);
+          const cambio = cambioAlSalir(actual, min);
+          if (cambio !== undefined) confirmar(cambio);
         }}
         className="min-w-12 max-w-40 bg-transparent text-center text-campo md:text-control font-semibold text-foreground tabular-nums outline-none disabled:cursor-not-allowed disabled:opacity-60"
       />
@@ -153,6 +158,9 @@ export function StepperNumerico({
         disabled={disabled || alMaximo}
         tabIndex={-1}
         onMouseDown={(e) => e.preventDefault()}
+        onPointerDown={(e) => {
+          puntero.current = e.pointerType;
+        }}
         onClick={() => pulsar(1)}
         className={cn(
           "flex shrink-0 items-center justify-center text-muted-foreground transition-colors outline-none hover:bg-secondary hover:text-foreground focus-visible:bg-secondary disabled:pointer-events-none disabled:opacity-40",

@@ -123,6 +123,20 @@ export function acotarAlMinimo(valor: number | null, min: number | undefined): n
   return valor !== null && min !== undefined && valor < min ? min : valor;
 }
 
+/** Lo que hay que confirmar al salir del campo: `min` si el valor quedó por debajo, y `undefined` si no hay nada que cambiar. */
+export function cambioAlSalir(valor: number | null, min: number | undefined): number | null | undefined {
+  const acotado = acotarAlMinimo(valor, min);
+  return acotado !== valor ? acotado : undefined;
+}
+
+/**
+ * Si pulsar un botón ± le da el foco al campo: con un mouse sí (↑/↓ siguen respondiendo), con el dedo o un lápiz no, porque en el móvil abriría el teclado en cada toque.
+ * `pointerType` es el del `pointerdown` del botón; sin dato se trata como mouse.
+ */
+export function enfocaAlPulsar(pointerType: string | undefined): boolean {
+  return pointerType !== "touch" && pointerType !== "pen";
+}
+
 /** El paso de las flechas con modificadores, como en un campo numérico nativo: Mayús lo multiplica por 10 y Alt lo divide entre 10. */
 export function pasoConModificadores(paso: number, { shift = false, alt = false }: { shift?: boolean; alt?: boolean }): number {
   return shift ? paso * 10 : alt ? paso / 10 : paso;
