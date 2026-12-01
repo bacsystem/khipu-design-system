@@ -20,8 +20,12 @@ export function limpiarTextoDecimal(crudo: string, negativo = false): string {
   return signo + crudo.replace(PERMITIDOS, "");
 }
 
-/** Texto limpio → número, o `null` si no hay ningún dígito («», «-», «.»). No redondea ni acota. */
-export function parsearDecimal(texto: string, decimales = 2): number | null {
+/**
+ * Texto limpio → número, o `null` si no hay ningún dígito («», «-», «.»). No redondea ni acota.
+ * `comaEsMiles`: si una coma suelta seguida de exactamente 3 dígitos (con parte entera de 1–3 dígitos que no empieza por 0) es de miles («1,180» = 1180). Por defecto lo es solo con menos de 3
+ * decimales; `EntradaMonto` lo pasa siempre en `true`, porque es dinero y sin foco muestra la coma como separador de miles («1,180.00»), aunque admita hasta 10 decimales.
+ */
+export function parsearDecimal(texto: string, decimales = 2, { comaEsMiles }: { comaEsMiles?: boolean } = {}): number | null {
   const negativo = texto.trimStart().startsWith("-");
   const cuerpo = texto.replace(PERMITIDOS, "");
   if (!/\d/.test(cuerpo)) return null;
@@ -33,7 +37,7 @@ export function parsearDecimal(texto: string, decimales = 2): number | null {
   const mezcla = punto >= 0 && coma >= 0;
   let entero: string;
   let fraccion: string;
-  const miles = !mezcla && !repetido && ultimo >= 0 && (sep === "," || decimales === 0) && decimales < 3 && /^[1-9]\d{0,2}$/.test(cuerpo.slice(0, ultimo)) && /^\d{3}$/.test(cuerpo.slice(ultimo + 1));
+  const miles = !mezcla && !repetido && ultimo >= 0 && (sep === "," || decimales === 0) && (comaEsMiles ?? decimales < 3) && /^[1-9]\d{0,2}$/.test(cuerpo.slice(0, ultimo)) && /^\d{3}$/.test(cuerpo.slice(ultimo + 1));
   if (ultimo < 0 || (repetido && !mezcla) || miles) {
     entero = cuerpo.replace(/[.,]/g, "");
     fraccion = "";
@@ -45,13 +49,26 @@ export function parsearDecimal(texto: string, decimales = 2): number | null {
   return Number.isFinite(n) ? (negativo ? -n : n) : null;
 }
 
-/** Redondea a `decimales` (0 = entero: se trunca, como las unidades) y acota a `max` (en cada cambio). */
+/** Cuántos decimales tiene el texto más corto de `n` (`0.1 + 0.2` tiene 17), sin notación exponencial: `5e-7` tiene 7. */
+function decimalesDe(n: number): number {
+  const m = /^(\d+)(?:\.(\d+))?(?:e([+-]\d+))?$/.exec(String(Math.abs(n)));
+  if (!m) return Number.POSITIVE_INFINITY;
+  return Math.max(0, (m[2]?.length ?? 0) - Number(m[3] ?? 0));
+}
+
+/**
+ * Redondea a `decimales` (0 = entero: se trunca, como las unidades) y acota a `max` (en cada cambio).
+ * Un número que ya tiene a lo más `decimales` decimales se devuelve tal cual: multiplicar por 10^decimales y dividir redondea en coma flotante y, con 10 decimales, deja 262144.03 en
+ * 262144.0300000001. Solo cuando tiene más se redondea, y el resultado pasa por `toFixed` para quedar en el double más cercano al decimal redondeado.
+ */
 export function ajustarDecimal(n: number, decimales: number, max?: number): number {
+  const acotar = (r: number) => (max !== undefined ? Math.min(max, r) : r);
+  if (decimales === 0) return acotar(Math.trunc(n));
+  if (!Number.isFinite(n) || decimalesDe(n) <= decimales) return acotar(n);
   const f = 10 ** decimales;
-  // Con muchos decimales y muchos enteros (12 enteros y 10 decimales) `n * f` pasa de 2^53 y redondear multiplicando pierde cifras: el número ya no tiene más precisión que esa y se deja tal cual.
-  if (decimales > 0 && Math.abs(n) * f > Number.MAX_SAFE_INTEGER) return max !== undefined ? Math.min(max, n) : n;
-  const r = decimales === 0 ? Math.trunc(n) : Math.round((n + Number.EPSILON * Math.sign(n)) * f) / f;
-  return max !== undefined ? Math.min(max, r) : r;
+  // Con muchos enteros y muchos decimales `n * f` pasa de 2^53 y multiplicar pierde cifras: se redondea el texto.
+  const r = Math.abs(n) * f > Number.MAX_SAFE_INTEGER ? n : Math.round((n + Number.EPSILON * Math.sign(n)) * f) / f;
+  return acotar(Number(r.toFixed(decimales)));
 }
 
 /** Número → texto normalizado de un campo (punto decimal, sin ceros de relleno): 12.5, 3, «» si no hay valor. */
@@ -64,9 +81,9 @@ export function textoDeDecimal(valor: number | null): string {
  * el texto con el tope (así lo que se ve es lo que se envía, también con Enter sin salir del campo). El redondeo a
  * `decimales` no reescribe el texto mientras se teclea: se normaliza al salir.
  */
-export function interpretarEntrada(crudo: string, { decimales, max, negativo = false }: { decimales: number; max?: number; negativo?: boolean }): { texto: string; valor: number | null } {
+export function interpretarEntrada(crudo: string, { decimales, max, negativo = false, comaEsMiles }: { decimales: number; max?: number; negativo?: boolean; comaEsMiles?: boolean }): { texto: string; valor: number | null } {
   const limpio = limpiarTextoDecimal(crudo, negativo);
-  const n = parsearDecimal(limpio, decimales);
+  const n = parsearDecimal(limpio, decimales, { comaEsMiles });
   if (n === null) return { texto: limpio, valor: null };
   const valor = ajustarDecimal(n, decimales, max);
   return { texto: max !== undefined && max >= 0 && n > max ? textoDeDecimal(valor) : limpio, valor };
@@ -76,8 +93,8 @@ export function interpretarEntrada(crudo: string, { decimales, max, negativo = f
  * Con el foco puesto, ¿es `valor` solo la normalización de lo que el campo comunicó (el padre guarda `v ?? 0`, redondea o
  * acota igual)? Entonces el texto no se toca: borrar no deja «0» ni teclear «7» deja «07». Si no lo es, vino de fuera y se aplica.
  */
-export function esNormalizacionDelTexto(texto: string, valor: number | null, { decimales, max }: { decimales: number; max?: number }): boolean {
-  const n = parsearDecimal(texto, decimales);
+export function esNormalizacionDelTexto(texto: string, valor: number | null, { decimales, max, comaEsMiles }: { decimales: number; max?: number; comaEsMiles?: boolean }): boolean {
+  const n = parsearDecimal(texto, decimales, { comaEsMiles });
   if (n === null) return valor === null || valor === 0;
   return valor === ajustarDecimal(n, decimales, max);
 }
@@ -85,9 +102,30 @@ export function esNormalizacionDelTexto(texto: string, valor: number | null, { d
 /** Lo más que SUNAT admite en un monto, un precio o una cantidad: hasta 10 decimales (`An..12,10`). */
 export const MAXIMO_DE_DECIMALES = 10;
 
-/** Una cantidad de decimales válida: entera, entre 0 y `MAXIMO_DE_DECIMALES`. */
-export function acotarDecimales(decimales: number): number {
-  return Math.min(MAXIMO_DE_DECIMALES, Math.max(0, Math.trunc(decimales)));
+/** Una cantidad de decimales válida: entera, entre 0 y `MAXIMO_DE_DECIMALES`. Si no es un número (`NaN`), `siNoEsNumero` (2 por defecto): `toLocaleString` lanza con un `NaN`. */
+export function acotarDecimales(decimales: number, siNoEsNumero = 2): number {
+  const d = Number.isFinite(decimales) ? Math.trunc(decimales) : siNoEsNumero;
+  return Math.min(MAXIMO_DE_DECIMALES, Math.max(0, d));
+}
+
+/** Un valor que el campo puede mostrar y operar: un número finito; `null` si no (un `NaN` del padre no entra al campo). */
+export function valorFinito(valor: number | null | undefined): number | null {
+  return typeof valor === "number" && Number.isFinite(valor) ? valor : null;
+}
+
+/** Los negativos se admiten solo si no hay `min` o `min` es negativo: la misma regla al teclear y al pulsar ↓. */
+export function admiteNegativos(min: number | undefined): boolean {
+  return min === undefined || min < 0;
+}
+
+/** Al salir de un campo con `min`: el valor, o `min` si quedó por debajo. */
+export function acotarAlMinimo(valor: number | null, min: number | undefined): number | null {
+  return valor !== null && min !== undefined && valor < min ? min : valor;
+}
+
+/** El paso de las flechas con modificadores, como en un campo numérico nativo: Mayús lo multiplica por 10 y Alt lo divide entre 10. */
+export function pasoConModificadores(paso: number, { shift = false, alt = false }: { shift?: boolean; alt?: boolean }): number {
+  return shift ? paso * 10 : alt ? paso / 10 : paso;
 }
 
 /**

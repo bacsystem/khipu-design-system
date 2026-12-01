@@ -141,6 +141,5 @@ test("EntradaDecimal: texto crudo, inputMode decimal/numeric, h-control vía CAM
 
 test("EntradaMonto ya no quita las comas: usa el mismo parser que EntradaDecimal", () => {
   assert.doesNotMatch(monto, /replace\(\/\[\^\\d\.\]\/g/);
-  assert.match(monto, /parsearDecimal\(limpio, maximos\)/);
-  assert.match(monto, /ajustarDecimal\(/);
+  assert.match(monto, /interpretarEntrada\(e\.target\.value, \{ decimales: maximos/);
 });

@@ -1,8 +1,8 @@
 "use client";
 
 import { MinusIcon, PlusIcon } from "@phosphor-icons/react";
-import { useState } from "react";
-import { acotarDecimales, esNormalizacionDelTexto, interpretarEntrada, moverValor, textoDeDecimal } from "@/lib/decimal";
+import { useRef, useState } from "react";
+import { acotarAlMinimo, acotarDecimales, admiteNegativos, esNormalizacionDelTexto, interpretarEntrada, moverValor, pasoConModificadores, textoConDecimales, valorFinito } from "@/lib/decimal";
 import { cn } from "@/lib/utils";
 
 // Las dos variantes miden h-control (altura única de control); `variante` se conserva por compatibilidad.
@@ -12,10 +12,11 @@ const TAMANOS = {
 } as const;
 
 /**
- * Cantidad numérica con +/− (ítems de una línea, plazos en días, cupos). El valor se escribe directo o se pisa
- * con las flechas (los botones o ↑/↓ en el campo); `min`/`max` deshabilitan el botón correspondiente al llegar al límite.
- * Acepta `,` o `.` como decimal con las mismas reglas que `EntradaDecimal` («1,5» = 1.5; «1.180,50» = 1180.5), conserva hasta `decimales` decimales
- * (10 por defecto, lo que SUNAT admite en una cantidad) y muestra el valor completo, sin cortarlo ni rellenarlo: lo que se ve es lo que `onCambio` entrega.
+ * Cantidad numérica con +/− (ítems de una línea, plazos en días, cupos). El valor se escribe directo o se pisa con las flechas: los botones, o en el campo ↑/↓ (Mayús ×10, Alt ÷10) e
+ * Inicio/Fin (llevan a `min`/`max`); `min`/`max` deshabilitan el botón correspondiente al llegar al límite. Tras pulsar un botón el foco queda en el campo.
+ * Acepta `,` o `.` como decimal con las mismas reglas que `EntradaDecimal` («1,5» = 1.5; «1.180,50» = 1180.5; con `decimales >= 3` una coma seguida de 3 dígitos es decimal, «1,500» = 1.5),
+ * conserva hasta `decimales` decimales (10 por defecto, lo que SUNAT admite en una cantidad; para conteos enteros —días, cupos— usa `decimales={0}`) y muestra el valor completo, sin cortarlo
+ * ni rellenarlo y sin separador de miles: lo que se ve es lo que `onCambio` entrega. Un `number` guarda unas 15 a 17 cifras significativas: con más no cabe.
  * Mide h-control como cualquier otro control; `variante` ya no cambia la altura.
  */
 export function StepperNumerico({
@@ -52,38 +53,49 @@ export function StepperNumerico({
   className?: string;
 }) {
   const t = TAMANOS[variante];
-  const dec = acotarDecimales(decimales);
-  const sumando = typeof paso === "number" && paso > 0 ? paso : 1;
-  const [texto, setTexto] = useState(textoDeDecimal(valor));
+  const dec = acotarDecimales(decimales, 10);
+  const sumando = typeof paso === "number" && Number.isFinite(paso) && paso > 0 ? paso : 1;
+  const actual = valorFinito(valor);
+  const negativo = admiteNegativos(min);
+  const texto = (v: number | null) => textoConDecimales(v, { minimos: 0, maximos: dec });
+  const campo = useRef<HTMLInputElement>(null);
+  const [escrito, setEscrito] = useState(texto(actual));
   const [editando, setEditando] = useState(false);
   // Último valor que este campo comunicó: si `valor` es otro, vino de fuera y el texto se rehace.
-  const [comunicado, setComunicado] = useState(valor);
-  if (editando && valor !== comunicado) {
-    setComunicado(valor);
-    if (!esNormalizacionDelTexto(texto, valor, { decimales: dec, max })) setTexto(textoDeDecimal(valor));
+  const [comunicado, setComunicado] = useState(actual);
+  if (editando && actual !== comunicado) {
+    setComunicado(actual);
+    if (!esNormalizacionDelTexto(escrito, actual, { decimales: dec, max })) setEscrito(texto(actual));
   }
-  const mostrado = editando ? texto : textoDeDecimal(valor);
+  const mostrado = editando ? escrito : texto(actual);
 
   const confirmar = (v: number | null) => {
     setComunicado(v);
     onCambio(v);
   };
-  const mover = (direccion: 1 | -1) => {
-    const siguiente = moverValor(valor, direccion, { paso: sumando, min, max, decimales: dec });
-    setTexto(textoDeDecimal(siguiente));
+  const ir = (siguiente: number) => {
+    setEscrito(texto(siguiente));
     confirmar(siguiente);
   };
-  const alMinimo = valor !== null && min !== undefined && valor <= min;
-  const alMaximo = valor !== null && max !== undefined && valor >= max;
+  const mover = (direccion: 1 | -1, p = sumando) => ir(moverValor(actual, direccion, { paso: p, min, max, decimales: dec }));
+  const alMinimo = actual !== null && min !== undefined && actual <= min;
+  const alMaximo = actual !== null && max !== undefined && actual >= max;
+  // Un clic en ± no le quita el foco al campo (`onMouseDown`) y, si no lo tenía, se lo da: así ↑/↓ siguen respondiendo tras usar los botones.
+  const pulsar = (direccion: 1 | -1) => {
+    campo.current?.focus();
+    mover(direccion);
+  };
 
   return (
     <div className={cn("inline-flex w-fit items-stretch overflow-hidden rounded-full border border-input bg-card focus-within:border-acento-texto focus-within:ring-3 focus-within:ring-acento/55 dark:focus-within:border-acento dark:focus-within:ring-acento/25", t.grupo, className)}>
       <button
         type="button"
         aria-label={etiquetaDisminuir}
+        aria-controls={id}
         disabled={disabled || alMinimo}
         tabIndex={-1}
-        onClick={() => mover(-1)}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => pulsar(-1)}
         className={cn(
           "flex shrink-0 items-center justify-center text-muted-foreground transition-colors outline-none hover:bg-secondary hover:text-foreground focus-visible:bg-secondary disabled:pointer-events-none disabled:opacity-40",
           t.boton,
@@ -92,43 +104,56 @@ export function StepperNumerico({
         <MinusIcon weight="bold" className="size-3.5" />
       </button>
       <input
+        ref={campo}
         id={id}
         type="text"
         role="spinbutton"
         inputMode={dec === 0 ? "numeric" : "decimal"}
         autoComplete="off"
-        aria-valuenow={valor ?? undefined}
+        aria-valuenow={actual ?? undefined}
         aria-valuemin={min}
         aria-valuemax={max}
+        // El ancho sigue al texto sin depender de una propiedad CSS que no todos los navegadores tienen: `size` son caracteres.
+        size={Math.max(3, mostrado.length)}
         value={mostrado}
         disabled={disabled}
         onFocus={() => {
-          setTexto(textoDeDecimal(valor));
-          setComunicado(valor);
+          setEscrito(texto(actual));
+          setComunicado(actual);
           setEditando(true);
         }}
         onChange={(e) => {
-          const { texto: nuevo, valor: n } = interpretarEntrada(e.target.value, { decimales: dec, max });
-          setTexto(nuevo);
+          const { texto: nuevo, valor: n } = interpretarEntrada(e.target.value, { decimales: dec, max, negativo });
+          setEscrito(nuevo);
           confirmar(n);
         }}
         onKeyDown={(e) => {
-          if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
-          e.preventDefault();
-          mover(e.key === "ArrowUp" ? 1 : -1);
+          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+            e.preventDefault();
+            mover(e.key === "ArrowUp" ? 1 : -1, pasoConModificadores(sumando, { shift: e.shiftKey, alt: e.altKey }));
+          } else if (e.key === "Home" && min !== undefined) {
+            e.preventDefault();
+            ir(min);
+          } else if (e.key === "End" && max !== undefined) {
+            e.preventDefault();
+            ir(max);
+          }
         }}
         onBlur={() => {
           setEditando(false);
-          if (valor !== null && min !== undefined && valor < min) confirmar(min);
+          const acotado = acotarAlMinimo(actual, min);
+          if (acotado !== actual) confirmar(acotado);
         }}
-        className="min-w-12 max-w-40 field-sizing-content bg-transparent text-center text-campo md:text-control font-semibold text-foreground tabular-nums outline-none disabled:cursor-not-allowed disabled:opacity-60"
+        className="min-w-12 max-w-40 bg-transparent text-center text-campo md:text-control font-semibold text-foreground tabular-nums outline-none disabled:cursor-not-allowed disabled:opacity-60"
       />
       <button
         type="button"
         aria-label={etiquetaAumentar}
+        aria-controls={id}
         disabled={disabled || alMaximo}
         tabIndex={-1}
-        onClick={() => mover(1)}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => pulsar(1)}
         className={cn(
           "flex shrink-0 items-center justify-center text-muted-foreground transition-colors outline-none hover:bg-secondary hover:text-foreground focus-visible:bg-secondary disabled:pointer-events-none disabled:opacity-40",
           t.boton,
