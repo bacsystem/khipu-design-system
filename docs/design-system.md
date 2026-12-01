@@ -474,6 +474,13 @@ Para un aviso corto que pide una decisión (la sesión está por finalizar, la s
 - **Vista previa XML/CDR** (`comprobantes/vista-previa.tsx`): pestañas XML/CDR, `formatearXml()`, botón "Descargar XML/ZIP".
 - **Hash / UUID**: mono, `truncate` con `title` completo; ids acortados a 8 caracteres en listados.
 
+### Código QR (`patrones/codigo-qr`)
+`CodigoQR({ valor, etiqueta, tamano = 192, nivelCorreccion = "M", className })` dibuja el QR de `valor` (p. ej. la URI `otpauth://totp/…` del enrolamiento de 2FA) como un `<svg role="img" aria-label={etiqueta}>` en línea: sin canvas, sin red y sin `"use client"`, así que se pinta igual desde un Server Component. La matriz la calcula [`uqr`](https://github.com/unjs/uqr) (sin dependencias) y sale en un solo `<path>` (una tira por racha de módulos de cada fila) con `shape-rendering="crispEdges"`; `tamano` es el lado en px con la zona de silencio incluida.
+- **Colores:** fondo `fill-codigo-foreground` y módulos `fill-codigo`, el par de los bloques de código, claro / casi negro **en los dos temas y en todas las paletas** (lo mide `check:contraste`). Un lector espera módulos oscuros sobre claro: con `card`/`foreground` el QR se invertiría en oscuro y muchos lectores no lo leen. No lleva colores fijos.
+- **Zona de silencio:** los 4 módulos claros que pide la norma van dentro del SVG (`ZONA_SILENCIO_QR`), así que no hace falta padding alrededor ni importa el fondo de la tarjeta.
+- **Corrección:** `M` (15 %) por defecto; `Q`/`H` si va a imprimirse o lleva logo encima. Más corrección da más módulos (una URI `otpauth` de ~110 caracteres: versión 7 con `M`, 10 con `H`).
+- Helpers puros: `matrizQR(valor, nivel)` (`{ modulos, version, lado }`, zona incluida) y `rutaModulosQR(modulos)`. Lo fija `scripts/tests/codigo-qr.test.mjs` (forma, buscadores, zona de silencio, formato decodificado con su BCH y determinismo).
+
 ---
 
 ## 17. Navegación pública y auth

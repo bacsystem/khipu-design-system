@@ -1,9 +1,10 @@
-import { CheckCircleIcon, ClockIcon, KeyIcon, TrayIcon, WalletIcon, WarningIcon, XCircleIcon } from "@phosphor-icons/react/dist/ssr";
+import { CheckCircleIcon, ClockIcon, KeyIcon, QrCodeIcon, TrayIcon, WalletIcon, WarningIcon, XCircleIcon } from "@phosphor-icons/react/dist/ssr";
 import { GraficoAnillos, GraficoBarras } from "@/components/datos/grafico";
 import { Timeline } from "@/components/datos/timeline";
 import { Pagina } from "@/components/nav/shell";
 import { BloqueCodigo } from "@/components/patrones/bloque-codigo";
 import { CabeceraSeccion } from "@/components/patrones/cabecera-seccion";
+import { CodigoQR } from "@/components/patrones/codigo-qr";
 import { AyudaMetrica, FilaMetricas, Metrica } from "@/components/patrones/metricas";
 import { Chip, ChipCodigo, PillEstado } from "@/components/patrones/pill-estado";
 import { NumeroAnimado } from "@/components/patrones/numero-animado";
@@ -117,6 +118,17 @@ export default function EjemploPage() {
         />
         <BloqueCodigo tono="claro" codigo={`{\n  "estado": "exito",\n  "datos": { "serie": "F001", "numero": 137 }\n}`} />
       </div>
+
+      <section className={`${ENTRADA} ${TARJETA}`} style={pasoEntrada(5)}>
+        <CabeceraSeccion icon={QrCodeIcon} titulo="Código QR" subtitulo="SVG en línea, también en el servidor · zona de silencio de 4 módulos · oscuro sobre claro en los dos temas" />
+        <div className="flex flex-wrap items-center gap-6 px-4 pb-4">
+          <CodigoQR
+            valor="otpauth://totp/Wanka:ana%40example.com?secret=JBSWY3DPEHPK3PXP&issuer=Wanka&algorithm=SHA1&digits=6&period=30"
+            etiqueta="Código QR para registrar la cuenta en tu app de autenticación"
+          />
+          <CodigoQR valor="https://miapp.pe/descargas/F001-00000137" etiqueta="Código QR del enlace de descarga" tamano={128} nivelCorreccion="Q" />
+        </div>
+      </section>
 
       <section className={`${ENTRADA} ${TARJETA}`} style={pasoEntrada(6)}>
         <TablaVacia icon={<TrayIcon weight={PESO_ICONO} className="size-6" />}>Todavía no hay documentos. Crea el primero con «Nuevo documento».</TablaVacia>
