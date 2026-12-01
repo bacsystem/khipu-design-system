@@ -48,6 +48,8 @@ export function parsearDecimal(texto: string, decimales = 2): number | null {
 /** Redondea a `decimales` (0 = entero: se trunca, como las unidades) y acota a `max` (en cada cambio). */
 export function ajustarDecimal(n: number, decimales: number, max?: number): number {
   const f = 10 ** decimales;
+  // Con muchos decimales y muchos enteros (12 enteros y 10 decimales) `n * f` pasa de 2^53 y redondear multiplicando pierde cifras: el número ya no tiene más precisión que esa y se deja tal cual.
+  if (decimales > 0 && Math.abs(n) * f > Number.MAX_SAFE_INTEGER) return max !== undefined ? Math.min(max, n) : n;
   const r = decimales === 0 ? Math.trunc(n) : Math.round((n + Number.EPSILON * Math.sign(n)) * f) / f;
   return max !== undefined ? Math.min(max, r) : r;
 }
@@ -78,4 +80,31 @@ export function esNormalizacionDelTexto(texto: string, valor: number | null, { d
   const n = parsearDecimal(texto, decimales);
   if (n === null) return valor === null || valor === 0;
   return valor === ajustarDecimal(n, decimales, max);
+}
+
+/** Lo más que SUNAT admite en un monto, un precio o una cantidad: hasta 10 decimales (`An..12,10`). */
+export const MAXIMO_DE_DECIMALES = 10;
+
+/** Una cantidad de decimales válida: entera, entre 0 y `MAXIMO_DE_DECIMALES`. */
+export function acotarDecimales(decimales: number): number {
+  return Math.min(MAXIMO_DE_DECIMALES, Math.max(0, Math.trunc(decimales)));
+}
+
+/**
+ * Número → texto con al menos `minimos` decimales y, si tiene más, los que tenga hasta `maximos`, sin cortarlos: con 2 y 10, 118 → «118.00», 118.5 → «118.50», 100.123456 → «100.123456».
+ * `miles` agrega la coma de miles («1,180.50»); sin ella es el texto editable («1180.50»). «» si no hay valor.
+ */
+export function textoConDecimales(valor: number | null, { minimos, maximos, miles = false }: { minimos: number; maximos: number; miles?: boolean }): string {
+  if (valor == null || !Number.isFinite(valor)) return "";
+  return valor.toLocaleString("en-US", { useGrouping: miles, minimumFractionDigits: Math.min(minimos, maximos), maximumFractionDigits: maximos });
+}
+
+/**
+ * El valor tras pulsar + (`direccion` 1) o − (-1) en un campo con pasos: suma o resta `paso`, redondea a `decimales` (0.1 + 0.2 da 0.3, no 0.30000000000000004) y respeta `min` y `max`.
+ * Sin valor parte de 0.
+ */
+export function moverValor(valor: number | null, direccion: 1 | -1, { paso = 1, min, max, decimales }: { paso?: number; min?: number; max?: number; decimales: number }): number {
+  const siguiente = ajustarDecimal((valor ?? 0) + direccion * paso, decimales);
+  const acotado = max !== undefined ? Math.min(max, siguiente) : siguiente;
+  return min !== undefined ? Math.max(min, acotado) : acotado;
 }
