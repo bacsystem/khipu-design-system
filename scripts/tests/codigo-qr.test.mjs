@@ -2,12 +2,20 @@
 // La matriz se comprueba sin un lector de QR: forma (versión ↔ lado), patrones de búsqueda, zona de silencio, ida y vuelta
 // del <path> a la matriz y la información de formato decodificada (nivel de corrección + máscara con su BCH).
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { cargarTsx } from "./cargar-tsx.mjs";
 
-const { CodigoQR, matrizQR, rutaModulosQR, ZONA_SILENCIO_QR } = await cargarTsx("components/patrones/codigo-qr");
+const { CodigoQR, matrizQR, rutaModulosQR, ladoEnPixelesQR, ZONA_SILENCIO_QR } = await cargarTsx("components/patrones/codigo-qr");
+
+// Fixtures doradas (fixtures/codigo-qr.json): el `d` del path de dos entradas fijas, una otpauth ASCII y otra con tildes y
+// ñ (UTF-8). Se verificaron una vez, fuera de la suite, con lectores reales: cada `d` se pintó en un SVG (fondo #e4e4e9,
+// módulos #16181d, 8 px por módulo), `rsvg-convert` lo pasó a PNG y macOS CoreImage (CIDetector QR) y Vision
+// (VNDetectBarcodesRequest) leyeron exactamente `valor`, carácter por carácter; también el SVG real de CodigoQR a 192 px.
+// Si cambia la codificación (versión de uqr, máscara), regenera las fixtures y repite esa lectura antes de aceptarlas.
+const FIXTURES = JSON.parse(readFileSync(new URL("./fixtures/codigo-qr.json", import.meta.url), "utf8"));
 
 const OTPAUTH = "otpauth://totp/Wanka:ana%40example.com?secret=JBSWY3DPEHPK3PXP&issuer=Wanka&algorithm=SHA1&digits=6&period=30";
 const html = (props) => renderToStaticMarkup(createElement(CodigoQR, { valor: OTPAUTH, etiqueta: "Código QR de 2FA", ...props }));
@@ -47,15 +55,16 @@ test("renderiza un <svg role=img> con el aria-label, el tamaño y el viewBox de 
   assert.match(salida, /^<svg /);
   assert.equal(atributo(salida, "role"), "img");
   assert.equal(atributo(salida, "aria-label"), "Código QR de 2FA");
-  assert.equal(atributo(salida, "width"), "160");
-  assert.equal(atributo(salida, "height"), "160");
+  assert.equal(lado, 53);
+  assert.equal(atributo(salida, "width"), "159", "3 px por módulo: floor(160 / 53) · 53");
+  assert.equal(atributo(salida, "height"), "159");
   assert.equal(atributo(salida, "viewBox"), `0 0 ${lado} ${lado}`);
   assert.equal(atributo(salida, "shape-rendering"), "crispEdges");
 });
 
-test("por defecto mide 192 px y usa corrección M", () => {
+test("por defecto apunta a 192 px y usa corrección M", () => {
   const salida = html();
-  assert.equal(atributo(salida, "width"), "192");
+  assert.equal(atributo(salida, "width"), String(Math.floor(192 / 53) * 53));
   assert.equal(leerFormato(matrizQR(OTPAUTH).modulos).nivel, "M");
 });
 
@@ -127,9 +136,46 @@ test("el <path> del SVG vuelve exactamente a la matriz (ningún módulo de más 
   assert.deepEqual(matrizDeRuta(d, lado), modulos);
 });
 
-test("no usa canvas ni hooks: se renderiza en el servidor sin \"use client\"", async () => {
-  const { readFileSync } = await import("node:fs");
+test("no usa canvas ni hooks: se renderiza en el servidor sin \"use client\"", () => {
   const fuente = readFileSync(new URL("../../src/components/patrones/codigo-qr.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(fuente, /^["']use client["']/m);
   assert.doesNotMatch(fuente, /getContext|document\.|window\.|useState|useEffect|fetch\(/);
+});
+
+test("golden: cada entrada fija da exactamente el path verificado con CoreImage y Vision", () => {
+  assert.equal(FIXTURES.length, 2);
+  assert.ok(FIXTURES.some((f) => /[ñéáú]/.test(f.valor)), "una fixture lleva tildes y ñ");
+  for (const f of FIXTURES) {
+    const { modulos, version, lado } = matrizQR(f.valor, f.nivel);
+    assert.equal(version, f.version, f.valor);
+    assert.equal(lado, f.lado, f.valor);
+    assert.equal(rutaModulosQR(modulos), f.d, `matriz de ${f.valor}`);
+    assert.equal(atributo(html({ valor: f.valor, nivelCorreccion: f.nivel }), "d"), f.d);
+  }
+});
+
+test("golden: quitar o cambiar un carácter de la entrada ya no da el path verificado", () => {
+  for (const f of FIXTURES) {
+    assert.notEqual(rutaModulosQR(matrizQR(f.valor.slice(0, -1), f.nivel).modulos), f.d, "sin el último carácter");
+    assert.notEqual(rutaModulosQR(matrizQR(f.valor.replace("secret=", "secret=A"), f.nivel).modulos), f.d, "con uno insertado");
+  }
+});
+
+test("cada módulo mide px enteros: el lado real es floor(tamano / lado) · lado, como mucho tamano", () => {
+  for (const tamano of [100, 128, 160, 192, 200, 256]) {
+    const salida = html({ tamano });
+    const { lado } = matrizQR(OTPAUTH);
+    const px = Number(atributo(salida, "width"));
+    assert.equal(px, Math.floor(tamano / lado) * lado);
+    assert.equal(px, ladoEnPixelesQR(tamano, lado));
+    assert.equal(px % lado, 0);
+    assert.ok(px <= tamano && px > tamano - lado);
+    assert.equal(atributo(salida, "height"), String(px));
+  }
+  assert.equal(ladoEnPixelesQR(20, 53), 53, "nunca menos de 1 px por módulo");
+});
+
+test("un valor que no cabe en un QR versión 40 lanza «Data too long»", () => {
+  assert.throws(() => matrizQR("x".repeat(2332), "M"), /Data too long/);
+  assert.doesNotThrow(() => matrizQR("x".repeat(2331), "M"));
 });
