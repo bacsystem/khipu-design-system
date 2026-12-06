@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <!-- Los cambios por publicar viven en changelog.d/ (un fragmento por PR); el PR de release los junta aquí con
      `node scripts/changelog.mjs release`. No hay sección [Unreleased]: ver CONTRIBUTING.md. -->
 
+## [0.12.1] - 2026-12-06
+
+### Fixed
+- **`FilaVacia`** (`patrones/pie-tabla`): el mensaje de una tabla vacía no bajaba de línea, porque heredaba el `whitespace-nowrap` de `TableCell`. En una tabla angosta, como la de un teléfono con la prioridad de columnas, un mensaje largo («Todavía no registraste clientes…») la hacía desplazarse de lado. Ahora el mensaje baja de línea.
+
 ## [0.12.0] - 2026-12-05
 
 ### Added
