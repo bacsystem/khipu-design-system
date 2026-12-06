@@ -223,12 +223,12 @@ export function TablaVacia({ icon, children }: { icon?: ReactNode; children: Rea
 /**
  * El cuerpo de una tabla sin filas (vacía, cargando o sin coincidencias): una fila que ocupa todas las columnas, **sin** la píldora gris de
  * las celdas (`bg-secondary`), que en un mensaje de 14 líneas de alto se ve como un bloque gris suelto dentro de la tarjeta. Sin `icon`,
- * solo el texto (p. ej. «Cargando…»).
+ * solo el texto (p. ej. «Cargando…»). El mensaje baja de línea (`whitespace-normal`): las celdas no lo hacen por defecto, y una tabla angosta (un teléfono) se desplazaría de lado.
  */
 export function FilaVacia({ columnas, icon, children }: { columnas: number; icon?: ReactNode; children: ReactNode }) {
   return (
     <TableRow className="hover:bg-transparent">
-      <TableCell colSpan={columnas} className="bg-transparent group-hover/fila:bg-transparent">
+      <TableCell colSpan={columnas} className="bg-transparent whitespace-normal group-hover/fila:bg-transparent">
         <TablaVacia icon={icon}>{children}</TablaVacia>
       </TableCell>
     </TableRow>

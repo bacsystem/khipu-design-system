@@ -38,7 +38,8 @@ test("el sidebar mide 248 px (260 con el margen) y el cajón lo mismo", () => {
 });
 
 test("la fila vacía de una tabla no lleva la píldora gris de las celdas", () => {
-  assert.match(leer("src/components/patrones/pie-tabla.tsx"), /<TableCell colSpan=\{columnas\} className="bg-transparent group-hover\/fila:bg-transparent">/);
+  const clases = leer("src/components/patrones/pie-tabla.tsx").match(/<TableCell colSpan=\{columnas\} className="([^"]*)">/)?.[1]?.split(/\s+/) ?? [];
+  assert.ok(clases.includes("bg-transparent") && clases.includes("group-hover/fila:bg-transparent"), clases.join(" "));
 });
 
 // 0.5.4: cinco pestañas subrayadas miden más que un teléfono; la fila tiene que desplazarse ella y no empujar la página.

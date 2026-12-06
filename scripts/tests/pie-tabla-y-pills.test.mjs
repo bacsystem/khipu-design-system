@@ -137,3 +137,14 @@ test("Chip acento sólido es distinto del tenue también en oscuro", () => {
   assert.match(solido, /dark:bg-acento dark:text-acento-texto/);
   assert.doesNotMatch(tenue, /dark:/);
 });
+
+test("FilaVacia: el mensaje baja de línea en una tabla angosta (las celdas son whitespace-nowrap por defecto)", async () => {
+  const { FilaVacia } = await cargarTsx("components/patrones/pie-tabla");
+  const html = renderToStaticMarkup(
+    createElement("table", null, createElement("tbody", null, createElement(FilaVacia, { columnas: 3 }, "Todavía no registraste clientes. Agrega el primero para emitirle comprobantes."))),
+  );
+  const clases = html.match(/<td[^>]*colSpan="3"[^>]*class="([^"]*)"|<td[^>]*class="([^"]*)"[^>]*colSpan="3"/i);
+  const lista = (clases?.[1] ?? clases?.[2] ?? "").split(/\s+/);
+  assert.ok(lista.includes("whitespace-normal"), lista.join(" "));
+  assert.ok(!lista.includes("whitespace-nowrap"), "tailwind-merge debe quitar el nowrap de TableCell");
+});
