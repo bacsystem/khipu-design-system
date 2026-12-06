@@ -3,3 +3,4 @@
 
 ### Changed
 - **El contenedor de `Table` (`data-slot="table-container"`) es un container query (`@container/tabla`, `container-type: inline-size`)**: ya no toma su ancho del contenido. Dentro de un bloque con ancho propio (tarjeta, columna) no cambia nada; dentro de uno que se ajusta a su contenido (`w-fit`, `inline-block`) dale un ancho.
+- **`ConfirmacionEnLinea` se acomoda en varias líneas cuando no cabe** (`patrones/confirmacion-en-linea`): la pregunta y los botones «Sí, revocar» / «Cancelar» bajan de línea (`flex-wrap`, alineados a la derecha) en vez de salirse de una columna de acciones angosta, como la de una tabla en el teléfono.

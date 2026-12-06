@@ -61,8 +61,8 @@ export function ConfirmacionEnLinea({
       <div className="relative flex items-center justify-end">
         <MovimientoLocal><AnimatePresence mode="popLayout" initial={false}>
           {abierto ? (
-            <m.div key="confirmar" {...CAMBIO} className="flex items-center justify-end gap-1">
-              <span className="mr-1 text-etiqueta text-muted-foreground">{pregunta}</span>
+            <m.div key="confirmar" {...CAMBIO} className="flex flex-wrap items-center justify-end gap-1">
+              <span className="mr-1 text-right text-etiqueta text-muted-foreground">{pregunta}</span>
               <button type="button" disabled={pendiente} onClick={ejecutar} className={BOTON_DESTRUCTIVO}>
                 {pendiente ? <ArrowClockwiseIcon weight="bold" className="size-3.5 animate-spin" /> : <Icon className="size-3.5" />}
                 {confirmar}
