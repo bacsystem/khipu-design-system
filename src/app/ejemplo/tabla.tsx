@@ -7,7 +7,7 @@ import { ConfirmacionEnLinea } from "@/components/patrones/confirmacion-en-linea
 import { CABECERA_TABLA, CONTENEDOR_TABLA, CONTROL_FILTRO, PieTabla } from "@/components/patrones/pie-tabla";
 import { ChipCodigo, PillEstado } from "@/components/patrones/pill-estado";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { DatoPlegado, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatearFechaHora } from "@/lib/formato";
 import { POR_PAGINA_DEFECTO } from "@/lib/paginacion";
 import { cn } from "@/lib/utils";
@@ -62,7 +62,7 @@ export function TablaEjemplo() {
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <TableHead className={cn(CABECERA_TABLA, "pl-4")}>Llave</TableHead>
-              <TableHead className={CABECERA_TABLA}>Creada</TableHead>
+              <TableHead visibleDesde="md" className={CABECERA_TABLA}>Creada</TableHead>
               <TableHead className={cn(CABECERA_TABLA, "px-4")}>Estado</TableHead>
               <TableHead className={cn(CABECERA_TABLA, "pr-4 pl-2 text-right")}>Acciones</TableHead>
             </TableRow>
@@ -73,8 +73,12 @@ export function TablaEjemplo() {
                 <TableCell className="py-2 pr-3 pl-4">
                   <ChipCodigo inactivo={!k.activa}>{k.prefijo}</ChipCodigo>
                   <div className="mt-0.5 font-mono text-etiqueta text-muted-foreground/80">id: {k.id.slice(0, 8)}</div>
+                  {/* Prioridad de columnas: en una tarjeta de menos de 40rem «Creada» se oculta y la fecha pasa bajo la llave. */}
+                  <DatoPlegado desde="md" className="font-mono text-etiqueta text-muted-foreground tabular-nums">
+                    {formatearFechaHora(k.creada_en)}
+                  </DatoPlegado>
                 </TableCell>
-                <TableCell className="px-3 py-2 font-mono text-control whitespace-nowrap tabular-nums">{formatearFechaHora(k.creada_en)}</TableCell>
+                <TableCell visibleDesde="md" className="px-3 py-2 font-mono text-control whitespace-nowrap tabular-nums">{formatearFechaHora(k.creada_en)}</TableCell>
                 <TableCell className="px-4 py-2 whitespace-nowrap">
                   {k.activa ? <PillEstado tono="ok">Activa</PillEstado> : <PillEstado tono="neutro">Revocada</PillEstado>}
                 </TableCell>

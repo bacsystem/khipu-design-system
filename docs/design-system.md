@@ -392,6 +392,8 @@ Todas las listas (comprobantes, series, API keys) siguen el mismo esqueleto:
 
 Filtrado/paginación en cliente cuando la API devuelve todo (series, API keys); en servidor con `?pagina=&por_pagina=` y `x-total-count` para comprobantes.
 
+**Prioridad de columnas (tablet y teléfono).** El contenedor de `Table` es un container query (`@container/tabla`): una columna secundaria lleva `visibleDesde="sm" | "md" | "lg" | "xl"` en su `TableHead` y en cada `TableCell`, y se oculta mientras la tabla mida menos de 30, 40, 50 o 60rem. La columna principal (la primera) y la de acciones (la última) no llevan `visibleDesde`: quedan siempre a la vista, y además las celdas redondean sus extremos con `first:`/`last:`, que no saltan una celda oculta. Si el dato oculto hace falta para leer la fila (el estado de un comprobante), `DatoPlegado desde="…"` (con el mismo valor) lo repite dentro de otra celda solo mientras su columna está oculta. Lo que no quepa ni así se desplaza dentro del contenedor, como antes. Como el contenedor tiene `container-type: inline-size`, ya no toma su ancho del contenido de la tabla: va en un bloque con ancho propio (una tarjeta, una columna de grid), no en uno que se ajusta a su contenido (`w-fit`, `inline-block`).
+
 ---
 
 ## 13. Pills, badges y estados
