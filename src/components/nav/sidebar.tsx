@@ -9,6 +9,8 @@ import { SidebarNav, type GrupoNav, type TextosSidebarNav } from "@/components/n
  * Dentro de un `Shell rail="auto"` la cabecera lleva `BotonRail` y, plegado a 64 px, la marca queda en su icono, el chip y el pie se ocultan y
  * el selector y el usuario se reducen a su avatar (cada uno se adapta solo; no hay que pasar nada).
  * Solo la navegación se desplaza (`min-h-0 flex-1 overflow-y-auto`): la marca, el selector, el pie y el usuario quedan siempre a la vista, aunque haya decenas de ítems.
+ * Su barra de desplazamiento es fina; en el rail se oculta (la nativa le quitaba 15 px a una columna de 64 y descentraba los iconos) y una sombra
+ * en el borde avisa que quedan ítems arriba o abajo (`sombras-desplazamiento`).
  */
 export function SidebarContent({
   marca,
@@ -42,7 +44,7 @@ export function SidebarContent({
         <BotonRail textos={textosRail} className="max-md:hidden" />
       </div>
       {selector ? <div className="shrink-0 px-3 pt-3 pb-2 rail:px-2">{selector}</div> : null}
-      <div className="min-h-0 w-full min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
+      <div className="min-h-0 w-full min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-width:thin] rail:sombras-desplazamiento rail:[scrollbar-width:none] rail:[&::-webkit-scrollbar]:hidden">
         <SidebarNav grupos={grupos} etiqueta={etiquetaMenu} textos={textosNav} />
       </div>
 

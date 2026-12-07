@@ -30,6 +30,19 @@
  * Con una `BarraInferior` en pantalla (móvil, < md) los avisos flotantes suben lo que mide la barra más la zona segura del dispositivo.
  * `--khipu-reserva-inferior` solo existe entonces; los toasts lo leen (`var(--khipu-reserva-inferior, 0px)`).
  */
+/*
+ * Sombra en el borde de una zona que se desplaza en vertical, solo del lado en el que queda contenido (fondos `local` + `scroll`):
+ * arriba no hay sombra hasta que se baja, y abajo desaparece al llegar al final. La usa el sidebar plegado, que oculta su barra de
+ * desplazamiento para no quitarle 15 px a una columna de 64. Las tapas son del color del sidebar.
+ */
+@utility sombras-desplazamiento {
+  background:
+    linear-gradient(var(--sidebar) 30%, transparent) center top / 100% 2rem no-repeat local,
+    linear-gradient(transparent, var(--sidebar) 70%) center bottom / 100% 2rem no-repeat local,
+    radial-gradient(farthest-side at 50% 0, color-mix(in oklab, var(--sidebar-foreground) 16%, transparent), transparent) center top / 100% 0.75rem no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, color-mix(in oklab, var(--sidebar-foreground) 16%, transparent), transparent) center bottom / 100% 0.75rem no-repeat scroll;
+}
+
 @media (width < 48rem) {
   :root:has([data-barra-inferior]) {
     --khipu-reserva-inferior: calc(3.5rem + 1px + env(safe-area-inset-bottom));
