@@ -278,3 +278,16 @@ test("SidebarContent pasa acordeonNav a SidebarNav", () => {
   const [nav] = buscar(arbol, (n) => n.type === SidebarNav);
   assert.equal(nav.props.acordeon, true);
 });
+
+test("acordeón: con varios abiertos recordados de antes, cerrar el visible deja todos cerrados", () => {
+  let estado = reducirGrupos(ESTADO_GRUPOS_INICIAL, { tipo: "recordado", guardado: { gestion: true, ayuda: true } });
+  estado = reducirGrupos(estado, { tipo: "alternar", id: "gestion", abierto: true, exclusivo: IDS });
+  assert.deepEqual(abiertos(estado), []);
+  assert.deepEqual(estado.elegidos, { gestion: false, ajustes: false, ayuda: false }, "lo guardado no deja ninguno abierto");
+});
+
+test("acordeón: con varios abiertoPorDefecto, cerrar el visible no abre el siguiente", () => {
+  const porOmision = { gestion: false, ajustes: true, ayuda: true };
+  const estado = reducirGrupos(ESTADO_GRUPOS_INICIAL, { tipo: "alternar", id: "ajustes", abierto: true, exclusivo: IDS });
+  assert.deepEqual(IDS.filter((id) => grupoAbierto(estado, id, porOmision[id])), []);
+});

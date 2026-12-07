@@ -37,7 +37,11 @@ export function reducirGrupos(estado: EstadoGrupos, accion: AccionGrupos): Estad
       }
       return { ...estado, porRuta: { ...estado.porRuta, [accion.id]: true } };
     case "alternar": {
-      if (accion.exclusivo && !accion.abierto) return { elegidos: { ...estado.elegidos, ...soloAbierto(accion.exclusivo, accion.id) }, porRuta: {} };
+      // En acordeón se decide sobre todos: abrir deja solo ese; cerrar los cierra todos (el estado podía traer varios abiertos aunque se viera uno).
+      if (accion.exclusivo) {
+        const elegidos = accion.abierto ? Object.fromEntries(accion.exclusivo.map((otro) => [otro, false])) : soloAbierto(accion.exclusivo, accion.id);
+        return { elegidos: { ...estado.elegidos, ...elegidos }, porRuta: {} };
+      }
       // Una decisión del usuario manda sobre lo que abrió la ruta.
       const porRuta = { ...estado.porRuta };
       delete porRuta[accion.id];
