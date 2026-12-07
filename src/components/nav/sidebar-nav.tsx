@@ -5,7 +5,7 @@ import { CaretDownIcon } from "@phosphor-icons/react";
 import { m } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useReducer, useRef } from "react";
+import { useEffect, useId, useMemo, useReducer, useRef } from "react";
 import { Tooltip } from "@/components/feedback/tooltip";
 import { useRail } from "@/components/nav/rail";
 import { FOCO, ROTULO } from "@/lib/estilos";
@@ -61,6 +61,7 @@ const abiertoPorOmision = (grupo: GrupoNav, pathname: string) => Boolean(grupo.a
 /**
  * Navegación del sidebar por grupos; el ítem activo se detecta por prefijo de la ruta actual y su fondo se desliza al cambiar.
  * Un grupo con `colapsable` se pliega desde su título: el que contiene la ruta activa se abre solo y el estado se recuerda en `localStorage`.
+ * Con `acordeon`, a lo más un grupo colapsable queda abierto: abrir otro (o navegar a una ruta suya) cierra el anterior.
  * En el rail (`Shell rail="auto"` plegado a 64 px) los ítems son solo icono con un `Tooltip` a la derecha, los títulos de grupo se ocultan y los grupos colapsables
  * se muestran abiertos (aplanados); al expandir vuelve el estado de cada grupo.
  */
@@ -69,11 +70,14 @@ export function SidebarNav({
   etiqueta,
   textos: textosParciales,
   claveAlmacenamiento = CLAVE_GRUPOS_NAV,
+  acordeon = false,
 }: {
   grupos: GrupoNav[];
   etiqueta?: string;
   textos?: Partial<TextosSidebarNav>;
   claveAlmacenamiento?: string;
+  /** Modo acordeón: a lo más un grupo colapsable abierto; abrir uno (o llegar a una ruta suya) cierra los demás. Sirve cuando los grupos abiertos a la vez no caben sin desplazar. */
+  acordeon?: boolean;
 }) {
   const textos = { ...TEXTOS_SIDEBAR_NAV_ES, ...textosParciales };
   const pathname = usePathname();
@@ -85,6 +89,12 @@ export function SidebarNav({
   const [estado, despachar] = useReducer(reducirGrupos, ESTADO_GRUPOS_INICIAL);
   const grupoActivo = grupos.find((g) => g.colapsable && contieneActiva(g, pathname));
   const activo = grupoActivo ? idGrupo(grupoActivo) : undefined;
+  // Los ids de los grupos colapsables, estables entre renders mientras no cambien (los efectos dependen de ellos).
+  const claveIds = JSON.stringify(grupos.filter((g) => g.colapsable).map(idGrupo));
+  const exclusivo = useMemo(() => (acordeon ? (JSON.parse(claveIds) as string[]) : undefined), [acordeon, claveIds]);
+  const abiertoDe = (grupo: GrupoNav) => grupoAbierto(estado, idGrupo(grupo), abiertoPorOmision(grupo, pathname));
+  // En acordeón se muestra uno solo aunque el estado traiga varios (lo recordado de antes, o varios `abiertoPorDefecto`): el de la ruta activa, o el primero.
+  const unicoAbierto = acordeon ? (grupoActivo && abiertoDe(grupoActivo) ? grupoActivo : grupos.find((g) => g.colapsable && abiertoDe(g))) : undefined;
 
   // Lo recordado se lee tras montar (en el servidor no hay localStorage), una vez por clave.
   useEffect(() => {
@@ -93,8 +103,8 @@ export function SidebarNav({
 
   // Al llegar a una ruta, su grupo se abre aunque estuviera plegado.
   useEffect(() => {
-    if (activo) despachar({ tipo: "ruta", id: activo });
-  }, [activo]);
+    if (activo) despachar({ tipo: "ruta", id: activo, exclusivo });
+  }, [activo, exclusivo]);
 
   // El ítem activo queda a la vista dentro de la zona que se desplaza: al cargar, al cambiar de ruta y al plegar o desplegar el rail
   // (plegado, decenas de iconos no entran y el activo quedaba debajo). `block: "nearest"` no mueve nada si ya se ve.
@@ -104,7 +114,7 @@ export function SidebarNav({
   }, [pathname, rail]);
 
   function alternar(id: string, abierto: boolean) {
-    const accion = { tipo: "alternar", id, abierto } as const;
+    const accion = { tipo: "alternar", id, abierto, exclusivo } as const;
     guardarGruposAbiertos(claveAlmacenamiento, reducirGrupos(estado, accion).elegidos);
     despachar(accion);
   }
@@ -125,7 +135,7 @@ export function SidebarNav({
           );
         }
         const id = idGrupo(grupo);
-        const abierto = grupoAbierto(estado, id, abiertoPorOmision(grupo, pathname));
+        const abierto = acordeon ? grupo === unicoAbierto : abiertoDe(grupo);
         // El id del DOM va por posición: el del grupo puede ser su título, con espacios, que romperían `aria-controls`.
         const idPanel = `${idBase}-grupo-${indice}`;
         const accion = (abierto ? textos.contraerGrupo : textos.expandirGrupo).replace("{grupo}", grupo.titulo);

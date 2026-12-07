@@ -228,3 +228,53 @@ test("lo elegido en esta visita manda sobre lo recordado", () => {
   estado = reducirGrupos(estado, { tipo: "recordado", guardado: { a: false, b: true } });
   assert.deepEqual(estado.elegidos, { a: true, b: true });
 });
+
+// ── Acordeón: un solo grupo abierto ──────────────────────────────────────────────────────────────────────────────────
+
+const IDS = ["gestion", "ajustes", "ayuda"];
+const abiertos = (estado) => IDS.filter((id) => grupoAbierto(estado, id, false));
+
+test("acordeón: abrir un grupo cierra los demás, también el que abrió la ruta", () => {
+  let estado = reducirGrupos(ESTADO_GRUPOS_INICIAL, { tipo: "ruta", id: "gestion", exclusivo: IDS });
+  estado = reducirGrupos(estado, { tipo: "alternar", id: "ayuda", abierto: false, exclusivo: IDS });
+  assert.deepEqual(abiertos(estado), ["ayuda"]);
+  assert.deepEqual(estado.elegidos, { gestion: false, ajustes: false, ayuda: true }, "lo guardado deja un solo grupo abierto");
+});
+
+test("acordeón: cerrar el grupo abierto deja todos cerrados", () => {
+  let estado = reducirGrupos(ESTADO_GRUPOS_INICIAL, { tipo: "alternar", id: "ayuda", abierto: false, exclusivo: IDS });
+  estado = reducirGrupos(estado, { tipo: "alternar", id: "ayuda", abierto: true, exclusivo: IDS });
+  assert.deepEqual(abiertos(estado), []);
+});
+
+test("acordeón: llegar a una ruta abre su grupo y cierra el que el usuario había abierto", () => {
+  let estado = reducirGrupos(ESTADO_GRUPOS_INICIAL, { tipo: "alternar", id: "ayuda", abierto: false, exclusivo: IDS });
+  estado = reducirGrupos(estado, { tipo: "ruta", id: "gestion", exclusivo: IDS });
+  assert.deepEqual(abiertos(estado), ["gestion"]);
+});
+
+test("sin acordeón, abrir un grupo no toca los demás (como siempre)", () => {
+  let estado = reducirGrupos(ESTADO_GRUPOS_INICIAL, { tipo: "ruta", id: "gestion" });
+  estado = reducirGrupos(estado, { tipo: "alternar", id: "ayuda", abierto: false });
+  assert.deepEqual(abiertos(estado), ["gestion", "ayuda"]);
+});
+
+const expandidos = (marcado) =>
+  [...marcado.matchAll(/<button[^>]*aria-expanded="true"[^>]*>[\s\S]*?<\/button>/g)].map((b) => ["Gestión", "Ajustes", "Ayuda"].find((t) => b[0].includes(t)));
+
+test("acordeón: al cargar se abre solo el grupo de la ruta activa, aunque otro pida abiertoPorDefecto", () => {
+  assert.deepEqual(expandidos(html("/g/uno", { acordeon: true })), ["Gestión"]);
+  assert.deepEqual(expandidos(html("/g/uno")), ["Gestión", "Ajustes"], "sin acordeón no cambia");
+});
+
+test("acordeón: sin ruta activa en un grupo, queda abierto solo el primero que pide abrirse", () => {
+  const grupos = GRUPOS.map((g) => (g.id === "ayuda" ? { ...g, abiertoPorDefecto: true } : g));
+  const marcado = renderToStaticMarkup(createElement(PathnameContext.Provider, { value: "/a" }, createElement(SidebarNav, { grupos, acordeon: true })));
+  assert.deepEqual(expandidos(marcado), ["Ajustes"]);
+});
+
+test("SidebarContent pasa acordeonNav a SidebarNav", () => {
+  const arbol = SidebarContent({ marca: null, grupos: GRUPOS, acordeonNav: true });
+  const [nav] = buscar(arbol, (n) => n.type === SidebarNav);
+  assert.equal(nav.props.acordeon, true);
+});

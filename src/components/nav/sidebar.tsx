@@ -19,6 +19,7 @@ export function SidebarContent({
   grupos,
   etiquetaMenu,
   textosNav,
+  acordeonNav,
   textosRail,
   pie,
   usuario,
@@ -31,6 +32,8 @@ export function SidebarContent({
   etiquetaMenu?: string;
   /** Textos del botón de los grupos colapsables (`SidebarNav textos`). */
   textosNav?: Partial<TextosSidebarNav>;
+  /** Grupos colapsables en acordeón: uno abierto a la vez (`SidebarNav acordeon`). */
+  acordeonNav?: boolean;
   /** Textos de `BotonRail` («Contraer menú» / «Expandir menú»). */
   textosRail?: Partial<TextosRail>;
   pie?: ReactNode;
@@ -45,7 +48,7 @@ export function SidebarContent({
       </div>
       {selector ? <div className="shrink-0 px-3 pt-3 pb-2 rail:px-2">{selector}</div> : null}
       <div className="min-h-0 w-full min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-width:thin] rail:sombras-desplazamiento rail:[scrollbar-width:none] rail:[&::-webkit-scrollbar]:hidden">
-        <SidebarNav grupos={grupos} etiqueta={etiquetaMenu} textos={textosNav} />
+        <SidebarNav grupos={grupos} etiqueta={etiquetaMenu} textos={textosNav} acordeon={acordeonNav} />
       </div>
 
       {pie || usuario ? (
