@@ -25,7 +25,7 @@ function Lista() {
   const { toasts } = ToastPrimitive.useToastManager();
   return (
     <ToastPrimitive.Portal>
-      <ToastPrimitive.Viewport className="fixed inset-x-0 mx-auto md:inset-x-auto md:right-4 md:mx-0 bottom-[calc(1rem+var(--khipu-reserva-inferior,0px))] z-50 flex w-[min(360px,calc(100vw-2rem))] flex-col gap-2 outline-none">
+      <ToastPrimitive.Viewport className="fixed inset-x-0 mx-auto md:inset-x-auto md:right-4 md:mx-0 bottom-[calc(1rem+var(--khipu-reserva-inferior,0px))] z-60 flex w-[min(360px,calc(100vw-2rem))] flex-col gap-2 outline-none">
         {toasts.map((t) => {
           const tono = tonoDe(t.type);
           const Icono = ICONOS[tono];
