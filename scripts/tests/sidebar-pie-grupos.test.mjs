@@ -54,6 +54,33 @@ test("SidebarContent: la navegación hace scroll propio y el usuario queda fuera
   for (const id of ["marca", "pie", "usuario"]) assert.ok(ids(arbol).includes(id), id);
 });
 
+test("SidebarContent: plegado en rail, la navegación oculta su barra de desplazamiento y avisa con sombras", () => {
+  const arbol = SidebarContent({ marca: createElement("b"), grupos: GRUPOS });
+  const [conScroll] = buscar(arbol, (n) => String(n.props.className ?? "").includes("overflow-y-auto"));
+  const clases = conScroll.props.className.split(/\s+/);
+  for (const clase of ["rail:[scrollbar-width:none]", "rail:[&::-webkit-scrollbar]:hidden", "rail:sombras-desplazamiento", "[scrollbar-width:thin]"]) {
+    assert.ok(clases.includes(clase), clase);
+  }
+  const tema = leer("src/styles/theme.css");
+  const utilidad = tema.match(/@utility sombras-desplazamiento \{([\s\S]*?)\n\}/)?.[1] ?? "";
+  assert.match(utilidad, /no-repeat local/, "las tapas se mueven con el contenido");
+  assert.match(utilidad, /no-repeat scroll/, "las sombras quedan fijas en el borde");
+  assert.match(utilidad, /var\(--sidebar\)/, "las tapas son del color del sidebar");
+});
+
+test("SidebarNav: en el rail cada grupo, salvo el primero, lleva una línea que lo separa del anterior", () => {
+  const grupos = [...html("/a").matchAll(/<div class="(grid w-full grid-cols-1 gap-0\.5[^"]*)"/g)].map((m) => m[1]);
+  assert.equal(grupos.length, GRUPOS.length);
+  assert.doesNotMatch(grupos[0], /rail:border-t/);
+  for (const clase of grupos.slice(1)) assert.match(clase, /rail:border-t rail:border-border\/60 rail:pt-2/);
+});
+
+test("SidebarNav: el ítem activo se lleva a la vista al cambiar de ruta o de rail, sin mover nada si ya se ve", () => {
+  const fuente = leer("src/components/nav/sidebar-nav.tsx");
+  assert.match(fuente, /querySelector<HTMLElement>\('\[aria-current="page"\]'\)\?\.scrollIntoView\(\{ block: "nearest" \}\);\n  \}, \[pathname, rail\]\);/);
+  assert.match(fuente, /<nav ref=\{refNav\}/);
+});
+
 test("SidebarContent: la marca y el pie no se encogen", () => {
   const arbol = SidebarContent({ marca: createElement("b"), grupos: GRUPOS, usuario: createElement("u", { id: "usuario" }) });
   const contenedorUsuario = buscar(arbol, (n) => Children.toArray(n.props.children).some((h) => isValidElement(h) && h.props.id === "usuario"))[0];

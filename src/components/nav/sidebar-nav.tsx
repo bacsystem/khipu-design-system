@@ -5,7 +5,7 @@ import { CaretDownIcon } from "@phosphor-icons/react";
 import { m } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useReducer } from "react";
+import { useEffect, useId, useReducer, useRef } from "react";
 import { Tooltip } from "@/components/feedback/tooltip";
 import { useRail } from "@/components/nav/rail";
 import { FOCO, ROTULO } from "@/lib/estilos";
@@ -96,6 +96,13 @@ export function SidebarNav({
     if (activo) despachar({ tipo: "ruta", id: activo });
   }, [activo]);
 
+  // El ítem activo queda a la vista dentro de la zona que se desplaza: al cargar, al cambiar de ruta y al plegar o desplegar el rail
+  // (plegado, decenas de iconos no entran y el activo quedaba debajo). `block: "nearest"` no mueve nada si ya se ve.
+  const refNav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    refNav.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ block: "nearest" });
+  }, [pathname, rail]);
+
   function alternar(id: string, abierto: boolean) {
     const accion = { tipo: "alternar", id, abierto } as const;
     guardarGruposAbiertos(claveAlmacenamiento, reducirGrupos(estado, accion).elegidos);
@@ -103,12 +110,15 @@ export function SidebarNav({
   }
 
   return (
-    <nav aria-label={etiqueta} className="grid w-full grid-cols-1 gap-4 px-2.5 pt-2 pb-3 rail:gap-3 rail:px-2">
+    <nav ref={refNav} aria-label={etiqueta} className="grid w-full grid-cols-1 gap-4 px-2.5 pt-2 pb-3 rail:gap-2 rail:px-2">
       {grupos.map((grupo, indice) => {
         const items = grupo.items.map((item) => <ItemSidebar key={item.href ?? item.label} item={item} pathname={pathname} idIndicador={idIndicador} rail={rail} />);
+        // En el rail los títulos se ocultan: una línea fina separa un grupo del anterior para que los iconos no lean como una sola lista.
+        // Con el gris del borde del pie (`border-border/60`): `sidebar-border` puede ser transparente en algunos temas.
+        const claseGrupo = cn("grid w-full grid-cols-1 gap-0.5", indice > 0 && "rail:border-t rail:border-border/60 rail:pt-2");
         if (!grupo.colapsable) {
           return (
-            <div key={grupo.titulo} className="grid w-full grid-cols-1 gap-0.5">
+            <div key={grupo.titulo} className={claseGrupo}>
               <span className={cn("truncate px-3 pt-1 pb-1.5 rail:hidden", ROTULO)}>{grupo.titulo}</span>
               {items}
             </div>
@@ -120,7 +130,7 @@ export function SidebarNav({
         const idPanel = `${idBase}-grupo-${indice}`;
         const accion = (abierto ? textos.contraerGrupo : textos.expandirGrupo).replace("{grupo}", grupo.titulo);
         return (
-          <div key={grupo.titulo} className="grid w-full grid-cols-1 gap-0.5">
+          <div key={grupo.titulo} className={claseGrupo}>
             <button
               type="button"
               aria-expanded={abierto}
