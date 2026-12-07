@@ -43,6 +43,8 @@ export function SidebarApp() {
     <SidebarContent
       marca={<LogoMarca nombre="miapp" sufijo=".pe" href="/ejemplo" />}
       chip={<ChipSidebar>v1.0</ChipSidebar>}
+      // Acordeón: abrir «Reportes» pliega «Configuración» y al revés, así el menú no crece hasta desplazarse.
+      acordeonNav
       selector={
         <SelectorContexto
           items={[

@@ -14,10 +14,14 @@ export type GruposAbiertos = Record<string, boolean>;
 /** `elegidos`: lo que decidió el usuario (es lo único que se guarda); `porRuta`: lo que abrió la ruta activa (no se guarda). */
 export type EstadoGrupos = { elegidos: GruposAbiertos; porRuta: GruposAbiertos };
 
+/** `exclusivo` (modo acordeón): los ids de todos los grupos colapsables; abrir uno, por el usuario o por la ruta, cierra los demás. */
 export type AccionGrupos =
   | { tipo: "recordado"; guardado: GruposAbiertos }
-  | { tipo: "ruta"; id: string }
-  | { tipo: "alternar"; id: string; abierto: boolean };
+  | { tipo: "ruta"; id: string; exclusivo?: readonly string[] }
+  | { tipo: "alternar"; id: string; abierto: boolean; exclusivo?: readonly string[] };
+
+/** Todos los `ids` cerrados salvo `id`, abierto. */
+const soloAbierto = (ids: readonly string[], id: string): GruposAbiertos => Object.fromEntries(ids.map((otro) => [otro, otro === id]));
 
 export const ESTADO_GRUPOS_INICIAL: EstadoGrupos = { elegidos: {}, porRuta: {} };
 
@@ -26,8 +30,18 @@ export function reducirGrupos(estado: EstadoGrupos, accion: AccionGrupos): Estad
     case "recordado":
       return { ...estado, elegidos: { ...accion.guardado, ...estado.elegidos } };
     case "ruta":
+      if (accion.exclusivo) {
+        // Lo abierto por la ruta gana al estado recordado: los demás se cierran en lo elegido, no en `porRuta`.
+        const otros = soloAbierto(accion.exclusivo.filter((otro) => otro !== accion.id), accion.id);
+        return { elegidos: { ...estado.elegidos, ...otros }, porRuta: { [accion.id]: true } };
+      }
       return { ...estado, porRuta: { ...estado.porRuta, [accion.id]: true } };
     case "alternar": {
+      // En acordeón se decide sobre todos: abrir deja solo ese; cerrar los cierra todos (el estado podía traer varios abiertos aunque se viera uno).
+      if (accion.exclusivo) {
+        const elegidos = accion.abierto ? Object.fromEntries(accion.exclusivo.map((otro) => [otro, false])) : soloAbierto(accion.exclusivo, accion.id);
+        return { elegidos: { ...estado.elegidos, ...elegidos }, porRuta: {} };
+      }
       // Una decisión del usuario manda sobre lo que abrió la ruta.
       const porRuta = { ...estado.porRuta };
       delete porRuta[accion.id];
