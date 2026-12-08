@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <!-- Los cambios por publicar viven en changelog.d/ (un fragmento por PR); el PR de release los junta aquí con
      `node scripts/changelog.mjs release`. No hay sección [Unreleased]: ver CONTRIBUTING.md. -->
 
+## [0.13.1] - 2026-12-08
+
+### Fixed
+- `SidebarNav`: al plegar el rail con su botón, el ítem activo quedaba fuera de la vista. Plegar abre los grupos colapsables con una transición de altura, y el activo se llevaba a la vista antes de que terminara; ahora se vuelve a llevar al terminar cada transición de altura (solo durante un segundo tras plegar, desplegar o cambiar de ruta, para no mover la vista cuando el usuario abre otro grupo). Lo mismo al llegar a una ruta de un grupo cerrado. Re-copia `nav/sidebar-nav` con la CLI.
+
 ## [0.13.0] - 2026-12-07
 
 ### Added
