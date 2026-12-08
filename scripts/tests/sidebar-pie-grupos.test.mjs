@@ -77,8 +77,25 @@ test("SidebarNav: en el rail cada grupo, salvo el primero, lleva una línea que 
 
 test("SidebarNav: el ítem activo se lleva a la vista al cambiar de ruta o de rail, sin mover nada si ya se ve", () => {
   const fuente = leer("src/components/nav/sidebar-nav.tsx");
-  assert.match(fuente, /querySelector<HTMLElement>\('\[aria-current="page"\]'\)\?\.scrollIntoView\(\{ block: "nearest" \}\);\n  \}, \[pathname, rail\]\);/);
+  assert.match(fuente, /const llevarActivoALaVista = \(\) => nav\.querySelector<HTMLElement>\('\[aria-current="page"\]'\)\?\.scrollIntoView\(\{ block: "nearest" \}\);/);
+  assert.match(fuente, /\n {4}llevarActivoALaVista\(\);\n/);
+  assert.match(fuente, /\n  \}, \[pathname, rail\]\);/);
   assert.match(fuente, /<nav ref=\{refNav\}/);
+});
+
+test("SidebarNav: tras plegar el rail o cambiar de ruta, el activo vuelve a la vista cuando termina la transición de altura de los grupos", () => {
+  const fuente = leer("src/components/nav/sidebar-nav.tsx");
+  // Al plegar, los grupos colapsables se abren animando grid-rows: el activo baja después del primer scrollIntoView y quedaba fuera de la vista.
+  assert.match(fuente, /if \(evento\.propertyName === "grid-template-rows"\) llevarActivoALaVista\(\);/);
+  assert.match(fuente, /nav\.addEventListener\("transitionend", alTerminarAltura\);/);
+  // Solo un momento: después, abrir otro grupo no debe devolver la vista al activo. Y se quita al desmontar o al volver a correr el efecto.
+  assert.match(fuente, /window\.setTimeout\(\(\) => nav\.removeEventListener\("transitionend", alTerminarAltura\), VENTANA_ACTIVO_MS\)/);
+  assert.match(fuente, /window\.clearTimeout\(fin\);\n {6}nav\.removeEventListener\("transitionend", alTerminarAltura\);/);
+  // Cubre la transición de los grupos (`motion-safe:duration-(--duracion-media)`).
+  const css = leer("src/styles/tokens.css");
+  const media = Number(/--duracion-media:\s*(\d+)ms/.exec(css)?.[1]);
+  const ventana = Number(/const VENTANA_ACTIVO_MS = (\d+);/.exec(fuente)?.[1]);
+  assert.ok(media > 0 && ventana > media, `la ventana (${ventana} ms) debe superar --duracion-media (${media} ms)`);
 });
 
 test("SidebarContent: la marca y el pie no se encogen", () => {
