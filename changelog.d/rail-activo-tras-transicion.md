@@ -1,2 +1,0 @@
-### Fixed
-- `SidebarNav`: al plegar el rail con su botón, el ítem activo quedaba fuera de la vista. Plegar abre los grupos colapsables con una transición de altura, y el activo se llevaba a la vista antes de que terminara; ahora se vuelve a llevar al terminar cada transición de altura (solo durante un segundo tras plegar, desplegar o cambiar de ruta, para no mover la vista cuando el usuario abre otro grupo). Lo mismo al llegar a una ruta de un grupo cerrado. Re-copia `nav/sidebar-nav` con la CLI.
