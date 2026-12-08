@@ -1,2 +1,0 @@
-### Fixed
-- **`toast`** (`feedback/toast`): con un diálogo, sheet o drawer abierto, el aviso quedaba debajo de su fondo (`bg-overlay`) y se veía apagado, porque los dos usaban `z-50` y el portal del diálogo se monta después que el de los toasts. Un error al guardar dentro del diálogo pasaba desapercibido. La lista de toasts va ahora en `z-60`, sobre cualquier capa flotante del kit, y su botón de cerrar sigue respondiendo con el diálogo abierto. Re-copia `feedback/toast` con la CLI (`add toast --force`).
