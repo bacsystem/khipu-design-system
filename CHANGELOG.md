@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <!-- Los cambios por publicar viven en changelog.d/ (un fragmento por PR); el PR de release los junta aquí con
      `node scripts/changelog.mjs release`. No hay sección [Unreleased]: ver CONTRIBUTING.md. -->
 
+## [0.13.0] - 2026-12-07
+
+### Added
+- **Modo acordeón en `SidebarNav`** (`nav/sidebar-nav`): prop `acordeon` (y `acordeonNav` en `SidebarContent`). Con ella queda a lo más un grupo colapsable abierto: abrir uno desde su título, o navegar a una ruta suya, pliega el que estaba abierto, y el estado recordado guarda ese único grupo; cerrar el abierto los deja todos cerrados. Si lo recordado de antes o varios `abiertoPorDefecto` traen más de uno, se muestra solo el de la ruta activa (o el primero). Evita que un menú largo con todos los grupos abiertos obligue a desplazarse. Sin la prop nada cambia. Re-copia `sidebar-nav`, `sidebar` y `lib/navegacion` con la CLI.
+
+### Fixed
+- El sidebar plegado en rail (`Shell rail="auto"`) ya no muestra la barra de desplazamiento nativa, que le quitaba 15 px a la columna de 64 y descentraba los iconos: se oculta y una sombra en el borde avisa que quedan ítems arriba o abajo (utilidad `sombras-desplazamiento`). Expandido, la barra es fina.
+- `SidebarNav` lleva el ítem activo a la vista al cargar, al cambiar de ruta y al plegar o desplegar el rail; con decenas de ítems, plegado quedaba debajo del borde.
+- En el rail, una línea fina separa cada grupo del anterior, ya que los títulos de grupo se ocultan.
+- **`toast`** (`feedback/toast`): con un diálogo, sheet o drawer abierto, el aviso quedaba debajo de su fondo (`bg-overlay`) y se veía apagado, porque los dos usaban `z-50` y el portal del diálogo se monta después que el de los toasts. Un error al guardar dentro del diálogo pasaba desapercibido. La lista de toasts va ahora en `z-60`, sobre cualquier capa flotante del kit, y su botón de cerrar sigue respondiendo con el diálogo abierto. Re-copia `feedback/toast` con la CLI (`add toast --force`).
+
 ## [0.12.1] - 2026-12-06
 
 ### Fixed
