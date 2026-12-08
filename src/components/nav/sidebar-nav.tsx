@@ -51,6 +51,9 @@ export const CLAVE_GRUPOS_NAV = "khipu-sidebar-grupos";
 // En el rail (`Shell rail="auto"` plegado) el ítem es un cuadrado de solo icono; la etiqueta queda como texto para el lector de pantalla.
 const ITEM_BASE = "relative isolate flex w-full min-w-0 items-center gap-2.5 rounded-full px-3 py-[7px] text-control rail:mx-auto rail:size-10 rail:justify-center rail:p-0";
 
+/** Cuánto tiempo, tras cambiar de ruta o de rail, se sigue llevando el ítem activo a la vista cuando termina una transición de altura (cubre `--duracion-media` con margen). */
+const VENTANA_ACTIVO_MS = 1000;
+
 const idGrupo = (grupo: GrupoNav) => grupo.id ?? grupo.titulo;
 const esActivo = itemActivo;
 const contieneActiva = (grupo: GrupoNav, pathname: string) => grupo.items.some((item) => esActivo(item, pathname));
@@ -108,9 +111,24 @@ export function SidebarNav({
 
   // El ítem activo queda a la vista dentro de la zona que se desplaza: al cargar, al cambiar de ruta y al plegar o desplegar el rail
   // (plegado, decenas de iconos no entran y el activo quedaba debajo). `block: "nearest"` no mueve nada si ya se ve.
+  // Plegar el rail abre los grupos colapsables, y llegar a una ruta abre el suyo, con una transición de altura (grid-rows): mientras dura,
+  // el activo sigue bajando, así que se lleva a la vista otra vez al terminar cada una. Solo durante un momento, para no devolver la vista
+  // al activo cuando después el usuario abre otro grupo.
   const refNav = useRef<HTMLElement>(null);
   useEffect(() => {
-    refNav.current?.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ block: "nearest" });
+    const nav = refNav.current;
+    if (!nav) return;
+    const llevarActivoALaVista = () => nav.querySelector<HTMLElement>('[aria-current="page"]')?.scrollIntoView({ block: "nearest" });
+    const alTerminarAltura = (evento: TransitionEvent) => {
+      if (evento.propertyName === "grid-template-rows") llevarActivoALaVista();
+    };
+    llevarActivoALaVista();
+    nav.addEventListener("transitionend", alTerminarAltura);
+    const fin = window.setTimeout(() => nav.removeEventListener("transitionend", alTerminarAltura), VENTANA_ACTIVO_MS);
+    return () => {
+      window.clearTimeout(fin);
+      nav.removeEventListener("transitionend", alTerminarAltura);
+    };
   }, [pathname, rail]);
 
   function alternar(id: string, abierto: boolean) {
