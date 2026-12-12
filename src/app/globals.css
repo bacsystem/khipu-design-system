@@ -2,6 +2,11 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* scripts/ holds a test fixture with a deliberately invalid candidate that breaks the generated CSS (#97); cli/ works
+   with Tailwind-like strings in regexes and comments, so it is excluded as a precaution. */
+@source not "../../cli";
+@source not "../../scripts";
+
 /* Tokens and theme live in src/styles so the demo app and the npm package (khipu-design-system/styles.css) share one source. */
 @import "../styles/tokens.css";
 @import "../styles/theme.css";
