@@ -8,8 +8,8 @@ Estado del portal al escribir esto: `develop` de khipu, último cambio a `portal
 
 ## 0. Antes de tocar el portal
 
-1. **Publicar el tag** en este repo: merge de la rama a `main`, tag `v0.3.0` y push del tag. Sin el tag no hay qué instalar.
-2. ~~Subir al DS lo que el portal tiene de más~~ **Hecho en 0.3.1**: `etiqueta` de `BotonCopiar`, `hrefPagina` de `PieTabla` (con `lib/navegacion` / `esClickSimple`), `SELECT_NATIVO` y `CABECERA_TABLA` en `lib/estilos`, copiados del portal (`feat/24-dashboard`, `4cfc1fe9`) con sus textos y clases. Falta taggear `v0.3.1` (igual que el punto 1). La regla del proyecto es corregir primero en el DS y después traerlo; con el paquete, «traerlo» pasa a ser subir la versión.
+1. ~~Publicar el tag en este repo~~ **Hecho**: `v0.3.0` existe (hoy los tags los crea `release.yml` al mezclar un PR `release/X.Y.Z`, ver README). Sin el tag no hay qué instalar.
+2. ~~Subir al DS lo que el portal tiene de más~~ **Hecho en 0.3.1**: `etiqueta` de `BotonCopiar`, `hrefPagina` de `PieTabla` (con `lib/navegacion` / `esClickSimple`), `SELECT_NATIVO` y `CABECERA_TABLA` en `lib/estilos`, copiados del portal (`feat/24-dashboard`, `4cfc1fe9`) con sus textos y clases. El tag `v0.3.1` existe. La regla del proyecto es corregir primero en el DS y después traerlo; con el paquete, «traerlo» pasa a ser subir la versión.
 3. Hacerlo **sobre la pila final de ramas del portal**, cuando no haya otras ramas tocando `portal/src/components/ui`: el cambio de imports toca 88 archivos (medido en `develop`, incluidas las copias que se borran) y choca con cualquiera.
 
 ## 1. Divergencias portal ↔ DS (riesgo de regresión visual)
