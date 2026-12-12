@@ -723,4 +723,4 @@ Props nuevas, todas opcionales: `icono`, `tono` (`ok | aviso | error | neutro | 
 
 ### Pendientes
 
-Lo pendiente vive en los issues, no en esta lista: el catálogo de v1.0 está en el milestone «v1.0 — catálogo completo» y el resto en los issues abiertos del repo. Por ejemplo, el nombre repetido `movimiento` en el registro de la CLI es #135 y la cuenta de `NumeroAnimado` al cambiar `valor` es #136. Lo que falta en el portal (adoptar componentes que reemplazan código propio, los gráficos del dashboard) se sigue en el repo del portal.
+Lo pendiente vive en los issues, no en esta lista: el catálogo de v1.0 está en el milestone [«v1.0 — catálogo completo»](https://github.com/bacsystem/khipu-design-system/milestone/1) y el resto en los [issues abiertos](https://github.com/bacsystem/khipu-design-system/issues). Por ejemplo, el nombre repetido `movimiento` en el registro de la CLI es [#135](https://github.com/bacsystem/khipu-design-system/issues/135) y la cuenta de `NumeroAnimado` al cambiar `valor` es [#136](https://github.com/bacsystem/khipu-design-system/issues/136). Las apps que usan el DS adoptan los cambios al subir de versión, con las notas de cada release.
