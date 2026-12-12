@@ -723,8 +723,4 @@ Props nuevas, todas opcionales: `icono`, `tono` (`ok | aviso | error | neutro | 
 
 ### Pendientes
 
-- Adoptar en el portal los componentes del kit que reemplazan código ad hoc (tooltip real, toasts, menú ⋯ de filas, `TablaDatos`).
-- Rail colapsado de 64 px para tablet (hoy: sidebar completo en `md+`, sheet en móvil).
-- Gráficos del dashboard del portal (etapa 2) con `GraficoBarras`/`GraficoLineas`.
-- El registro tiene dos items llamados `movimiento` (`components/movimiento` y `lib/movimiento`): `add movimiento` en la CLI elige uno por nombre. Las dependencias internas usan la clave completa y no se ven afectadas.
-- `NumeroAnimado` muestra el valor del servidor, salta a 0 al hidratar y vuelve a contar desde 0 si `valor` cambia; debería contar desde el valor anterior.
+Lo pendiente vive en los issues, no en esta lista: el catálogo de v1.0 está en el milestone [«v1.0 — catálogo completo»](https://github.com/bacsystem/khipu-design-system/milestone/1) y el resto en los [issues abiertos](https://github.com/bacsystem/khipu-design-system/issues). Por ejemplo, el nombre repetido `movimiento` en el registro de la CLI es [#135](https://github.com/bacsystem/khipu-design-system/issues/135) y la cuenta de `NumeroAnimado` al cambiar `valor` es [#136](https://github.com/bacsystem/khipu-design-system/issues/136). Las apps que usan el DS adoptan los cambios al subir de versión, con las notas de cada release.
