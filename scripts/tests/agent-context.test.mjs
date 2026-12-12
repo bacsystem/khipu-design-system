@@ -10,8 +10,9 @@ const gemini = leer("GEMINI.md");
 const bytes = (s) => Buffer.byteLength(s, "utf8");
 
 test("GEMINI.md solo importa CLAUDE.md (Gemini CLI y Antigravity)", () => {
-  const lineas = gemini.trim().split("\n");
-  assert.deepEqual(lineas.slice(-2), ["@./CLAUDE.md", "@[CLAUDE.md](./CLAUDE.md)"]);
+  // Cualquier otra línea que empiece con @ sería otro import, y su tamaño no entraría en el presupuesto de abajo.
+  const imports = gemini.split("\n").filter((l) => l.trimStart().startsWith("@"));
+  assert.deepEqual(imports, ["@./CLAUDE.md", "@[CLAUDE.md](./CLAUDE.md)"]);
 });
 
 test("el contexto expandido no pasa de 22 000 B", () => {
@@ -28,5 +29,6 @@ test("CLAUDE.md no tiene imports accidentales de Gemini ni includes de Antigravi
 });
 
 test("next.config desactiva agentRules para que next dev no reescriba CLAUDE.md", () => {
-  assert.match(leer("next.config.ts"), /agentRules:\s*false/);
+  const sinComentarios = leer("next.config.ts").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+  assert.match(sinComentarios, /agentRules:\s*false/);
 });

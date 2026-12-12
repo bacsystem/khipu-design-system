@@ -17,21 +17,21 @@ Guidance for coding agents in this repository: Claude Code reads it directly; Ge
 
 Code identifiers, props, docs, issues and UI text are in **Spanish** (`Entrada`, `onCambio`, `etiquetaCerrar`); commit messages and PR titles/bodies are in **English** (Conventional Commits).
 
-This repo uses Next.js 16, which may differ from your training data: read the matching guide in `node_modules/next/dist/docs/` before writing Next-specific code. (Next's own auto-generated `AGENTS.md`/`CLAUDE.md` is turned off with `agentRules: false` in `next.config.ts`, because it would rewrite this file.)
+This repo uses Next.js 16, which may differ from your training data: read the matching guide in `node_modules/next/dist/docs/` before writing Next-specific code. (`agentRules: false` in `next.config.ts` stops `next dev` from inserting its managed block into this file whenever it runs under a coding agent.)
 
 ## Commands
 
 ```bash
 npm ci                    # also runs `prepare`: builds dist/ and registry/registry.json
-npm run dev               # demo app at http://localhost:3000 → /ejemplo (the gallery)
+npm run dev               # demo app at http://localhost:3000 → /ejemplo (the gallery); success: 200 on /ejemplo
 npm run lint              # eslint + check:alturas + check:tipografia + check:contraste; success: 0 errors
 npm run typecheck         # tsc --noEmit; success: exit 0
 npm test                  # node --test scripts/tests/*.test.mjs; success: «ℹ fail 0»
-npm run verify:paquete    # builds the package and checks its exports/peers
-npm run build             # next build of the demo app
-npm run verify:next15     # installs next 15.5 without saving, re-runs verify:paquete + tests (slow; CI runs it)
-npm run docs:check        # generated component lists in README/design-system.md are up to date (release only)
-npm run changelog:check   # fragments in changelog.d/ are valid
+npm run verify:paquete    # builds the package and checks its exports/peers; success: exit 0
+npm run build             # next build of the demo app; success: «✓ Compiled successfully» and exit 0
+npm run verify:next15     # installs next 15.5 without saving, re-runs verify:paquete + tests (slow; CI runs it); success: exit 0
+npm run docs:check        # generated component lists in README/design-system.md are up to date (acts only on a release); success: exit 0
+npm run changelog:check   # fragments in changelog.d/ are valid; success: exit 0
 ```
 
 The full pre-PR set (what CI runs) is in `CONTRIBUTING.md`: `npm ci && npm run lint && npm run typecheck && npm test && npm run verify:paquete && npm run build`. `lint` reports 12 known warnings today (#58, #110): no new ones.
@@ -61,7 +61,7 @@ Rules that the guards enforce (a PR that breaks one fails `npm run lint` or `npm
 - **Color only through tokens**, never hex or Tailwind palette classes in components; contrast pairs validated by `check:contraste`.
 - **One control height:** every interactive control is `h-control`/`size-control` (`check:alturas`). Typography scale via `check:tipografia`.
 - **No barrel:** each component is its own export subpath (`khipu-design-system/formularios/campo`). A new folder under `src/components/` needs its subpath in `package.json` `exports`.
-- **Client/server:** files with hooks or events start with `"use client"` (preserved in `dist/`). `nav/*` and `navegacion/paleta` use the Next router; with `cacheComponents` they go inside `<Suspense>`.
+- **Client/server:** files with hooks or events start with `"use client"` (preserved in `dist/`). The components that call `usePathname` (today `SidebarNav`, `TopBar`, `MobileNav`, `BarraInferior`, `CentroNotificaciones` and `navegacion/tabs-ruta`): with `cacheComponents` they go inside `<Suspense>`. `nav/*` also uses `next/link` and `next-themes`; `navegacion/paleta` uses `useRouter`.
 - **Peers:** `@base-ui/react` and `next-themes` are peerDependencies (a second copy breaks their contexts); `lucide-react` is not used.
 - **Texts are props:** every user-visible string has a Spanish default and a prop to override it (`etiqueta*`, `texto*`, `textos`); see #44.
 - **«Próximamente»:** what does not exist yet is shown disabled with `title="…: próximamente"`, never hidden or faked.
@@ -69,18 +69,25 @@ Rules that the guards enforce (a PR that breaks one fails `npm run lint` or `npm
 
 **Breaking changes** (renamed prop, changed default, moved file) go under `### Changed` in the changelog fragment, starting with **bold**, and ship a codemod in `scripts/codemod-*.mjs` when the change is mechanical. Consumers re-copy with the CLI, so say which files to re-copy.
 
-**Adding a component** touches: the file in its folder; tests in `scripts/tests/`; its section in `galeria.tsx`; its prose in `docs/design-system.md` (own section, never the generated lists between `<!-- generado:componentes -->` markers); a fragment `changelog.d/<rama>.md`; `exports` only for a new folder. `registry/registry.json` and the README/§19 lists are generated, never edited by hand.
+**Adding a component** touches: the file in its folder; tests in `scripts/tests/`; its section in `galeria.tsx`; its prose in `docs/design-system.md` (own section, never the generated lists between `<!-- generado:componentes -->` markers); a fragment `changelog.d/<slug>.md` (the branch name with `/` turned into `-`: a file in a subfolder is not counted and CI fails); `exports` only for a new folder. `registry/registry.json` and the README/§19 lists are generated, never edited by hand.
+
+**Critical flows** (do not touch without understanding them):
+- **The package build:** `prepare` → `scripts/build-paquete.mjs` compiles `src/` to `dist/` keeping every `"use client"`, and `dist/styles.css` carries the `@source` lines that make the *consumer's* Tailwind generate the components' classes. A class built by string concatenation is invisible to that scan.
+- **The registry:** `scripts/build-registry.mjs` walks `src/components/**` and `src/lib/*.ts` and resolves imports; the CLI copies a component plus everything it imports. An import outside those folders breaks `add`.
+- **Appearance without flicker:** `ScriptDiseno` runs in `<head>` before hydration and reads the same `localStorage` keys as `AparienciaProvider` (`apariencia-opciones.ts`, `disenos.ts`). Renaming a key or a value resets the saved palette, tone and font in every app.
+
+**Not applicable here:** database migrations, secret rotation (there are no secrets), load targets. **ADRs:** `docs/adr/NNNN-titulo.md`, versioned (the repo is public: no private product content). **Stacks:** not used; work that spans several PRs is split into issues merged in dependency order, each branch cut from an up-to-date `main`. **Project memory:** none; the status lives in GitHub (issues, PRs, the milestone).
 
 **Load and deployment:** not applicable. This is a library plus a static demo app; there is no server, no replicas and no load target. Performance means bundle size (no new runtime dependency without the architect's sign-off) and render cost (no layout thrash, `motion-safe` for animation).
 
 ## Branches, PRs and releases
 
-- **`main`** is the only long-lived branch, default and protected (1 approving review, no force-push). There is no `develop`: `git-flow` detects that and uses `main` as the PR base.
-- Work branches `type/description` (`feat/entrada-hora`, `fix/entrada-monto-negativo`), one issue per PR. Merge method: **«Create a merge commit»** only. GitHub deletes the head branch on merge.
+- **`main`** is the only long-lived branch and the default. GitHub enforces on it: 1 approving review, no force-push, no deletion. It does **not** enforce status checks, the merge method or the rules for admins (`enforce_admins` is off, and the owner can merge without a review), so the rules below are the team's, and every agent follows them. There is no `develop`: `git-flow` detects that and uses `main` as the PR base.
+- Work branches `type/description` (`feat/entrada-hora`, `fix/entrada-monto-negativo`), one issue per PR. Merge method: **«Create a merge commit»** (the repo also allows squash and rebase, and some past PRs used them; from now on, merge commits only). GitHub deletes the head branch on merge.
 - `Closes #N` only when every acceptance criterion is met (PRs target the default branch, so it closes on merge); `Refs #N` otherwise.
-- **Changelog:** a PR that changes `src/`, `cli/` or `package.json` adds `changelog.d/<slug>.md` (`changelog.yml` fails otherwise), or carries the label `sin-changelog` when nothing changes for a consumer (demo app, tests, internal refactor). Never edit `CHANGELOG.md` or `version` in a feature PR.
+- **Changelog:** a PR that changes `src/`, `cli/` or `package.json` adds `changelog.d/<slug>.md` (`changelog.yml` fails otherwise), or carries the label `sin-changelog` when nothing changes for a consumer (demo app, tests, internal refactor). Never edit `CHANGELOG.md` or `version` in a feature PR: skip `git-flow`'s doc-and-version step (its `## [Unreleased]` block would break `changelog:check`).
 - **Releases** are a separate short PR `release/X.Y.Z` (CONTRIBUTING «Publicar una versión»). On merge, `release.yml` re-runs CI and **creates the tag `vX.Y.Z` and the GitHub release by itself**: never tag by hand (skip `git-flow`'s tag step). **Version, from the fragments being released** (as in 0.11–0.13; this overrides `git-flow`'s 0.x rule): any `### Added` or any breaking `### Changed` → minor; only `### Fixed` and non-breaking `### Changed` → patch. From 1.0, plain SemVer (breaking → major).
-- **CI runs on every PR** (`ci.yml`, including `verify:next15`, plus `changelog.yml`); the repo is public, so minutes are not a constraint. A PR is mergeable only with CI green.
+- **CI runs on every PR** (`ci.yml`, including `verify:next15`, plus `changelog.yml`); the repo is public, so minutes are not a constraint. No check is required by GitHub, so the rule is the team's: never ask for a merge, or merge, with a red or pending check.
 
 ### Every PR goes through `/pr-review`
 
@@ -111,10 +118,11 @@ The team uses the global agents from `bacsystem/skills` (tech-lead, architect, p
 | `frontend-dev-2` | `src/components/{datos,ui}/`, `src/lib/{ordenar,paginacion,columnas-visibles,escala-grafico,exportar}.ts` |
 | `frontend-dev-3` | `src/components/{navegacion,nav,feedback,patrones}/`, `src/lib/{navegacion,rail,cola-toast,movimiento,iconos}.ts` |
 | architect (approval) + tech-lead | `src/styles/`, `src/lib/{estilos,utils}.ts`, `docs/design-system.md` §1–§18, the root files of `src/components/` (`providers`, `apariencia`, `apariencia-opciones`, `diseno`, `disenos`, `movimiento`, `script-diseno`: theming and providers every app mounts) |
-| devops | `.github/`, `scripts/` except tests, `cli/`, `package.json`, `next.config.ts` |
+| devops | `.github/`, `scripts/` and their tests, `cli/`, `package.json`, `next.config.ts`, `eslint.config.mjs`, `postcss.config.mjs`, `tsconfig*.json`, `.nvmrc` |
+| tech-lead | `src/app/` (demo app: `layout`, `page`, `globals.css`, `ejemplo/`), `docs/adopcion-en-el-portal.md` |
 | tech-lead, with the user's approval | `CLAUDE.md`, `GEMINI.md`, `CONTRIBUTING.md`, `README.md` |
 
-Each developer owns the tests of its files in `scripts/tests/`. The demo app (`src/app/ejemplo/`) belongs to the tech-lead: a developer adds to it only what its component needs, and tells the tech-lead. Shared hot spots every component PR touches — `src/app/ejemplo/galeria.tsx` and `docs/design-system.md` §20 — are edited only in the developer's own section; the later PR rebases on `main` after the earlier merges. Adding more developers: another `nextjs-dev` instance with another name and its own row above.
+Each developer owns the tests of its components in `scripts/tests/`. A developer adds to the demo app only what its component needs, and tells the tech-lead. Shared hot spots every component PR touches — `src/app/ejemplo/galeria.tsx` and `docs/design-system.md` §20 — are edited only in the developer's own section; the later PR rebases on `main` after the earlier merges. Adding more developers: another `nextjs-dev` instance with another name and its own row above.
 
 **Process rules**
 
