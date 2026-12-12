@@ -2,6 +2,7 @@
 
 import { CalendarBlankIcon, CaretDownIcon, XIcon } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
+import { useAtributosCampo } from "@/components/formularios/campo-contexto";
 import { Calendario } from "@/components/formularios/calendario";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { CAMPO, CONTROL_FILTRO } from "@/lib/estilos";
@@ -66,6 +67,7 @@ export function EntradaFecha({
   describidoPor?: string;
   className?: string;
 }) {
+  const a = useAtributosCampo({ id, invalido, describidoPor });
   const idioma = esLocaleFecha(locale) ? locale : "es";
   const elegir = placeholder ?? TEXTOS[idioma].elegir;
   const quitar = etiquetaLimpiar ?? TEXTOS[idioma].quitar;
@@ -81,8 +83,8 @@ export function EntradaFecha({
         <PopoverTrigger
           id={id}
           disabled={disabled}
-          aria-invalid={invalido || undefined}
-          aria-describedby={describidoPor}
+          aria-invalid={a["aria-invalid"]}
+          aria-describedby={a["aria-describedby"]}
           render={<button type="button" />}
           className={cn(
             enBarra ? cn(CONTROL_FILTRO, "px-3") : CAMPO,

@@ -3,6 +3,7 @@
 import { Meter } from "@base-ui/react/meter";
 import { EyeIcon, EyeSlashIcon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
+import { useAtributosCampo } from "@/components/formularios/campo-contexto";
 import { CAMPO } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
@@ -69,6 +70,7 @@ export function Contrasena({
   etiquetasFuerza?: EtiquetasFuerza;
   className?: string;
 }) {
+  const a = useAtributosCampo({ id, invalido, describidoPor });
   const [visible, setVisible] = useState(false);
   const fuerza = useMemo(() => calcularFuerza(valor, etiquetasFuerza), [valor, etiquetasFuerza]);
 
@@ -84,9 +86,9 @@ export function Contrasena({
           placeholder={placeholder}
           disabled={disabled}
           autoComplete={autoComplete}
-          aria-invalid={invalido || undefined}
-          aria-describedby={describidoPor}
-          className={cn(CAMPO, "pr-9", invalido && "border-destructive focus:border-destructive focus:ring-destructive/20")}
+          aria-invalid={a["aria-invalid"]}
+          aria-describedby={a["aria-describedby"]}
+          className={cn(CAMPO, "pr-9", a.invalido && "border-destructive focus:border-destructive focus:ring-destructive/20")}
         />
         <button
           type="button"

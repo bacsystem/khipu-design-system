@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { unirIds, useAtributosCampo } from "@/components/formularios/campo-contexto";
 import { CAMPO } from "@/lib/estilos";
 import { esNormalizacionDelTexto, interpretarEntrada, textoDeDecimal } from "@/lib/decimal";
 import { cn } from "@/lib/utils";
@@ -24,6 +25,7 @@ export function EntradaDecimal({
   alinear = "derecha",
   disabled,
   invalido,
+  describidoPor,
   placeholder,
   name,
   className,
@@ -44,12 +46,15 @@ export function EntradaDecimal({
   alinear?: "izquierda" | "derecha";
   disabled?: boolean;
   invalido?: boolean;
+  /** Ids (separados por espacio) de lo que describe el campo; se suman a `aria-describedby` y a los del `Campo` con el mismo `id`. */
+  describidoPor?: string;
   placeholder?: string;
   name?: string;
   className?: string;
   "aria-label"?: string;
   "aria-describedby"?: string;
 }) {
+  const a = useAtributosCampo({ id, invalido, describidoPor: unirIds(describidoPor, ariaDescribedby) });
   const idSufijo = `${id}-sufijo`;
   const negativo = min !== undefined && min < 0;
   const [texto, setTexto] = useState(textoDeDecimal(valor));
@@ -80,8 +85,8 @@ export function EntradaDecimal({
         disabled={disabled}
         placeholder={placeholder}
         aria-label={ariaLabel}
-        aria-describedby={[ariaDescribedby, sufijo != null ? idSufijo : undefined].filter(Boolean).join(" ") || undefined}
-        aria-invalid={invalido || undefined}
+        aria-describedby={unirIds(a["aria-describedby"], sufijo != null ? idSufijo : undefined)}
+        aria-invalid={a["aria-invalid"]}
         onFocus={() => {
           setTexto(textoDeDecimal(valor));
           setComunicado(valor);
