@@ -124,3 +124,12 @@ test("la CLI: `add campo` arrastra el contexto y la Entrada", () => {
     rmSync(destino, { recursive: true, force: true });
   }
 });
+
+test("Entrada y AreaTexto: aria-invalid=\"grammar\" y \"spelling\" nativos se conservan tal cual, con o sin Campo", () => {
+  for (const valor of ["grammar", "spelling"]) {
+    for (const C of [Entrada, AreaTexto]) {
+      assert.equal(invalido(renderToStaticMarkup(h(C, { id: "x", "aria-invalid": valor }))), valor);
+      assert.equal(invalido(enCampo(h(C, { id: "x", "aria-invalid": valor }), { error: "Mal" })), valor);
+    }
+  }
+});
