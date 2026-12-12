@@ -79,7 +79,7 @@ Rules that the guards enforce (a PR that breaks one fails `npm run lint` or `npm
 - Work branches `type/description` (`feat/entrada-hora`, `fix/entrada-monto-negativo`), one issue per PR. Merge method: **«Create a merge commit»** only. GitHub deletes the head branch on merge.
 - `Closes #N` only when every acceptance criterion is met (PRs target the default branch, so it closes on merge); `Refs #N` otherwise.
 - **Changelog:** a PR that changes `src/`, `cli/` or `package.json` adds `changelog.d/<slug>.md` (`changelog.yml` fails otherwise), or carries the label `sin-changelog` when nothing changes for a consumer (demo app, tests, internal refactor). Never edit `CHANGELOG.md` or `version` in a feature PR.
-- **Releases** are a separate short PR `release/X.Y.Z` (CONTRIBUTING «Publicar una versión»). On merge, `release.yml` re-runs CI and **creates the tag `vX.Y.Z` and the GitHub release by itself**: never tag by hand (skip `git-flow`'s tag step). Pre-1.0: a breaking change bumps the minor, everything else the patch.
+- **Releases** are a separate short PR `release/X.Y.Z` (CONTRIBUTING «Publicar una versión»). On merge, `release.yml` re-runs CI and **creates the tag `vX.Y.Z` and the GitHub release by itself**: never tag by hand (skip `git-flow`'s tag step). **Version, from the fragments being released** (as in 0.11–0.13; this overrides `git-flow`'s 0.x rule): any `### Added` or any breaking `### Changed` → minor; only `### Fixed` and non-breaking `### Changed` → patch. From 1.0, plain SemVer (breaking → major).
 - **CI runs on every PR** (`ci.yml`, including `verify:next15`, plus `changelog.yml`); the repo is public, so minutes are not a constraint. A PR is mergeable only with CI green.
 
 ### Every PR goes through `/pr-review`
@@ -110,11 +110,11 @@ The team uses the global agents from `bacsystem/skills` (tech-lead, architect, p
 | `frontend-dev` | `src/components/formularios/`, `src/lib/{decimal,calendario,formato}.ts` |
 | `frontend-dev-2` | `src/components/{datos,ui}/`, `src/lib/{ordenar,paginacion,columnas-visibles,escala-grafico,exportar}.ts` |
 | `frontend-dev-3` | `src/components/{navegacion,nav,feedback,patrones}/`, `src/lib/{navegacion,rail,cola-toast,movimiento,iconos}.ts` |
-| architect (approval) + tech-lead | `src/styles/`, `src/lib/{estilos,utils}.ts`, `docs/design-system.md` §1–§18 |
+| architect (approval) + tech-lead | `src/styles/`, `src/lib/{estilos,utils}.ts`, `docs/design-system.md` §1–§18, the root files of `src/components/` (`providers`, `apariencia`, `apariencia-opciones`, `diseno`, `disenos`, `movimiento`, `script-diseno`: theming and providers every app mounts) |
 | devops | `.github/`, `scripts/` except tests, `cli/`, `package.json`, `next.config.ts` |
 | tech-lead, with the user's approval | `CLAUDE.md`, `GEMINI.md`, `CONTRIBUTING.md`, `README.md` |
 
-Each developer owns the tests of its files in `scripts/tests/`. Shared hot spots every component PR touches — `src/app/ejemplo/galeria.tsx` and `docs/design-system.md` §20 — are edited only in the developer's own section; the later PR rebases on `main` after the earlier merges. Adding more developers: another `nextjs-dev` instance with another name and its own row above.
+Each developer owns the tests of its files in `scripts/tests/`. The demo app (`src/app/ejemplo/`) belongs to the tech-lead: a developer adds to it only what its component needs, and tells the tech-lead. Shared hot spots every component PR touches — `src/app/ejemplo/galeria.tsx` and `docs/design-system.md` §20 — are edited only in the developer's own section; the later PR rebases on `main` after the earlier merges. Adding more developers: another `nextjs-dev` instance with another name and its own row above.
 
 **Process rules**
 

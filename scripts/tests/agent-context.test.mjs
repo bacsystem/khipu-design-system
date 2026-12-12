@@ -23,7 +23,8 @@ test("CLAUDE.md no tiene imports accidentales de Gemini ni includes de Antigravi
   // Fuera de bloques y spans de código, una @ seguida de ruta o de un enlace Markdown se expandiría.
   const sinCodigo = claude.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "");
   assert.doesNotMatch(sinCodigo, /(^|\s)@\[/m, "include de Antigravity");
-  assert.doesNotMatch(sinCodigo, /(^|\s)@\.?\.?\/?[\w-]+\/[\w./-]+/m, "import de Gemini CLI");
+  // Un import de Gemini es una @ seguida de una ruta a un archivo (con o sin carpeta): @AGENTS.md, @./x.md, @docs/a.md.
+  assert.doesNotMatch(sinCodigo, /(^|\s)@(\.{1,2}\/|\/)?[\w-]+(\/[\w.-]+)*\.\w+/m, "import de Gemini CLI");
 });
 
 test("next.config desactiva agentRules para que next dev no reescriba CLAUDE.md", () => {
