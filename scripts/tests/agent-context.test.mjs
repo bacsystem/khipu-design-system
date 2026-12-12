@@ -13,6 +13,10 @@ test("GEMINI.md solo importa CLAUDE.md (Gemini CLI y Antigravity)", () => {
   // Cualquier otra línea que empiece con @ sería otro import, y su tamaño no entraría en el presupuesto de abajo.
   const imports = gemini.split("\n").filter((l) => l.trimStart().startsWith("@"));
   assert.deepEqual(imports, ["@./CLAUDE.md", "@[CLAUDE.md](./CLAUDE.md)"]);
+  // Y ninguno a mitad de línea en la prosa: Gemini CLI también lo expandiría.
+  const prosa = gemini.replace("@./CLAUDE.md", "").replace("@[CLAUDE.md](./CLAUDE.md)", "").replace(/`[^`\n]*`/g, "");
+  assert.doesNotMatch(prosa, /(^|\s|\()@(\.{1,2}\/|\/)?[\w-]+(\/[\w.-]+)*\.\w+/m);
+  assert.doesNotMatch(prosa, /(^|\s|\()@\[/m);
 });
 
 test("el contexto expandido no pasa de 22 000 B", () => {
