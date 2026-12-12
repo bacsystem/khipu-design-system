@@ -35,7 +35,7 @@ test("el CSS que Tailwind genera para la app de ejemplo se puede parsear", async
   }
 });
 
-test("globals.css sigue excluyendo cli/ y scripts/, que guardan candidatos inválidos a propósito", () => {
+test("globals.css excluye scripts/ (fixture con un candidato inválido) y cli/ (cadenas con forma de clase, por prevención)", () => {
   const css = readFileSync(`${raiz}src/app/globals.css`, "utf8");
   for (const carpeta of ["cli", "scripts"]) {
     assert.match(css, new RegExp(`@source\\s+not\\s+["']\\.\\./\\.\\./${carpeta}["']\\s*;`), carpeta);

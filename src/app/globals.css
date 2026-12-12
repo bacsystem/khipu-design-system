@@ -2,7 +2,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* The CLI and its tests hold Tailwind-like strings in regexes and comments; scanning it yields invalid CSS. */
+/* scripts/ holds a test fixture with a deliberately invalid candidate that breaks the generated CSS (#97); cli/ works
+   with Tailwind-like strings in regexes and comments, so it is excluded as a precaution. */
 @source not "../../cli";
 @source not "../../scripts";
 
