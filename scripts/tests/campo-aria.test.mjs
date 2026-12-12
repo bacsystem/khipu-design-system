@@ -58,8 +58,8 @@ for (const [nombre, control] of Object.entries(CONTROLES)) {
   });
 
   test(`${nombre}: lo que recibe por props gana (invalido) y los ids de describidoPor se suman sin repetirse`, () => {
-    const html = enCampo(control({ describidoPor: "otro x-error" }), { error: "Mal" });
-    assert.equal(describedby(html), "otro x-error");
+    assert.equal(describedby(enCampo(control({ describidoPor: "otro" }), { error: "Mal" })), "otro x-error");
+    assert.equal(describedby(enCampo(control({ describidoPor: "otro x-error" }), { error: "Mal" })), "otro x-error", "sin repetir");
     const sinError = enCampo(control({ invalido: false }), { error: "Mal" });
     assert.equal(invalido(sinError), undefined, "invalido={false} explícito manda sobre el error del Campo");
     assert.equal(describedby(sinError), "x-error", "el id del mensaje sigue enlazado");
