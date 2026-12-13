@@ -10,6 +10,9 @@ export const CURVA_SALIDA: [number, number, number, number] = [0.16, 1, 0.3, 1];
 /** Duraciones en segundos. `rapida`/`media`/`lenta` = `--duracion-*` de src/styles/tokens.css. */
 export const DURACION = { rapida: 0.12, media: 0.2, lenta: 0.32, trazo: 0.6, contador: 0.8 } as const;
 
+/** Cadencia de `TextoEscritura` en milisegundos: por letra escrita o borrada, y la pausa con la palabra completa (la última, más larga). */
+export const ESCRITURA = { teclear: 90, borrar: 50, pausa: 1200, pausaFinal: 2500 } as const;
+
 /** Resorte de indicadores y piezas que se desplazan (ζ = 1). */
 export const RESORTE = { type: "spring", stiffness: 500, damping: 40, mass: 0.8 } as const;
 
