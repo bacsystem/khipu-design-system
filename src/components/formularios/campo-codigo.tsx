@@ -1,16 +1,8 @@
 "use client";
 
-import { useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
+import { useRef, useState } from "react";
 import { CAMPO } from "@/lib/estilos";
-import {
-  LONGITUD_CODIGO,
-  borrarDigito,
-  casillaAlcanzable,
-  escribirDigitos,
-  soloDigitos,
-  textoEscrito,
-  type EstadoCodigo,
-} from "@/lib/codigo-verificacion";
+import { LONGITUD_CODIGO, casillaAlcanzable, crearControlCodigo, soloDigitos } from "@/lib/codigo-verificacion";
 import { cn } from "@/lib/utils";
 import { useAtributosCampo } from "@/components/formularios/campo-contexto";
 
@@ -69,62 +61,21 @@ export function CampoCodigo({
   const [interno, setInterno] = useState(() => soloDigitos(defaultValor, longitud));
   const codigo = valor === undefined ? interno : soloDigitos(valor, longitud);
   const casillas = useRef<(HTMLInputElement | null)[]>([]);
-  // El foco que mueve el propio campo llega antes de que React pinte el código nuevo: `onFocus` vería el código viejo y
-  // devolvería el foco a la casilla anterior. Solo el foco del usuario (clic, Tab) se corrige a la primera vacía.
   const enfocandoDesdeElCampo = useRef(false);
   const a = useAtributosCampo({ id, invalido, describidoPor });
-
-  function enfocar(indice: number) {
-    const casilla = casillas.current[indice];
-    enfocandoDesdeElCampo.current = true;
-    try {
-      casilla?.focus();
-      casilla?.select();
-    } finally {
-      enfocandoDesdeElCampo.current = false;
-    }
-  }
-
-  function aplicar(siguiente: EstadoCodigo) {
-    if (siguiente.codigo !== codigo) {
-      if (valor === undefined) setInterno(siguiente.codigo);
-      onCambio?.(siguiente.codigo);
-      if (siguiente.codigo.length === longitud) onCompleto?.(siguiente.codigo);
-    }
-    enfocar(siguiente.foco);
-  }
-
-  function alCambiar(indice: number, nuevo: string, cursor: number | null) {
-    const anterior = codigo.charAt(indice);
-    // Un teclado de Android puede borrar sin mandar una tecla útil: el campo vacío es un retroceso.
-    if (nuevo === "") return aplicar(borrarDigito(codigo, indice, longitud));
-    aplicar(escribirDigitos(codigo, indice, textoEscrito(nuevo, anterior, cursor), longitud));
-  }
-
-  function alPegar(indice: number, evento: ClipboardEvent<HTMLInputElement>) {
-    evento.preventDefault();
-    aplicar(escribirDigitos(codigo, indice, evento.clipboardData.getData("text"), longitud));
-  }
-
-  function alTeclear(indice: number, evento: KeyboardEvent<HTMLInputElement>) {
-    const ultima = casillaAlcanzable(codigo, longitud - 1, longitud);
-    const destinos: Record<string, number> = { ArrowLeft: indice - 1, ArrowRight: indice + 1, Home: 0, End: ultima };
-    if (evento.key === "Backspace") {
-      evento.preventDefault();
-      aplicar(borrarDigito(codigo, indice, longitud));
-    } else if (evento.key === "Delete") {
-      evento.preventDefault();
-      if (indice < codigo.length) aplicar(borrarDigito(codigo, indice, longitud));
-    } else if (evento.key in destinos) {
-      evento.preventDefault();
-      enfocar(casillaAlcanzable(codigo, destinos[evento.key]!, longitud));
-    } else if (/^[0-9]$/.test(evento.key) && !evento.ctrlKey && !evento.metaKey && !evento.altKey) {
-      // Se escribe aquí y no en `onChange`: teclear el mismo dígito que ya tiene la casilla no cambia su valor y React no
-      // avisaría, así que el foco no avanzaría. `onChange` queda para el autocompletado y los teclados que no mandan tecla.
-      evento.preventDefault();
-      aplicar(escribirDigitos(codigo, indice, evento.key, longitud));
-    }
-  }
+  // Los manejadores viven en `lib/codigo-verificacion` (se prueban sin DOM); se crean en cada evento con el código de este render.
+  const control = () =>
+    crearControlCodigo({
+      codigo,
+      longitud,
+      casilla: (indice) => casillas.current[indice],
+      enfocandoDesdeElCampo,
+      alCambiar: (siguiente) => {
+        if (valor === undefined) setInterno(siguiente);
+        onCambio?.(siguiente);
+      },
+      alCompletar: onCompleto,
+    });
 
   return (
     <div
@@ -151,15 +102,10 @@ export function CampoCodigo({
           autoFocus={autoFocus && indice === 0}
           disabled={disabled}
           value={codigo.charAt(indice)}
-          onChange={(e) => alCambiar(indice, e.target.value, e.target.selectionStart)}
-          onPaste={(e) => alPegar(indice, e)}
-          onKeyDown={(e) => alTeclear(indice, e)}
-          onFocus={(e) => {
-            if (enfocandoDesdeElCampo.current) return;
-            const alcanzable = casillaAlcanzable(codigo, indice, longitud);
-            if (alcanzable !== indice) enfocar(alcanzable);
-            else e.target.select();
-          }}
+          onChange={(e) => control().cambio(indice, e.target.value, e.target.selectionStart)}
+          onPaste={(e) => control().pegado(indice, e)}
+          onKeyDown={(e) => control().tecla(indice, e)}
+          onFocus={(e) => control().enfocada(indice, e.target)}
           className={cn(
             CAMPO,
             "w-10 min-w-0 px-0 text-center font-mono font-semibold tabular-nums sm:w-11",

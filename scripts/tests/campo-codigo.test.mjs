@@ -1,16 +1,21 @@
 // CampoCodigo: la lógica de las casillas (lib/codigo-verificacion) y el marcado (casillas, nombres accesibles, Campo).
-// Sin DOM: la interacción se prueba en las funciones puras que usa el componente, y el marcado con renderToStaticMarkup.
+// Sin DOM: la interacción se prueba en las funciones puras y en los manejadores (`crearControlCodigo`) que usa el
+// componente, y el marcado con renderToStaticMarkup.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { cargarTsx } from "./cargar-tsx.mjs";
 
-const { soloDigitos, casillaAlcanzable, escribirDigitos, borrarDigito, textoEscrito, LONGITUD_CODIGO } = await cargarTsx("lib/codigo-verificacion");
+const { soloDigitos, casillaAlcanzable, escribirDigitos, borrarDigito, textoEscrito, crearControlCodigo, LONGITUD_CODIGO } = await cargarTsx("lib/codigo-verificacion");
 const { CampoCodigo, TEXTOS_CAMPO_CODIGO_ES } = await cargarTsx("components/formularios/campo-codigo");
 const { Campo } = await cargarTsx("components/formularios/campo");
 
 const N = 6;
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 test("la longitud por defecto es 6", () => {
   assert.equal(LONGITUD_CODIGO, 6);
@@ -121,4 +126,179 @@ test("los textos se traducen", () => {
   assert.match(salida, /aria-label="Verification code"/);
   assert.match(salida, /aria-label="Digit 2 of 2"/);
   assert.equal(TEXTOS_CAMPO_CODIGO_ES.digito(1, 6), "Dígito 1 de 6");
+});
+
+// Los manejadores de las casillas (`crearControlCodigo`) con casillas falsas. Como en el navegador, `focus()` dispara el
+// `onFocus` de la casilla en el acto (si no tenía ya el foco), y lo atiende el control del mismo render: React todavía no
+// pintó el código nuevo. Así se reproduce el fallo que corrigió 601c60f (el foco volvía a la casilla anterior).
+
+function montarControl({ codigo = "", longitud = N, foco = null } = {}) {
+  const registro = { cambios: [], completos: [], foco, seleccionadas: [] };
+  const enfocandoDesdeElCampo = { current: false };
+  let control;
+  const casillasFalsas = Array.from({ length: longitud }, (_, indice) => ({
+    focus() {
+      if (registro.foco === indice) return;
+      registro.foco = indice;
+      control.enfocada(indice, this);
+    },
+    select() {
+      registro.seleccionadas.push(indice);
+    },
+  }));
+  control = crearControlCodigo({
+    codigo,
+    longitud,
+    casilla: (indice) => casillasFalsas[indice],
+    enfocandoDesdeElCampo,
+    alCambiar: (c) => registro.cambios.push(c),
+    alCompletar: (c) => registro.completos.push(c),
+  });
+  return { control, casillas: casillasFalsas, registro, enfocandoDesdeElCampo };
+}
+
+function tecla(key, modificadores = {}) {
+  const evento = { key, ctrlKey: false, metaKey: false, altKey: false, prevenido: false, ...modificadores };
+  evento.preventDefault = () => (evento.prevenido = true);
+  return evento;
+}
+
+test("teclear un dígito lo escribe, lo avisa y pasa a la siguiente casilla", () => {
+  const { control, registro } = montarControl({ codigo: "", foco: 0 });
+  const evento = tecla("4");
+  control.tecla(0, evento);
+  assert.equal(evento.prevenido, true, "el dígito lo escribe el campo, no el navegador");
+  assert.deepEqual(registro.cambios, ["4"]);
+  assert.deepEqual(registro.completos, []);
+  assert.equal(registro.foco, 1);
+});
+
+test("el foco que mueve el campo se queda en la casilla siguiente aunque React no haya pintado el código (601c60f)", () => {
+  const { control, registro, enfocandoDesdeElCampo } = montarControl({ codigo: "", foco: 0 });
+  control.tecla(0, tecla("4"));
+  assert.equal(registro.foco, 1, "con el código viejo («»), onFocus de la casilla 2 no debe devolver el foco a la 1");
+  assert.equal(enfocandoDesdeElCampo.current, false, "la marca se baja al terminar");
+});
+
+test("teclear el mismo dígito que ya tiene la casilla avanza sin avisar de un cambio", () => {
+  const { control, registro } = montarControl({ codigo: "123", foco: 1 });
+  const evento = tecla("2");
+  control.tecla(1, evento);
+  assert.equal(evento.prevenido, true);
+  assert.deepEqual(registro.cambios, []);
+  assert.equal(registro.foco, 2);
+});
+
+test("letras, Tab y atajos con Ctrl, ⌘ o Alt quedan para el navegador", () => {
+  for (const evento of [tecla("a"), tecla("Tab"), tecla("1", { ctrlKey: true }), tecla("1", { metaKey: true }), tecla("1", { altKey: true })]) {
+    const { control, registro } = montarControl({ codigo: "12", foco: 2 });
+    control.tecla(2, evento);
+    assert.equal(evento.prevenido, false, evento.key);
+    assert.deepEqual(registro.cambios, [], evento.key);
+    assert.equal(registro.foco, 2, evento.key);
+  }
+});
+
+test("onCompleto solo cuando el cambio llena la última casilla", () => {
+  const casi = montarControl({ codigo: "12345", foco: 5 });
+  casi.control.tecla(5, tecla("6"));
+  assert.deepEqual(casi.registro.completos, ["123456"]);
+  const aMedias = montarControl({ codigo: "12", foco: 2 });
+  aMedias.control.tecla(2, tecla("3"));
+  assert.deepEqual(aMedias.registro.completos, [], "con 3 de 6 no está completo");
+  const lleno = montarControl({ codigo: "123456", foco: 5 });
+  lleno.control.tecla(5, tecla("6"));
+  assert.deepEqual(lleno.registro.completos, [], "sin cambio no se vuelve a avisar");
+});
+
+test("Retroceso: en una vacía borra la anterior y va a ella; con dígito lo borra y se queda", () => {
+  const vacia = montarControl({ codigo: "123", foco: 3 });
+  const evento = tecla("Backspace");
+  vacia.control.tecla(3, evento);
+  assert.equal(evento.prevenido, true);
+  assert.deepEqual(vacia.registro.cambios, ["12"]);
+  assert.equal(vacia.registro.foco, 2);
+  const conDigito = montarControl({ codigo: "123", foco: 1 });
+  conDigito.control.tecla(1, tecla("Backspace"));
+  assert.deepEqual(conDigito.registro.cambios, ["13"]);
+  assert.equal(conDigito.registro.foco, 1);
+});
+
+test("Supr borra el dígito de la casilla; en una vacía no borra nada", () => {
+  const conDigito = montarControl({ codigo: "123", foco: 1 });
+  conDigito.control.tecla(1, tecla("Delete"));
+  assert.deepEqual(conDigito.registro.cambios, ["13"]);
+  const vacia = montarControl({ codigo: "123", foco: 3 });
+  const evento = tecla("Delete");
+  vacia.control.tecla(3, evento);
+  assert.equal(evento.prevenido, true);
+  assert.deepEqual(vacia.registro.cambios, []);
+  assert.equal(vacia.registro.foco, 3);
+});
+
+test("←/→, Inicio y Fin mueven el foco sin cambiar el código ni pasar de la primera vacía", () => {
+  const casos = [
+    { codigo: "123", desde: 2, key: "ArrowLeft", foco: 1 },
+    { codigo: "123", desde: 2, key: "ArrowRight", foco: 3 },
+    { codigo: "123", desde: 3, key: "ArrowRight", foco: 3 },
+    { codigo: "123", desde: 0, key: "ArrowLeft", foco: 0 },
+    { codigo: "123", desde: 3, key: "Home", foco: 0 },
+    { codigo: "12", desde: 0, key: "End", foco: 2 },
+    { codigo: "123456", desde: 0, key: "End", foco: 5 },
+  ];
+  for (const { codigo, desde, key, foco } of casos) {
+    const { control, registro } = montarControl({ codigo, foco: desde });
+    const evento = tecla(key);
+    control.tecla(desde, evento);
+    assert.equal(evento.prevenido, true, key);
+    assert.deepEqual(registro.cambios, [], key);
+    assert.equal(registro.foco, foco, `${key} desde ${desde} en «${codigo}»`);
+  }
+});
+
+test("pegar reparte el texto desde la casilla, sin que el navegador lo escriba", () => {
+  const { control, registro } = montarControl({ codigo: "", foco: 2 });
+  const formatos = [];
+  const evento = { prevenido: false, preventDefault: () => (evento.prevenido = true), clipboardData: { getData: (f) => (formatos.push(f), " 123-456 ") } };
+  control.pegado(2, evento);
+  assert.equal(evento.prevenido, true);
+  assert.deepEqual(formatos, ["text"]);
+  assert.deepEqual(registro.cambios, ["123456"]);
+  assert.deepEqual(registro.completos, ["123456"]);
+  assert.equal(registro.foco, 5);
+});
+
+test("onChange: el autocompletado llena todo, el valor vacío es un retroceso y teclear sobre un dígito lo reemplaza", () => {
+  const autocompletado = montarControl({ codigo: "", foco: 0 });
+  autocompletado.control.cambio(0, "123456", 6);
+  assert.deepEqual(autocompletado.registro.cambios, ["123456"]);
+  assert.deepEqual(autocompletado.registro.completos, ["123456"]);
+  const android = montarControl({ codigo: "12", foco: 1 });
+  android.control.cambio(1, "", 0);
+  assert.deepEqual(android.registro.cambios, ["1"]);
+  const encima = montarControl({ codigo: "12", foco: 1 });
+  encima.control.cambio(1, "25", 2);
+  assert.deepEqual(encima.registro.cambios, ["15"]);
+  assert.equal(encima.registro.foco, 2);
+});
+
+test("el foco del usuario (clic, Tab) en una casilla posterior salta a la primera vacía; en la suya selecciona", () => {
+  const despues = montarControl({ codigo: "12", foco: null });
+  despues.casillas[4].focus();
+  assert.equal(despues.registro.foco, 2);
+  const enLaSuya = montarControl({ codigo: "12", foco: null });
+  enLaSuya.casillas[2].focus();
+  assert.equal(enLaSuya.registro.foco, 2);
+  assert.deepEqual(enLaSuya.registro.seleccionadas, [2]);
+});
+
+test("el componente pasa los eventos de cada casilla al control, con la marca de foco en un useRef", () => {
+  const fuente = readFileSync(join(RAIZ, "src/components/formularios/campo-codigo.tsx"), "utf8").replaceAll("\r\n", "\n");
+  assert.match(fuente, /const enfocandoDesdeElCampo = useRef\(false\);/);
+  assert.match(fuente, /crearControlCodigo\(\{[^]*?\n {6}enfocandoDesdeElCampo,\n/);
+  assert.match(fuente, /alCompletar: onCompleto,/);
+  assert.match(fuente, /onChange=\{\(e\) => control\(\)\.cambio\(indice, e\.target\.value, e\.target\.selectionStart\)\}/);
+  assert.match(fuente, /onPaste=\{\(e\) => control\(\)\.pegado\(indice, e\)\}/);
+  assert.match(fuente, /onKeyDown=\{\(e\) => control\(\)\.tecla\(indice, e\)\}/);
+  assert.match(fuente, /onFocus=\{\(e\) => control\(\)\.enfocada\(indice, e\.target\)\}/);
 });
