@@ -161,13 +161,20 @@ Regla de tonos para estado: **verde** = aceptado/activo, **ámbar** = provisiona
 | `text-metrica` | 22 / 26 px | 650 | −0.035em | Valor de métrica y KPI (`tabular-nums`) |
 | `text-metrica-texto` | 18 / 26 px | 620 | −0.02em | Valor de métrica que es una palabra: un estado, un entorno, un código (`Metrica texto`) |
 
+**Escala display** (solo páginas de marketing: landing, registro público; nunca dentro de la app). Fluida con `clamp`, sin breakpoints en quien la usa: cada token crece con el ancho de la ventana en su rango (tabla) y queda fijo fuera de él. **Zoom:** el mínimo, el máximo y el término en `rem` escalan con el zoom del texto, pero no en proporción: a 1280 px, con la raíz al 200 %, el hero crece ×1.43 (60 → 86 px) y la sección ×1.53 (42 → 64 px); el ×2 llega hacia el 340 % de zoom en el hero y hacia el 300 % en la sección. Se usa con su receta de `lib/estilos.ts`, que añade `font-heading` y el corte de palabras largas: `wrap-anywhere` (`overflow-wrap: anywhere`) corta «Interoperabilidad» a 320 px en cualquier idioma y, a diferencia de `wrap-break-word`, reduce también el ancho mínimo del título dentro de un grid o un flex, así que no se sale; `hyphens-auto` solo añade el guion, y solo si el documento declara un `lang` que el navegador sepa separar; el color lo pone la página (`cn(TITULO_DISPLAY, "text-foreground")`).
+
+| Utilidad | Receta | Tamaño / interlineado | Crece entre | Peso | Tracking | Uso |
+|---|---|---|---|---|---|---|
+| `text-display` | `TITULO_DISPLAY` | 36 → 60 px / 1.05 | ~482 y ~1027 px | 800 | −0.025em | `h1` del hero de una landing |
+| `text-display-seccion` | `TITULO_DISPLAY_SECCION` (+ `text-balance`) | 28 → 42 px / 1.15 | ~482 y ~1025 px | 700 | −0.025em | `h2` de cada sección de una landing |
+
 Reglas:
 
 - **Rótulos en mayúsculas solo con `ROTULO`** (`lib/estilos.ts`): `text-etiqueta font-semibold uppercase tracking-[0.04em] text-texto-terciario`, para encabezados de tabla (`CABECERA_TABLA`) y de grupo del menú. Las etiquetas de dato y de sección (`TITULO_SECCION`, `ETIQUETA_DATO`) siguen en tipo oración.
 - **Mono solo para identificadores.** Ni las ayudas de campo ni los montos van en mono.
 - **Números:** `tabular-nums` en todo dato numérico; montos en 650.
 - El texto terciario nunca baja de 4.5:1 (§2 «Contraste»).
-- `npm run check:tipografia` prohíbe en `src/components`, `src/app/ejemplo` y `src/lib` los tamaños sueltos (`text-[Npx]`), los de Tailwind (`text-sm`, `text-base`…, también en los primitivos de `components/ui/`) y `uppercase` o el tracking ancho fuera de `src/lib/estilos.ts`. Una línea que necesite un literal en mayúsculas lleva el comentario de exención `tipografia-ok`. `cn` (`src/lib/utils.ts`) conoce la escala, `titulo` y `titulo-pagina` incluidos, así que no confunde un tamaño con un color al combinar clases.
+- `npm run check:tipografia` prohíbe en `src/components`, `src/app/ejemplo` y `src/lib` los tamaños sueltos (`text-[Npx]`), los de Tailwind (`text-sm`, `text-base`…, también en los primitivos de `components/ui/`) y `uppercase` o el tracking ancho fuera de `src/lib/estilos.ts`. Una línea que necesite un literal en mayúsculas lleva el comentario de exención `tipografia-ok`. `cn` (`src/lib/utils.ts`) conoce la escala, `titulo`, `titulo-pagina` y la display incluidos, así que no confunde un tamaño con un color al combinar clases.
 
 ---
 
