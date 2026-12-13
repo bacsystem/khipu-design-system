@@ -172,6 +172,21 @@
   --text-metrica-texto--line-height: 1.625rem;
   --text-metrica-texto--letter-spacing: -0.02em;
   --text-metrica-texto--font-weight: 620;
+  /*
+   * Escala display: solo para páginas de marketing (landing, registro público), nunca dentro de la app. Fluida con `clamp`
+   * para no pedir breakpoints a quien la usa: crece con el ancho entre 480 y 1024 px y queda fija fuera de ese rango. El
+   * término en `rem` hace que también siga al zoom del texto del navegador (WCAG 1.4.4), no solo al ancho de la ventana.
+   */
+  /* Título principal (hero, `h1`): 36 px en un móvil, 60 px desde 1024 px. */
+  --text-display: clamp(2.25rem, 0.925rem + 4.4vw, 3.75rem);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.025em;
+  --text-display--font-weight: 800;
+  /* Título de sección de una landing (`h2`): 30 px en un móvil, 36 px desde 768 px. */
+  --text-display-seccion: clamp(1.875rem, 1.25rem + 2.1vw, 2.25rem);
+  --text-display-seccion--line-height: 1.15;
+  --text-display-seccion--letter-spacing: -0.025em;
+  --text-display-seccion--font-weight: 700;
   /* Curva de salida única. Debe coincidir con CURVA_SALIDA de src/lib/movimiento.ts. */
   --ease-salida: cubic-bezier(0.16, 1, 0.3, 1);
   /* Barrido de la barra de progreso indeterminada (`ProgresoLineal` sin `valor`). */

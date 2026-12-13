@@ -161,13 +161,20 @@ Regla de tonos para estado: **verde** = aceptado/activo, **ámbar** = provisiona
 | `text-metrica` | 22 / 26 px | 650 | −0.035em | Valor de métrica y KPI (`tabular-nums`) |
 | `text-metrica-texto` | 18 / 26 px | 620 | −0.02em | Valor de métrica que es una palabra: un estado, un entorno, un código (`Metrica texto`) |
 
+**Escala display** (solo páginas de marketing: landing, registro público; nunca dentro de la app). Fluida con `clamp`: crece con el ancho entre 480 y 1024 px y queda fija fuera de ese rango, sin breakpoints en quien la usa; el término en `rem` la hace seguir también al zoom del texto (WCAG 1.4.4). Se usa con su receta de `lib/estilos.ts`, que añade `font-heading`; el color lo pone la página (`cn(TITULO_DISPLAY, "text-foreground")`).
+
+| Utilidad | Receta | Tamaño / interlineado | Peso | Tracking | Uso |
+|---|---|---|---|---|---|
+| `text-display` | `TITULO_DISPLAY` | 36 → 60 px / 1.05 | 800 | −0.025em | `h1` del hero de una landing |
+| `text-display-seccion` | `TITULO_DISPLAY_SECCION` (+ `text-balance`) | 30 → 36 px / 1.15 | 700 | −0.025em | `h2` de cada sección de una landing |
+
 Reglas:
 
 - **Rótulos en mayúsculas solo con `ROTULO`** (`lib/estilos.ts`): `text-etiqueta font-semibold uppercase tracking-[0.04em] text-texto-terciario`, para encabezados de tabla (`CABECERA_TABLA`) y de grupo del menú. Las etiquetas de dato y de sección (`TITULO_SECCION`, `ETIQUETA_DATO`) siguen en tipo oración.
 - **Mono solo para identificadores.** Ni las ayudas de campo ni los montos van en mono.
 - **Números:** `tabular-nums` en todo dato numérico; montos en 650.
 - El texto terciario nunca baja de 4.5:1 (§2 «Contraste»).
-- `npm run check:tipografia` prohíbe en `src/components`, `src/app/ejemplo` y `src/lib` los tamaños sueltos (`text-[Npx]`), los de Tailwind (`text-sm`, `text-base`…, también en los primitivos de `components/ui/`) y `uppercase` o el tracking ancho fuera de `src/lib/estilos.ts`. Una línea que necesite un literal en mayúsculas lleva el comentario de exención `tipografia-ok`. `cn` (`src/lib/utils.ts`) conoce la escala, `titulo` y `titulo-pagina` incluidos, así que no confunde un tamaño con un color al combinar clases.
+- `npm run check:tipografia` prohíbe en `src/components`, `src/app/ejemplo` y `src/lib` los tamaños sueltos (`text-[Npx]`), los de Tailwind (`text-sm`, `text-base`…, también en los primitivos de `components/ui/`) y `uppercase` o el tracking ancho fuera de `src/lib/estilos.ts`. Una línea que necesite un literal en mayúsculas lleva el comentario de exención `tipografia-ok`. `cn` (`src/lib/utils.ts`) conoce la escala, `titulo`, `titulo-pagina` y la display incluidos, así que no confunde un tamaño con un color al combinar clases.
 
 ---
 

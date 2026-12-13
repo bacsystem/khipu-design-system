@@ -63,7 +63,7 @@ import { Popover, PopoverContent, PopoverHeader, PopoverTrigger } from "@/compon
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator } from "@/components/ui/toolbar";
-import { ACCION_MASIVA, ACCION_MASIVA_PELIGRO, ACCION_PRINCIPAL, ACCION_SECUNDARIA, BOTON_PRIMARIO, BOTON_SECUNDARIO, ENTRADA, ETIQUETA_CAMPO, pasoEntrada, TARJETA } from "@/lib/estilos";
+import { ACCION_MASIVA, ACCION_MASIVA_PELIGRO, ACCION_PRINCIPAL, ACCION_SECUNDARIA, BOTON_PRIMARIO, BOTON_SECUNDARIO, ENTRADA, ETIQUETA_CAMPO, pasoEntrada, TARJETA, TITULO_DISPLAY, TITULO_DISPLAY_SECCION } from "@/lib/estilos";
 import { formatearMonto } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 
@@ -161,7 +161,13 @@ export function Galeria() {
     <>
       {/* ── Diseño, botones y tarjetas destacadas ─────────────────── */}
       <section className={SECCION} style={pasoEntrada(5)}>
-        <CabeceraSeccion icon={PaletteIcon} titulo="Diseño, botones y tarjetas destacadas" subtitulo="selector de diseño · paleta y tono oscuro · button · tarjeta destacada" conBorde={false} className="px-0 py-0" />
+        <CabeceraSeccion icon={PaletteIcon} titulo="Diseño, botones y tarjetas destacadas" subtitulo="selector de diseño · paleta y tono oscuro · títulos display · button · tarjeta destacada" conBorde={false} className="px-0 py-0" />
+        {/* Escala display: solo en landing y páginas públicas. Aquí van en h2/h3 para no romper los niveles de la galería; en una landing son el h1 y los h2. */}
+        <div className="grid gap-3">
+          <span className="text-etiqueta font-medium text-muted-foreground">Títulos display (TITULO_DISPLAY 36→60 px · TITULO_DISPLAY_SECCION 30→36 px)</span>
+          <h2 className={cn(TITULO_DISPLAY, "text-foreground")}>Factura electrónica sin complicaciones</h2>
+          <h3 className={cn(TITULO_DISPLAY_SECCION, "text-foreground")}>Todo lo que necesitas para emitir y cobrar a tiempo</h3>
+        </div>
         <div className="grid max-w-xs gap-1.5">
           <span className="text-etiqueta font-medium text-muted-foreground">Diseño</span>
           <SelectorDiseno />

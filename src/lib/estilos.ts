@@ -5,7 +5,8 @@
  * un select, un filtro o una acción de fila puestos lado a lado quedan alineados sin pensarlo. Nunca `cn(RECETA, "h-N")`:
  * sobrescribir la altura a mano es justo lo que hace que dos controles de la misma fila terminen midiendo distinto.
  *
- * Texto solo de la escala con nombre (§3): `text-etiqueta` 11.5, `text-control` 13, `text-cuerpo` 13, `text-titulo` 14.5, `text-titulo-pagina` 21, `text-metrica` 26.
+ * Texto solo de la escala con nombre (§3): `text-etiqueta` 11.5, `text-control` 13, `text-cuerpo` 13, `text-titulo` 14.5, `text-titulo-pagina` 21, `text-metrica` 26;
+ * en páginas de marketing, `TITULO_DISPLAY` (36→60) y `TITULO_DISPLAY_SECCION` (30→36).
  * Movimiento: `ease-salida` y `duration-(--duracion-*)`, los mismos valores que src/lib/movimiento.ts usa en Motion.
  */
 import type { CSSProperties } from "react";
@@ -131,6 +132,13 @@ export const TARJETA_ELEVABLE = `${TARJETA} transition-[transform,box-shadow,bor
 /** Contenedor de una página (lista o detalle): el ancho máximo del contenido y la separación entre bloques del §4. Todas las páginas lo usan, así ningún detalle queda más angosto o más suelto que otro. */
 export const CONTENEDOR_PAGINA = "mx-auto flex w-full max-w-[1520px] min-w-0 flex-col gap-3";
 export const TITULO_SECCION = "flex items-center gap-1.5 text-etiqueta font-medium text-muted-foreground";
+
+// ── Títulos display: solo en páginas de marketing (landing, registro público), nunca dentro de la app (§3 «Escala display») ──
+// El tamaño, el interlineado, el peso y el tracking viven en el token (`text-display*`, fluido con `clamp`); el color lo pone la página.
+/** Título principal de una landing (el `h1` del hero): 36 px en un móvil, 60 px desde 1024 px, 800. */
+export const TITULO_DISPLAY = "font-heading text-display";
+/** Título de una sección de landing (`h2`): 30 px en un móvil, 36 px desde 768 px, 700; `text-balance` reparte las líneas. */
+export const TITULO_DISPLAY_SECCION = "font-heading text-display-seccion text-balance";
 export const ETIQUETA_DATO = "block text-etiqueta font-medium text-muted-foreground";
 
 // Entrada/salida de cualquier popup posicionado contra un disparador (Select, Combobox, Popover, HoverCard…).
