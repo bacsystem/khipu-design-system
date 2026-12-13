@@ -174,16 +174,17 @@
   --text-metrica-texto--font-weight: 620;
   /*
    * Escala display: solo para páginas de marketing (landing, registro público), nunca dentro de la app. Fluida con `clamp`
-   * para no pedir breakpoints a quien la usa: crece con el ancho entre 480 y 1024 px y queda fija fuera de ese rango. El
-   * término en `rem` hace que también siga al zoom del texto del navegador (WCAG 1.4.4), no solo al ancho de la ventana.
+   * para no pedir breakpoints a quien la usa: cada token crece con el ancho de la ventana en su propio rango (abajo) y queda
+   * fijo fuera de él. Mínimo, máximo y término en `rem` escalan con el zoom del texto, pero no en proporción: a 1280 px, con
+   * la raíz al 200 %, el hero crece ×1.43 (60 → 86 px); el ×2 llega hacia el 340 % (la sección, hacia el 300 %).
    */
-  /* Título principal (hero, `h1`): 36 px en un móvil, 60 px desde 1024 px. */
+  /* Título principal (hero, `h1`): 36 px hasta unos 482 px de ancho, crece hasta 60 px a unos 1027 px y queda fijo. */
   --text-display: clamp(2.25rem, 0.925rem + 4.4vw, 3.75rem);
   --text-display--line-height: 1.05;
   --text-display--letter-spacing: -0.025em;
   --text-display--font-weight: 800;
-  /* Título de sección de una landing (`h2`): 30 px en un móvil, 36 px desde 768 px. */
-  --text-display-seccion: clamp(1.875rem, 1.25rem + 2.1vw, 2.25rem);
+  /* Título de sección de una landing (`h2`): 28 px hasta unos 482 px de ancho, crece hasta 42 px a unos 1025 px y queda fijo. */
+  --text-display-seccion: clamp(1.75rem, 0.975rem + 2.575vw, 2.625rem);
   --text-display-seccion--line-height: 1.15;
   --text-display-seccion--letter-spacing: -0.025em;
   --text-display-seccion--font-weight: 700;

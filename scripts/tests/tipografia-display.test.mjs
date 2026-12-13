@@ -21,12 +21,12 @@ function token(nombre) {
   return valor.trim();
 }
 
-/** Tamaño en px de un `clamp(min, Arem + Bvw, max)` con una ventana de `ancho` px. */
-function tamano(clamp, ancho) {
+/** Tamaño en px de un `clamp(min, Arem + Bvw, max)` con una ventana de `ancho` px y la raíz a `rem` px (16 = sin zoom). */
+function tamano(clamp, ancho, rem = REM) {
   const m = clamp.match(/^clamp\(([\d.]+)rem,\s*([\d.]+)rem \+ ([\d.]+)vw,\s*([\d.]+)rem\)$/);
   assert.ok(m, `clamp con la forma «min, Nrem + Mvw, max»: ${clamp}`);
   const [minimo, base, vw, maximo] = m.slice(1).map(Number);
-  return Math.min(maximo * REM, Math.max(minimo * REM, base * REM + (vw * ancho) / 100));
+  return Math.min(maximo * rem, Math.max(minimo * rem, base * rem + (vw * ancho) / 100));
 }
 
 test("text-display: 36 px en un móvil, 60 px desde 1024 px, crece en medio; 800 y tracking ajustado", () => {
@@ -41,25 +41,41 @@ test("text-display: 36 px en un móvil, 60 px desde 1024 px, crece en medio; 800
   assert.equal(token("text-display--font-weight"), "800");
 });
 
-test("text-display-seccion: 30 px en un móvil, 36 px desde 768 px; 700 y tracking ajustado", () => {
+test("text-display-seccion: 28 px en un móvil, 42 px desde unos 1025 px, crece en medio; 700 y tracking ajustado", () => {
   const valor = token("text-display-seccion");
-  assert.equal(tamano(valor, 360), 30);
-  assert.ok(Math.abs(tamano(valor, 480) - 30) < 0.5);
-  assert.ok(Math.abs(tamano(valor, 768) - 36) < 0.5);
-  assert.equal(tamano(valor, 1440), 36);
+  assert.equal(tamano(valor, 320), 28);
+  assert.equal(tamano(valor, 480), 28);
+  assert.ok(tamano(valor, 768) > 33 && tamano(valor, 768) < 37, "a 768 px va entre los dos extremos");
+  assert.ok(Math.abs(tamano(valor, 1024) - 42) < 0.5);
+  assert.equal(tamano(valor, 1440), 42);
   assert.equal(token("text-display-seccion--line-height"), "1.15");
   assert.equal(token("text-display-seccion--letter-spacing"), "-0.025em");
   assert.equal(token("text-display-seccion--font-weight"), "700");
 });
 
 test("las recetas usan la fuente de títulos y su token; la de sección reparte las líneas", () => {
-  assert.equal(TITULO_DISPLAY, "font-heading text-display");
-  assert.equal(TITULO_DISPLAY_SECCION, "font-heading text-display-seccion text-balance");
+  assert.equal(TITULO_DISPLAY, "font-heading text-display wrap-break-word hyphens-auto");
+  assert.equal(TITULO_DISPLAY_SECCION, "font-heading text-display-seccion text-balance wrap-break-word hyphens-auto");
+});
+
+test("las dos recetas cortan las palabras largas («Interoperabilidad» a 320 px no se sale de la ventana)", () => {
+  for (const receta of [TITULO_DISPLAY, TITULO_DISPLAY_SECCION]) {
+    const clases = receta.split(" ");
+    assert.ok(clases.includes("wrap-break-word"), receta);
+    assert.ok(clases.includes("hyphens-auto"), receta);
+  }
+});
+
+test("con zoom, mínimo y máximo escalan: a 1280 px y la raíz al 200 % el hero crece ×1.43 y llega a ×2 hacia el 340 %", () => {
+  const valor = token("text-display");
+  assert.equal(Math.round((tamano(valor, 1280, 32) / tamano(valor, 1280)) * 100) / 100, 1.43);
+  assert.ok(tamano(valor, 1280, 16 * 3.3) < 120, "al 330 % todavía no duplica");
+  assert.ok(tamano(valor, 1280, 16 * 3.4) >= 120, "al 340 % ya duplica");
 });
 
 test("cn trata text-display y text-display-seccion como tamaño, no como color", () => {
-  assert.equal(cn(TITULO_DISPLAY, "text-foreground"), "font-heading text-display text-foreground");
-  assert.equal(cn(TITULO_DISPLAY_SECCION, "text-foreground"), "font-heading text-display-seccion text-balance text-foreground");
+  assert.equal(cn(TITULO_DISPLAY, "text-foreground"), `${TITULO_DISPLAY} text-foreground`);
+  assert.equal(cn(TITULO_DISPLAY_SECCION, "text-foreground"), `${TITULO_DISPLAY_SECCION} text-foreground`);
   assert.equal(cn("text-display", "text-display-seccion"), "text-display-seccion");
 });
 
@@ -67,8 +83,9 @@ test("check:tipografia acepta la escala display", () => {
   assert.deepEqual(revisarTexto('"font-heading text-display text-display-seccion"', "src/app/ejemplo/x.tsx"), []);
 });
 
-test("la galería muestra los dos títulos display con sus recetas", () => {
+test("la galería muestra los dos títulos display en <p>, fuera de los niveles de título de sus secciones", () => {
   const galeria = leer("src/app/ejemplo/galeria.tsx");
-  assert.match(galeria, /<h2 className=\{cn\(TITULO_DISPLAY, "text-foreground"\)\}>/);
-  assert.match(galeria, /<h3 className=\{cn\(TITULO_DISPLAY_SECCION, "text-foreground"\)\}>/);
+  assert.match(galeria, /<p className=\{cn\(TITULO_DISPLAY, "text-foreground"\)\}>Interoperabilidad/);
+  assert.match(galeria, /<p className=\{cn\(TITULO_DISPLAY_SECCION, "text-foreground"\)\}>/);
+  assert.doesNotMatch(galeria, /<h[1-6] className=\{cn\(TITULO_DISPLAY/);
 });

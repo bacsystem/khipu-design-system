@@ -6,7 +6,7 @@
  * sobrescribir la altura a mano es justo lo que hace que dos controles de la misma fila terminen midiendo distinto.
  *
  * Texto solo de la escala con nombre (§3): `text-etiqueta` 11.5, `text-control` 13, `text-cuerpo` 13, `text-titulo` 14.5, `text-titulo-pagina` 21, `text-metrica` 26;
- * en páginas de marketing, `TITULO_DISPLAY` (36→60) y `TITULO_DISPLAY_SECCION` (30→36).
+ * en páginas de marketing, `TITULO_DISPLAY` (36→60) y `TITULO_DISPLAY_SECCION` (28→42).
  * Movimiento: `ease-salida` y `duration-(--duracion-*)`, los mismos valores que src/lib/movimiento.ts usa en Motion.
  */
 import type { CSSProperties } from "react";
@@ -135,10 +135,12 @@ export const TITULO_SECCION = "flex items-center gap-1.5 text-etiqueta font-medi
 
 // ── Títulos display: solo en páginas de marketing (landing, registro público), nunca dentro de la app (§3 «Escala display») ──
 // El tamaño, el interlineado, el peso y el tracking viven en el token (`text-display*`, fluido con `clamp`); el color lo pone la página.
-/** Título principal de una landing (el `h1` del hero): 36 px en un móvil, 60 px desde 1024 px, 800. */
-export const TITULO_DISPLAY = "font-heading text-display";
-/** Título de una sección de landing (`h2`): 30 px en un móvil, 36 px desde 768 px, 700; `text-balance` reparte las líneas. */
-export const TITULO_DISPLAY_SECCION = "font-heading text-display-seccion text-balance";
+// `wrap-break-word hyphens-auto`: a 36 px una palabra larga del castellano («Interoperabilidad») no cabe en 320 px; se corta (con guion si
+// el documento declara su `lang`) en vez de salirse de la ventana.
+/** Título principal de una landing (el `h1` del hero): 36 px en un móvil, 60 px desde unos 1027 px, 800. */
+export const TITULO_DISPLAY = "font-heading text-display wrap-break-word hyphens-auto";
+/** Título de una sección de landing (`h2`): 28 px en un móvil, 42 px desde unos 1025 px, 700; `text-balance` reparte las líneas. */
+export const TITULO_DISPLAY_SECCION = "font-heading text-display-seccion text-balance wrap-break-word hyphens-auto";
 export const ETIQUETA_DATO = "block text-etiqueta font-medium text-muted-foreground";
 
 // Entrada/salida de cualquier popup posicionado contra un disparador (Select, Combobox, Popover, HoverCard…).

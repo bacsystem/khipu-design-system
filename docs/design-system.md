@@ -161,12 +161,12 @@ Regla de tonos para estado: **verde** = aceptado/activo, **ámbar** = provisiona
 | `text-metrica` | 22 / 26 px | 650 | −0.035em | Valor de métrica y KPI (`tabular-nums`) |
 | `text-metrica-texto` | 18 / 26 px | 620 | −0.02em | Valor de métrica que es una palabra: un estado, un entorno, un código (`Metrica texto`) |
 
-**Escala display** (solo páginas de marketing: landing, registro público; nunca dentro de la app). Fluida con `clamp`: crece con el ancho entre 480 y 1024 px y queda fija fuera de ese rango, sin breakpoints en quien la usa; el término en `rem` la hace seguir también al zoom del texto (WCAG 1.4.4). Se usa con su receta de `lib/estilos.ts`, que añade `font-heading`; el color lo pone la página (`cn(TITULO_DISPLAY, "text-foreground")`).
+**Escala display** (solo páginas de marketing: landing, registro público; nunca dentro de la app). Fluida con `clamp`, sin breakpoints en quien la usa: cada token crece con el ancho de la ventana en su rango (tabla) y queda fijo fuera de él. **Zoom:** el mínimo, el máximo y el término en `rem` escalan con el zoom del texto, pero no en proporción: a 1280 px, con la raíz al 200 %, el hero crece ×1.43 (60 → 86 px) y la sección ×1.53 (42 → 64 px); el ×2 llega hacia el 340 % de zoom en el hero y hacia el 300 % en la sección. Se usa con su receta de `lib/estilos.ts`, que añade `font-heading` y el corte de palabras largas (`wrap-break-word hyphens-auto`: «Interoperabilidad» no se sale a 320 px; el guion depende del `lang` del documento); el color lo pone la página (`cn(TITULO_DISPLAY, "text-foreground")`).
 
-| Utilidad | Receta | Tamaño / interlineado | Peso | Tracking | Uso |
-|---|---|---|---|---|---|
-| `text-display` | `TITULO_DISPLAY` | 36 → 60 px / 1.05 | 800 | −0.025em | `h1` del hero de una landing |
-| `text-display-seccion` | `TITULO_DISPLAY_SECCION` (+ `text-balance`) | 30 → 36 px / 1.15 | 700 | −0.025em | `h2` de cada sección de una landing |
+| Utilidad | Receta | Tamaño / interlineado | Crece entre | Peso | Tracking | Uso |
+|---|---|---|---|---|---|---|
+| `text-display` | `TITULO_DISPLAY` | 36 → 60 px / 1.05 | ~482 y ~1027 px | 800 | −0.025em | `h1` del hero de una landing |
+| `text-display-seccion` | `TITULO_DISPLAY_SECCION` (+ `text-balance`) | 28 → 42 px / 1.15 | ~482 y ~1025 px | 700 | −0.025em | `h2` de cada sección de una landing |
 
 Reglas:
 
