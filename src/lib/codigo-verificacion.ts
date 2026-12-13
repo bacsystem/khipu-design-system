@@ -1,7 +1,8 @@
 /**
- * Lógica pura de `CampoCodigo` (`formularios/campo-codigo`): el código es una cadena de dígitos **sin huecos** (lo escrito
- * va siempre de la primera casilla en adelante), así el modo controlado y el no controlado guardan lo mismo y `onCambio`
- * nunca recibe un código con espacios. Cada función devuelve el código nuevo y la casilla que debe quedar con el foco.
+ * Lógica de `CampoCodigo` (`formularios/campo-codigo`), sin React: el código es una cadena de dígitos **sin huecos** (lo
+ * escrito va siempre de la primera casilla en adelante), así el modo controlado y el no controlado guardan lo mismo y
+ * `onCambio` nunca recibe un código con espacios. Las funciones puras devuelven el código nuevo y la casilla que debe
+ * quedar con el foco; `crearControlCodigo` reúne los manejadores de eventos de las casillas para probarlos sin DOM.
  */
 
 /** Longitud por defecto: los códigos de un solo uso por correo o SMS son de 6 dígitos. */
@@ -55,4 +56,108 @@ export function textoEscrito(valor: string, anterior: string, cursor: number | n
     return valor.charAt(Math.max(0, posicion - 1));
   }
   return valor;
+}
+
+/** Una casilla, tal como la usa el control: basta con enfocarla y seleccionar su contenido. */
+export type CasillaCodigo = { focus: () => void; select: () => void };
+
+/** La parte de un evento de teclado que lee el control. */
+export type TeclaCodigo = { key: string; ctrlKey: boolean; metaKey: boolean; altKey: boolean; preventDefault: () => void };
+
+/** La parte de un evento de pegado que lee el control. */
+export type PegadoCodigo = { clipboardData: { getData: (formato: string) => string }; preventDefault: () => void };
+
+export type EntornoControlCodigo = {
+  /** El código pintado en este render. */
+  codigo: string;
+  longitud: number;
+  /** La casilla `indice`, o nada si todavía no está montada. */
+  casilla: (indice: number) => CasillaCodigo | null | undefined;
+  /**
+   * Marca, compartida entre renders (un `useRef`), de que el foco lo está moviendo el propio campo. Ese foco llega antes de
+   * que React pinte el código nuevo: sin la marca, `enfocada` vería el código viejo y devolvería el foco a la casilla
+   * anterior (el segundo dígito se escribía encima del primero). Solo el foco del usuario (clic, Tab) se corrige.
+   */
+  enfocandoDesdeElCampo: { current: boolean };
+  /** El código cambió (solo se llama si es distinto del pintado). */
+  alCambiar: (codigo: string) => void;
+  /** El cambio llenó todas las casillas. */
+  alCompletar?: (codigo: string) => void;
+};
+
+/** Teclas que mueven el foco sin escribir, con la casilla a la que apuntan (después se acota con `casillaAlcanzable`). */
+function destinoDeTecla(tecla: string, indice: number, longitud: number): number | null {
+  const destinos: Record<string, number> = { ArrowLeft: indice - 1, ArrowRight: indice + 1, Home: 0, End: longitud - 1 };
+  return tecla in destinos ? destinos[tecla]! : null;
+}
+
+/**
+ * Lo que hace una tecla en la casilla `indice`: el estado al que lleva o `null` si es del navegador (Tab, atajos con Ctrl).
+ * Supr en una casilla vacía no borra la anterior (eso es del Retroceso): deja todo igual.
+ */
+function estadoTrasTecla(tecla: TeclaCodigo, codigo: string, indice: number, longitud: number): EstadoCodigo | null {
+  if (tecla.key === "Backspace") return borrarDigito(codigo, indice, longitud);
+  if (tecla.key === "Delete") return indice < codigo.length ? borrarDigito(codigo, indice, longitud) : { codigo, foco: indice };
+  const destino = destinoDeTecla(tecla.key, indice, longitud);
+  if (destino !== null) return { codigo, foco: casillaAlcanzable(codigo, destino, longitud) };
+  const atajo = tecla.ctrlKey || tecla.metaKey || tecla.altKey;
+  if (/^[0-9]$/.test(tecla.key) && !atajo) return escribirDigitos(codigo, indice, tecla.key, longitud);
+  return null;
+}
+
+/**
+ * Los manejadores de eventos de las casillas de `CampoCodigo`, sin React ni DOM: el componente crea uno por render y le
+ * pasa sus eventos. Cada manejador calcula el estado nuevo con las funciones puras de arriba, avisa del cambio (y de que se
+ * completó) y mueve el foco.
+ */
+export function crearControlCodigo({ codigo, longitud, casilla, enfocandoDesdeElCampo, alCambiar, alCompletar }: EntornoControlCodigo) {
+  function enfocar(indice: number) {
+    const destino = casilla(indice);
+    enfocandoDesdeElCampo.current = true;
+    try {
+      destino?.focus();
+      destino?.select();
+    } finally {
+      enfocandoDesdeElCampo.current = false;
+    }
+  }
+
+  function aplicar(siguiente: EstadoCodigo) {
+    if (siguiente.codigo !== codigo) {
+      alCambiar(siguiente.codigo);
+      if (siguiente.codigo.length === longitud) alCompletar?.(siguiente.codigo);
+    }
+    enfocar(siguiente.foco);
+  }
+
+  return {
+    /** `onChange`: el autocompletado del código y los teclados que no mandan tecla. */
+    cambio(indice: number, valor: string, cursor: number | null) {
+      // Un teclado de Android puede borrar sin mandar una tecla útil: el campo vacío es un retroceso.
+      if (valor === "") return aplicar(borrarDigito(codigo, indice, longitud));
+      aplicar(escribirDigitos(codigo, indice, textoEscrito(valor, codigo.charAt(indice), cursor), longitud));
+    },
+    /** `onPaste`: el texto pegado se reparte desde la casilla; el navegador no lo escribe. */
+    pegado(indice: number, evento: PegadoCodigo) {
+      evento.preventDefault();
+      aplicar(escribirDigitos(codigo, indice, evento.clipboardData.getData("text"), longitud));
+    },
+    /**
+     * `onKeyDown`. Los dígitos se escriben aquí y no en `onChange`: teclear el mismo dígito que ya tiene la casilla no
+     * cambia su valor y React no avisaría, así que el foco no avanzaría.
+     */
+    tecla(indice: number, evento: TeclaCodigo) {
+      const siguiente = estadoTrasTecla(evento, codigo, indice, longitud);
+      if (!siguiente) return;
+      evento.preventDefault();
+      aplicar(siguiente);
+    },
+    /** `onFocus`: fuera de la primera casilla vacía no se escribe, así que el foco del usuario salta a ella. */
+    enfocada(indice: number, objetivo: CasillaCodigo) {
+      if (enfocandoDesdeElCampo.current) return;
+      const alcanzable = casillaAlcanzable(codigo, indice, longitud);
+      if (alcanzable !== indice) enfocar(alcanzable);
+      else objetivo.select();
+    },
+  };
 }

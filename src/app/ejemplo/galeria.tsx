@@ -44,6 +44,7 @@ import { Pasos, TarjetaPaso } from "@/components/navegacion/pasos";
 import { Tabs } from "@/components/navegacion/tabs";
 import { DemoAvisos } from "./demo-avisos";
 import { DemoEscena } from "./demo-escena";
+import { DemoMenuUsuario } from "./demo-menu-usuario";
 import { DemoNotificaciones, DemoTabsRuta } from "./demo-navegacion-ruta";
 import { BotonAsync } from "@/components/patrones/boton-async";
 import { BotonGoogle } from "@/components/patrones/boton-google";
@@ -426,6 +427,12 @@ export function Galeria() {
               <strong className="font-semibold text-foreground">CentroNotificaciones</strong>: con notificaciones (3 sin leer) y vacío. Abrir una la marca como leída (<code className="font-mono">onLeer</code>); Esc cierra.
             </span>
           </div>
+        </div>
+        <div className="grid gap-2">
+          <p className="text-control text-muted-foreground">
+            <strong className="font-semibold text-foreground">MenuUsuario</strong>: la foto de la cuenta (<code className="font-mono">usuario.foto</code>) en el color del acento y, si no carga, las iniciales. El del sidebar también lleva foto. Entre 768 y 1279 px esta demo se pliega como el rail (solo el avatar), porque queda dentro del mismo <code className="font-mono">Shell</code>.
+          </p>
+          <DemoMenuUsuario />
         </div>
         <div className="flex flex-wrap items-center gap-5">
           <div className="flex items-center gap-2">
