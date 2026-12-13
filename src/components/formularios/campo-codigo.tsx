@@ -69,12 +69,20 @@ export function CampoCodigo({
   const [interno, setInterno] = useState(() => soloDigitos(defaultValor, longitud));
   const codigo = valor === undefined ? interno : soloDigitos(valor, longitud);
   const casillas = useRef<(HTMLInputElement | null)[]>([]);
+  // El foco que mueve el propio campo llega antes de que React pinte el código nuevo: `onFocus` vería el código viejo y
+  // devolvería el foco a la casilla anterior. Solo el foco del usuario (clic, Tab) se corrige a la primera vacía.
+  const enfocandoDesdeElCampo = useRef(false);
   const a = useAtributosCampo({ id, invalido, describidoPor });
 
   function enfocar(indice: number) {
     const casilla = casillas.current[indice];
-    casilla?.focus();
-    casilla?.select();
+    enfocandoDesdeElCampo.current = true;
+    try {
+      casilla?.focus();
+      casilla?.select();
+    } finally {
+      enfocandoDesdeElCampo.current = false;
+    }
   }
 
   function aplicar(siguiente: EstadoCodigo) {
@@ -110,6 +118,11 @@ export function CampoCodigo({
     } else if (evento.key in destinos) {
       evento.preventDefault();
       enfocar(casillaAlcanzable(codigo, destinos[evento.key]!, longitud));
+    } else if (/^[0-9]$/.test(evento.key) && !evento.ctrlKey && !evento.metaKey && !evento.altKey) {
+      // Se escribe aquí y no en `onChange`: teclear el mismo dígito que ya tiene la casilla no cambia su valor y React no
+      // avisaría, así que el foco no avanzaría. `onChange` queda para el autocompletado y los teclados que no mandan tecla.
+      evento.preventDefault();
+      aplicar(escribirDigitos(codigo, indice, evento.key, longitud));
     }
   }
 
@@ -142,6 +155,7 @@ export function CampoCodigo({
           onPaste={(e) => alPegar(indice, e)}
           onKeyDown={(e) => alTeclear(indice, e)}
           onFocus={(e) => {
+            if (enfocandoDesdeElCampo.current) return;
             const alcanzable = casillaAlcanzable(codigo, indice, longitud);
             if (alcanzable !== indice) enfocar(alcanzable);
             else e.target.select();

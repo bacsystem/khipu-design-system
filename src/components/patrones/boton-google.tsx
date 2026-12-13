@@ -73,7 +73,8 @@ export function BotonGoogle({
   const temaBoton: TemaBotonGoogle = tema ?? (resolvedTheme === "dark" ? "oscuro" : "claro");
   const contenedor = useRef<HTMLDivElement>(null);
   const [estado, setEstado] = useState<Estado>("cargando");
-  // `initialize` es global y se llama una vez por montaje: el callback lee siempre la última función recibida.
+  // `initialize` es global a la página y se repite al cambiar el tema, el texto o el idioma; cambiar `onCredencial` no
+  // vuelve a montar nada: el callback lee siempre la última función recibida.
   const credencial = useRef(onCredencial);
   const errorCarga = useRef(onErrorCarga);
   useEffect(() => {
