@@ -54,14 +54,18 @@ test("text-display-seccion: 28 px en un móvil, 42 px desde unos 1025 px, crece 
 });
 
 test("las recetas usan la fuente de títulos y su token; la de sección reparte las líneas", () => {
-  assert.equal(TITULO_DISPLAY, "font-heading text-display wrap-break-word hyphens-auto");
-  assert.equal(TITULO_DISPLAY_SECCION, "font-heading text-display-seccion text-balance wrap-break-word hyphens-auto");
+  const display = TITULO_DISPLAY.split(" ");
+  const seccion = TITULO_DISPLAY_SECCION.split(" ");
+  assert.ok(display.includes("font-heading") && display.includes("text-display"), TITULO_DISPLAY);
+  assert.ok(seccion.includes("font-heading") && seccion.includes("text-display-seccion") && seccion.includes("text-balance"), TITULO_DISPLAY_SECCION);
 });
 
-test("las dos recetas cortan las palabras largas («Interoperabilidad» a 320 px no se sale de la ventana)", () => {
+test("las dos recetas cortan palabras largas sin depender del idioma: wrap-anywhere, y el guion con hyphens-auto", () => {
   for (const receta of [TITULO_DISPLAY, TITULO_DISPLAY_SECCION]) {
     const clases = receta.split(" ");
-    assert.ok(clases.includes("wrap-break-word"), receta);
+    // `wrap-break-word` no basta: no reduce el ancho mínimo dentro de un grid o flex y, sin `lang`, la palabra se sale a 320 px.
+    assert.ok(clases.includes("wrap-anywhere"), receta);
+    assert.ok(!clases.includes("wrap-break-word"), receta);
     assert.ok(clases.includes("hyphens-auto"), receta);
   }
 });

@@ -135,12 +135,13 @@ export const TITULO_SECCION = "flex items-center gap-1.5 text-etiqueta font-medi
 
 // ── Títulos display: solo en páginas de marketing (landing, registro público), nunca dentro de la app (§3 «Escala display») ──
 // El tamaño, el interlineado, el peso y el tracking viven en el token (`text-display*`, fluido con `clamp`); el color lo pone la página.
-// `wrap-break-word hyphens-auto`: a 36 px una palabra larga del castellano («Interoperabilidad») no cabe en 320 px; se corta (con guion si
-// el documento declara su `lang`) en vez de salirse de la ventana.
+// A 36 px una palabra larga del castellano («Interoperabilidad») no cabe en 320 px. `wrap-anywhere` (`overflow-wrap: anywhere`) la corta en
+// cualquier idioma y, a diferencia de `wrap-break-word`, también reduce el ancho mínimo del título dentro de un grid o un flex, así que
+// no se sale de la ventana. `hyphens-auto` solo añade el guion, y solo si el documento declara un `lang` cuyas reglas conoce el navegador.
 /** Título principal de una landing (el `h1` del hero): 36 px en un móvil, 60 px desde unos 1027 px, 800. */
-export const TITULO_DISPLAY = "font-heading text-display wrap-break-word hyphens-auto";
+export const TITULO_DISPLAY = "font-heading text-display wrap-anywhere hyphens-auto";
 /** Título de una sección de landing (`h2`): 28 px en un móvil, 42 px desde unos 1025 px, 700; `text-balance` reparte las líneas. */
-export const TITULO_DISPLAY_SECCION = "font-heading text-display-seccion text-balance wrap-break-word hyphens-auto";
+export const TITULO_DISPLAY_SECCION = "font-heading text-display-seccion text-balance wrap-anywhere hyphens-auto";
 export const ETIQUETA_DATO = "block text-etiqueta font-medium text-muted-foreground";
 
 // Entrada/salida de cualquier popup posicionado contra un disparador (Select, Combobox, Popover, HoverCard…).
