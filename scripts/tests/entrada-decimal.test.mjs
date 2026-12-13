@@ -134,7 +134,7 @@ test("EntradaDecimal: texto crudo, inputMode decimal/numeric, h-control vía CAM
   assert.doesNotMatch(decimal, /font-mono/);
   // H5: el sufijo tiene id y se suma al aria-describedby del consumidor.
   assert.match(decimal, /id=\{idSufijo\}/);
-  assert.match(decimal, /aria-describedby=\{\[ariaDescribedby, sufijo != null \? idSufijo : undefined\]/);
+  assert.match(decimal, /aria-describedby=\{unirIds\(a\["aria-describedby"\], sufijo != null \? idSufijo : undefined\)\}/);
   assert.match(decimal, /esNormalizacionDelTexto\(texto, valor/);
   assert.match(decimal, /interpretarEntrada\(/);
 });

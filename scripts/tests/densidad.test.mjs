@@ -84,13 +84,13 @@ test("en el teléfono la miga muestra solo la página", () => {
 test("Contrasena, ZonaArchivos, Casilla y EntradaFecha reciben sus textos y su estado de error", () => {
   const clave = leer("src/components/formularios/contrasena.tsx");
   assert.match(clave, /aria-label=\{visible \? etiquetaOcultar : etiquetaMostrar\}/);
-  assert.match(clave, /aria-describedby=\{describidoPor\}/);
+  assert.match(clave, /aria-describedby=\{a\["aria-describedby"\]\}/);
   assert.match(clave, /calcularFuerza\(valor, etiquetasFuerza\)/);
   assert.match(leer("src/components/formularios/zona-archivos.tsx"), /aria-label=\{etiquetaQuitar\}/);
   const casilla = leer("src/components/formularios/casilla.tsx");
-  assert.match(casilla, /aria-invalid=\{invalido \|\| undefined\}/);
-  assert.match(casilla, /aria-describedby=\{describidoPor\}/);
+  assert.match(casilla, /aria-invalid=\{a\["aria-invalid"\]\}/);
+  assert.match(casilla, /aria-describedby=\{a\["aria-describedby"\]\}/);
   assert.match(casilla, /name=\{name\}/);
   const fecha = leer("src/components/formularios/entrada-fecha.tsx");
-  assert.match(fecha, /aria-invalid=\{invalido \|\| undefined\}/);
+  assert.match(fecha, /aria-invalid=\{a\["aria-invalid"\]\}/);
 });

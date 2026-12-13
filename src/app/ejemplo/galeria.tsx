@@ -288,7 +288,10 @@ export function Galeria() {
             <Entrada id="g-serie" mono placeholder="F001" maxLength={4} />
           </Campo>
           <Campo id="g-ruc" etiqueta="RUC" error="Debe tener 11 dígitos.">
-            <Entrada id="g-ruc" mono defaultValue="2061479809" invalido />
+            <Entrada id="g-ruc" mono defaultValue="2061479809" />
+          </Campo>
+          <Campo id="g-motivo" etiqueta="Motivo" error="Cuéntanos al menos una línea.">
+            <AreaTexto id="g-motivo" placeholder="Motivo de la anulación" />
           </Campo>
           <Campo id="g-cliente" etiqueta="Cliente" ayuda="Escribe para buscar por razón social o RUC">
             <Combobox

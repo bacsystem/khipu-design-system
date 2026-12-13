@@ -4,10 +4,11 @@ import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
 import { CheckIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
+import { useAtributosCampo } from "@/components/formularios/campo-contexto";
 import { cn } from "@/lib/utils";
 
 /**
- * Checkbox con etiqueta y descripción opcional. `invalido` y `describidoPor` (el id del error) para una casilla obligatoria de un formulario (p. ej. aceptar
+ * Checkbox con etiqueta y descripción opcional. `invalido` y `describidoPor` (el id del error; dentro de un `Campo` con el mismo `id` se enlazan solos) para una casilla obligatoria de un formulario (p. ej. aceptar
  * los términos); `name` y `required` para que un `<form>` nativo la envíe y la exija.
  */
 export function Casilla({
@@ -37,6 +38,7 @@ export function Casilla({
   required?: boolean;
   className?: string;
 }) {
+  const a = useAtributosCampo({ id, invalido, describidoPor });
   return (
     <label htmlFor={id} className={cn("flex cursor-pointer items-start gap-2.5 text-control", disabled && "cursor-not-allowed opacity-60", className)}>
       <CheckboxPrimitive.Root
@@ -47,8 +49,8 @@ export function Casilla({
         disabled={disabled}
         name={name}
         required={required}
-        aria-invalid={invalido || undefined}
-        aria-describedby={describidoPor}
+        aria-invalid={a["aria-invalid"]}
+        aria-describedby={a["aria-describedby"]}
         className="mt-px flex size-[18px] shrink-0 items-center justify-center rounded-[6px] border-[1.5px] border-input bg-card aria-invalid:border-destructive transition-colors duration-(--duracion-rapida) ease-salida outline-none focus-visible:ring-3 focus-visible:ring-acento/55 data-checked:border-primary data-checked:bg-primary"
       >
         <CheckboxPrimitive.Indicator className="text-primary-foreground">

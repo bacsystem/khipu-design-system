@@ -1,5 +1,6 @@
 "use client";
 
+import { useAtributosCampo } from "@/components/formularios/campo-contexto";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
@@ -54,6 +55,7 @@ export function SelectCampo({
   etiqueta?: string;
   className?: string;
 }) {
+  const a = useAtributosCampo({ id, invalido, describidoPor });
   const conVacio = opciones.some((o) => o.value === "");
   const grupos: { grupo: string | undefined; opciones: OpcionSelect[] }[] = [];
   for (const o of opciones) {
@@ -80,8 +82,8 @@ export function SelectCampo({
         id={id}
         size="campo"
         aria-label={etiqueta}
-        aria-invalid={invalido || undefined}
-        aria-describedby={describidoPor}
+        aria-invalid={a["aria-invalid"]}
+        aria-describedby={a["aria-describedby"]}
         className={cn("w-full min-w-0", mono && "font-mono", className)}
       >
         <SelectValue placeholder={placeholder} className="min-w-0 truncate" />

@@ -2,6 +2,7 @@
 
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
 import { CaretDownIcon, CheckIcon } from "@phosphor-icons/react";
+import { useAtributosCampo } from "@/components/formularios/campo-contexto";
 import { CAMPO, POPUP_LISTA } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
@@ -30,13 +31,14 @@ export function Combobox({
   placeholder?: string;
   vacio?: string;
   disabled?: boolean;
-  /** Marca el campo con error (`aria-invalid`, borde rojo de `CAMPO`) y lo une a su mensaje (`aria-describedby`). */
+  /** Marca el campo con error (`aria-invalid`, borde rojo de `CAMPO`) y lo une a su mensaje (`aria-describedby`). Dentro de un `Campo` con el mismo `id` se enlazan solos. */
   invalido?: boolean;
   describidoPor?: string;
   /** Nombre accesible del botón que abre la lista. */
   etiquetaAbrir?: string;
   className?: string;
 }) {
+  const a = useAtributosCampo({ id, invalido, describidoPor });
   const seleccionado = items.find((i) => i.value === valor) ?? null;
   return (
     <ComboboxPrimitive.Root
@@ -50,8 +52,8 @@ export function Combobox({
         <ComboboxPrimitive.Input
           id={id}
           placeholder={placeholder}
-          aria-invalid={invalido || undefined}
-          aria-describedby={describidoPor}
+          aria-invalid={a["aria-invalid"]}
+          aria-describedby={a["aria-describedby"]}
           className={cn(CAMPO, "pr-9", className)}
         />
         <ComboboxPrimitive.Trigger aria-label={etiquetaAbrir} className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-muted-foreground/70 hover:text-foreground">
