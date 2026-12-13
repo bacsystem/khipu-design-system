@@ -90,11 +90,31 @@ export function motivoVisible(estado: EstadoRechazo): MotivoInvalidoDecimal | nu
   return estado.rechazo && estado.avisado ? estado.rechazo.motivo : null;
 }
 
+/** El texto del `setCustomValidity` del `<input>`: el aviso mientras haya rechazo (aunque aún no se vea) y `""` sin él, que es lo que libera la validación nativa. */
+export function mensajeValidez(estado: EstadoRechazo, textos: TextosAvisoDecimal): string {
+  return estado.rechazo ? textos[estado.rechazo.motivo] : "";
+}
+
+/**
+ * Lo que `onInvalido` debe emitir: `{ motivo }` (puede ser `null`) si el motivo visible cambió respecto del último emitido, o `undefined` si no hay nada que decir.
+ * Con `siguiente = null` es también el desmontaje: si lo último emitido no era `null`, la app recibe un `null` y no se queda con un motivo de un campo que ya no existe.
+ */
+export function emisionInvalido(previo: MotivoInvalidoDecimal | null, siguiente: MotivoInvalidoDecimal | null): { motivo: MotivoInvalidoDecimal | null } | undefined {
+  return previo === siguiente ? undefined : { motivo: siguiente };
+}
+
+/** Todo lo que el campo deduce del estado guardado y del `valor` actual del padre: el estado vigente (el valor de fuera ya aplicado), el motivo visible y el mensaje de validez nativa. */
+export function vistaRechazo(estado: EstadoRechazo, valor: number | null, textos: TextosAvisoDecimal): { estado: EstadoRechazo; visible: MotivoInvalidoDecimal | null; mensajeValidez: string } {
+  const vigente = transicionRechazo(estado, { tipo: "valor", valor });
+  return { estado: vigente, visible: motivoVisible(vigente), mensajeValidez: mensajeValidez(vigente, textos) };
+}
+
 /**
  * Estado del rechazo de un campo decimal. `registrar(texto, motivo)` va en el `onChange` (`motivo` undefined = texto legible); `alSalir()` en el `onBlur` y en Enter; devuelve `[estado, conectarInput]`: `conectarInput` va en el `ref` del `<input>`.
  * `textoRechazado` es lo que hay que seguir mostrando mientras haya rechazo (también sin foco).
  * `onInvalido` se llama solo cuando cambia lo que se muestra: al hacerse visible el aviso (al salir o con Enter), al cambiar su motivo mientras es visible y con `null` cuando desaparece
- * (texto corregido o un valor puesto desde fuera), nunca por tecla. Mientras haya rechazo, el `<input>` lleva `setCustomValidity` con el aviso: la validación nativa de un `<form>` bloquea el envío.
+ * (texto corregido o un valor puesto desde fuera), nunca por tecla. Mientras haya rechazo, el `<input>` lleva `setCustomValidity` con el aviso: la validación nativa de un `<form>` bloquea el envío,
+ * salvo con `<form noValidate>`: ahí usa `onInvalido` para no enviar. Al desmontarse con un motivo visible emite `null`.
  */
 export function useRechazoDecimal({
   id,
@@ -114,23 +134,33 @@ export function useRechazoDecimal({
   onInvalido?: (motivo: MotivoInvalidoDecimal | null) => void;
 }) {
   const [estado, setEstado] = useState(ESTADO_RECHAZO_INICIAL);
-  const tras = transicionRechazo(estado, { tipo: "valor", valor });
-  if (tras !== estado) setEstado(tras);
-  const actual = tras;
   const textosFinales = { ...TEXTOS_AVISO_ES, ...textos };
+  const vista = vistaRechazo(estado, valor, textosFinales);
+  if (vista.estado !== estado) setEstado(vista.estado);
+  const actual = vista.estado;
   const derivado = derivarRechazo({ rechazo: actual.rechazo, avisado: actual.avisado, invalidoCampo, mostrarAviso, textos: textosFinales, idAviso: `${id}-aviso`, describidoPor });
   const [input, setInput] = useState<HTMLInputElement | null>(null);
   const previo = useRef<MotivoInvalidoDecimal | null>(null);
-  const visible = motivoVisible(actual);
-  const mensaje = actual.rechazo ? textosFinales[actual.rechazo.motivo] : "";
+  const alInvalido = useRef(onInvalido);
   useEffect(() => {
-    input?.setCustomValidity(mensaje);
-  }, [input, mensaje]);
+    alInvalido.current = onInvalido;
+  }, [onInvalido]);
   useEffect(() => {
-    if (previo.current === visible) return;
-    previo.current = visible;
-    onInvalido?.(visible);
-  }, [visible, onInvalido]);
+    input?.setCustomValidity(vista.mensajeValidez);
+  }, [input, vista.mensajeValidez]);
+  useEffect(() => {
+    const emision = emisionInvalido(previo.current, vista.visible);
+    if (!emision) return;
+    previo.current = emision.motivo;
+    alInvalido.current?.(emision.motivo);
+  }, [vista.visible]);
+  useEffect(
+    () => () => {
+      const emision = emisionInvalido(previo.current, null);
+      if (emision) alInvalido.current?.(emision.motivo);
+    },
+    [],
+  );
   const estadoRechazo = {
     ...derivado,
     idAviso: `${id}-aviso`,

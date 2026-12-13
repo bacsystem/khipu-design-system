@@ -11,7 +11,7 @@ import { cargarTsx } from "./cargar-tsx.mjs";
 
 const { EntradaMonto } = await cargarTsx("components/formularios/entrada-monto");
 const { Campo } = await cargarTsx("components/formularios/campo");
-const { conservaRechazo, derivarRechazo, ESTADO_RECHAZO_INICIAL, motivoVisible, transicionRechazo, TEXTOS_AVISO_ES } = await cargarTsx("components/formularios/rechazo-decimal");
+const { conservaRechazo, derivarRechazo, emisionInvalido, ESTADO_RECHAZO_INICIAL, mensajeValidez, motivoVisible, transicionRechazo, TEXTOS_AVISO_ES, vistaRechazo } = await cargarTsx("components/formularios/rechazo-decimal");
 const monto = readFileSync(fileURLToPath(new URL("../../src/components/formularios/entrada-monto.tsx", import.meta.url)), "utf8");
 
 const AMB = { valor: null, invalido: "ambiguo" };
@@ -259,7 +259,52 @@ test("EntradaMonto y EntradaDecimal pintan el estado derivado: aviso, aria-inval
   assert.match(monto, /onCambio\(n\)/);
 });
 
-test("los avisos se traducen con `textos`, se pueden quitar con `mostrarAviso` y el hook aplica el reducer (#44)", () => {
+// ---- H6 (2ª ronda): el pegamento del hook, como funciones puras ----
+const T = { ambiguo: "AMB", decimales: "DEC", negativo: "NEG" };
+const rechazadoAvisado = transicionRechazo(teclear(ESTADO_RECHAZO_INICIAL, "1,5,5", "ambiguo"), { tipo: "salir" });
+const rechazadoSinAvisar = teclear(ESTADO_RECHAZO_INICIAL, "1,5,5", "ambiguo");
+
+test("mensajeValidez: el aviso mientras haya rechazo (aunque no se vea) y vacío sin él, que libera la validación nativa", () => {
+  assert.equal(mensajeValidez(rechazadoSinAvisar, T), "AMB");
+  assert.equal(mensajeValidez(rechazadoAvisado, T), "AMB");
+  assert.equal(mensajeValidez(teclear(ESTADO_RECHAZO_INICIAL, "1.234", "decimales"), T), "DEC");
+  assert.equal(mensajeValidez(ESTADO_RECHAZO_INICIAL, T), "", "válido o vacío no bloquea el formulario");
+  assert.equal(mensajeValidez(teclear(rechazadoAvisado, "12", undefined), T), "");
+});
+
+test("emisionInvalido: solo emite cuando cambia el motivo visible, y null al desaparecer o al desmontar", () => {
+  assert.equal(emisionInvalido(null, null), undefined);
+  assert.equal(emisionInvalido("ambiguo", "ambiguo"), undefined, "sin duplicados (StrictMode, onInvalido en línea)");
+  assert.deepEqual(emisionInvalido(null, "ambiguo"), { motivo: "ambiguo" });
+  assert.deepEqual(emisionInvalido("ambiguo", "decimales"), { motivo: "decimales" });
+  assert.deepEqual(emisionInvalido("ambiguo", null), { motivo: null }, "al desaparecer o al desmontar con el aviso visible");
+});
+
+test("emisionInvalido con motivoVisible: ninguna emisión por tecla; el desmontaje con el aviso visible emite null; el doble montaje de StrictMode no emite nada", () => {
+  let previo = null;
+  const emisiones = [];
+  const aplicar = (estado) => { const e = emisionInvalido(previo, motivoVisible(estado)); if (e) { previo = e.motivo; emisiones.push(e.motivo); } };
+  aplicar(ESTADO_RECHAZO_INICIAL);
+  aplicar(rechazadoSinAvisar);
+  assert.deepEqual(emisiones, [], "teclear un rechazo sin salir no emite");
+  aplicar(rechazadoAvisado);
+  assert.deepEqual(emisiones, ["ambiguo"]);
+  const desmontaje = emisionInvalido(previo, null);
+  assert.deepEqual(desmontaje, { motivo: null });
+  // StrictMode: montar, desmontar, montar sin nada visible no emite.
+  assert.equal(emisionInvalido(null, motivoVisible(ESTADO_RECHAZO_INICIAL)), undefined);
+  assert.equal(emisionInvalido(null, null), undefined, "la limpieza del primer montaje");
+});
+
+test("vistaRechazo: aplica el valor de fuera (borra rechazo, motivo visible y mensaje) y no cambia el estado con null, 0 o el previo", () => {
+  const vista = (estado, valor) => vistaRechazo(estado, valor, T);
+  assert.deepEqual(vista(rechazadoAvisado, 100), { estado: ESTADO_RECHAZO_INICIAL, visible: null, mensajeValidez: "" });
+  for (const v of [null, 0, 2360]) assert.deepEqual(vista(rechazadoAvisado, v), { estado: rechazadoAvisado, visible: "ambiguo", mensajeValidez: "AMB" });
+  assert.deepEqual(vista(rechazadoSinAvisar, 2360), { estado: rechazadoSinAvisar, visible: null, mensajeValidez: "AMB" });
+  assert.equal(vista(ESTADO_RECHAZO_INICIAL, 100).estado, ESTADO_RECHAZO_INICIAL);
+});
+
+test("los avisos se traducen con `textos`, se pueden quitar con `mostrarAviso` y el hook usa las funciones puras (#44)", () => {
   assert.match(monto, /textos\?: Partial<TextosEntradaMonto>/);
   assert.match(monto, /mostrarAviso\?: boolean/);
   assert.match(monto, /onInvalido\?: \(motivo: MotivoInvalidoDecimal \| null\) => void/);
@@ -267,9 +312,12 @@ test("los avisos se traducen con `textos`, se pueden quitar con `mostrarAviso` y
   assert.match(hook, /\{ \.\.\.TEXTOS_AVISO_ES, \.\.\.textos \}/);
   assert.match(hook, /transicionRechazo\(e, \{ tipo: "teclear", texto, motivo, valor \}\)/);
   assert.match(hook, /transicionRechazo\(e, \{ tipo: "salir" \}\)/);
-  assert.match(hook, /transicionRechazo\(estado, \{ tipo: "valor", valor \}\)/);
-  assert.match(hook, /onInvalido\?\.\(visible\)/);
-  assert.match(hook, /input\?\.setCustomValidity\(mensaje\)/);
+  // El hook solo aplica lo puro (la lógica se prueba por valor arriba): estas líneas son el único pegamento.
+  assert.match(hook, /const vista = vistaRechazo\(estado, valor, textosFinales\);/);
+  assert.match(hook, /if \(vista\.estado !== estado\) setEstado\(vista\.estado\);\s*const actual = vista\.estado;/);
+  assert.match(hook, /input\?\.setCustomValidity\(vista\.mensajeValidez\)/);
+  assert.match(hook, /emisionInvalido\(previo\.current, vista\.visible\)/);
+  assert.match(hook, /emisionInvalido\(previo\.current, null\)/);
   assert.match(hook, /@internal/);
 });
 

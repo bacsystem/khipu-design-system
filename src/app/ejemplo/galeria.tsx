@@ -123,6 +123,8 @@ export function Galeria() {
   const [monto, setMonto] = useState<number | null>(2360);
   const [montoPrueba, setMontoPrueba] = useState<number | null>(null);
   const [enviado, setEnviado] = useState<string | null>(null);
+  const [montoVisible, setMontoVisible] = useState(true);
+  const [montoExterno, setMontoExterno] = useState<number | null>(null);
   const [motivoApp, setMotivoApp] = useState<string | null>(null);
   const [ajuste, setAjuste] = useState<number | null>(-50);
   const [moneda, setMoneda] = useState("PEN");
@@ -350,8 +352,12 @@ export function Galeria() {
             }}
           >
             <Campo id="g-monto-aviso" etiqueta="Importe (no adivina)" ayuda="Escribe «1,234», «1,5,5», «1.234» o «-50»: el campo avisa y entrega null; Enter no envía el formulario mientras haya aviso">
-              <EntradaMonto id="g-monto-aviso" valor={montoPrueba} onCambio={(v) => setMontoPrueba(v ?? 0)} onInvalido={setMotivoApp} />
+              {montoVisible ? <EntradaMonto id="g-monto-aviso" valor={montoExterno ?? montoPrueba} onCambio={(v) => { setMontoExterno(null); setMontoPrueba(v ?? 0); }} onInvalido={setMotivoApp} /> : <span className="text-control text-muted-foreground">(campo oculto)</span>}
             </Campo>
+            <div className="mt-1 flex gap-2">
+              <button type="button" id="g-monto-poner-100" className="text-etiqueta underline" onClick={() => setMontoExterno(100)}>poner 100 desde fuera</button>
+              <button type="button" id="g-monto-ocultar" className="text-etiqueta underline" onClick={() => setMontoVisible((v) => !v)}>mostrar u ocultar el campo</button>
+            </div>
             <p id="g-monto-form-estado" className="mt-1 text-etiqueta text-muted-foreground">
               onInvalido: {motivoApp ?? "null"} · enviado: {enviado ?? "nada"}
             </p>
