@@ -136,12 +136,13 @@ export function BotonGoogle({
         {!mensaje && estado === "cargando" ? (
           <Skeleton className={cn("absolute inset-0", forma === "pill" ? "rounded-full" : "rounded-md")} />
         ) : null}
-        {/* Siempre montado, para que el lector de pantalla anuncie «Cargando…» también al reintentar. */}
-        <span role="status" className="sr-only">
-          {!mensaje && estado === "cargando" ? textos.cargando : null}
-        </span>
         <div ref={contenedor} className="w-full" />
       </div>
+      {/* Siempre montada y fuera del bloque oculto: ya está en el árbol de accesibilidad (vacía) cuando se pulsa «Reintentar»,
+          y el lector de pantalla anuncia el cambio a «Cargando…». Dentro de un `hidden` aparecería ya llena y no se anunciaría. */}
+      <span role="status" className="sr-only">
+        {!mensaje && estado === "cargando" ? textos.cargando : null}
+      </span>
     </div>
   );
 }

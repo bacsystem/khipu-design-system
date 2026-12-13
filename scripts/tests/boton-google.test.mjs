@@ -257,7 +257,15 @@ test("un intento cancelado (el efecto se limpió) no avisa nada", async () => {
 const html = (props) => renderToStaticMarkup(createElement(BotonGoogle, { onCredencial() {}, ...props }));
 
 test("el contenedor de GIS sigue montado (oculto) mientras se ve un mensaje, para que un intento posterior pinte", () => {
-  assert.match(html({ clientId: "" }), /<div class="relative min-h-10 hidden" aria-busy="false"><span role="status" class="sr-only"><\/span><div class="w-full"><\/div><\/div>/);
+  assert.match(html({ clientId: "" }), /<div class="relative min-h-10 hidden" aria-busy="false"><div class="w-full"><\/div><\/div>/);
+});
+
+test("la región viva de «Cargando…» queda fuera del bloque oculto y vacía mientras se ve un mensaje", () => {
+  // Con mensaje se pinta lo mismo que en el error (el SSR no llega al error): al reintentar, la región ya está en el árbol
+  // de accesibilidad y su texto pasa de vacío a «Cargando…», que es lo que el lector de pantalla anuncia.
+  const conMensaje = html({ clientId: "" });
+  assert.match(conMensaje, /<div class="relative min-h-10 hidden" aria-busy="false"><div class="w-full"><\/div><\/div><span role="status" class="sr-only"><\/span><\/div>$/);
+  assert.match(html({ clientId: OPCIONES.clientId }), /<\/div><span role="status" class="sr-only">Cargando el acceso con Google…<\/span><\/div>$/);
 });
 
 test("al reintentar, el foco pasa al marco antes de que el botón de reintento se desmonte (no cae al <body>)", () => {
