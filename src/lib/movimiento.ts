@@ -16,6 +16,15 @@ export const RESORTE = { type: "spring", stiffness: 500, damping: 40, mass: 0.8 
 /** Resorte de avances de valor: barras de gráfico, anillo de progreso (ζ ≈ 1.01). */
 export const RESORTE_SUAVE = { type: "spring", stiffness: 300, damping: 35, mass: 1 } as const;
 
+/**
+ * Cadencia de `BurbujaCharla` en milisegundos: cuánto piensa (los puntos), cada letra escrita y la pausa con la frase
+ * completa. `puntos` es el desfase entre los tres puntos de «pensando». Es ritmo de contenido, no una transición.
+ */
+export const CHARLA = { pensar: 1300, letra: 38, pausa: 2800, puntos: 150 } as const;
+
+/** Vaivén de `ChipFlotante`: cuánto sube (px) y cuánto dura una ida y vuelta (s). Lento a propósito: acompaña, no llama. */
+export const FLOTACION = { amplitud: 10, duracion: 6 } as const;
+
 export type OpcionesContador = { decimales?: number; prefijo?: string; sufijo?: string };
 
 /** Texto de un número animado: separador de miles en-US (como lib/formato.ts), decimales fijos, prefijo y sufijo. */

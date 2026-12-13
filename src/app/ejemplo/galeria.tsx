@@ -42,6 +42,7 @@ import { PanelLateral } from "@/components/navegacion/panel-lateral";
 import { Pasos, TarjetaPaso } from "@/components/navegacion/pasos";
 import { Tabs } from "@/components/navegacion/tabs";
 import { DemoAvisos } from "./demo-avisos";
+import { DemoEscena } from "./demo-escena";
 import { DemoNotificaciones, DemoTabsRuta } from "./demo-navegacion-ruta";
 import { BotonAsync } from "@/components/patrones/boton-async";
 import { CabeceraPagina, EnlaceVolver } from "@/components/patrones/cabecera-pagina";
@@ -737,6 +738,8 @@ export function Galeria() {
           )}
         />
       </section>
+
+      <DemoEscena className={SECCION} style={pasoEntrada(10)} />
     </>
   );
 }
