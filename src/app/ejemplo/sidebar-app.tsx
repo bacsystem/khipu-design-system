@@ -6,6 +6,7 @@ import { MenuUsuario } from "@/components/nav/menu-usuario";
 import { SelectorContexto } from "@/components/nav/selector-contexto";
 import { ChipSidebar, SidebarContent, TarjetaPieDeshabilitada } from "@/components/nav/sidebar";
 import type { GrupoNav } from "@/components/nav/sidebar-nav";
+import { FOTO_DEMO } from "./demo-menu-usuario";
 
 // Todo lo específico de la app (rutas, textos, iconos, handlers) vive en este componente CLIENTE:
 // los iconos de lucide y los callbacks son funciones y no pueden cruzar desde un layout de servidor.
@@ -60,7 +61,7 @@ export function SidebarApp() {
       pie={<TarjetaPieDeshabilitada titulo="Plan y consumo" title="Plan y consumo: próximamente" />}
       usuario={
         <MenuUsuario
-          usuario={{ email: "ana@acme.pe", rol: "Administradora" }}
+          usuario={{ email: "ana@acme.pe", rol: "Administradora", foto: FOTO_DEMO }}
           acciones={[{ label: "Documentación", icon: BookOpenIcon, href: "/docs", externo: true }]}
           onCerrarSesion={async () => console.log("cerrar sesión")}
         />
