@@ -87,6 +87,28 @@ test("reutiliza un <script> de GIS que ya puso la app y no lo quita si falla", a
   assert.deepEqual(documento.scripts, [propio]);
 });
 
+test("si el <script> de la app falló, el reintento lo reemplaza por uno nuevo en vez de esperar un evento que no llega", async () => {
+  const documento = documentoFalso();
+  const ventana = {};
+  const propio = scriptFalso(documento);
+  propio.src = URL_SCRIPT_GOOGLE;
+  documento.scripts.push(propio);
+  const cargar = crearCargadorGoogle(documento, ventana);
+  const primera = cargar();
+  propio.disparar("error");
+  await assert.rejects(primera, /google_no_cargo/);
+
+  const segunda = cargar();
+  assert.equal(documento.scripts.length, 1, "no duplica el script");
+  const [nuevo] = documento.scripts;
+  assert.notEqual(nuevo, propio, "una etiqueta que ya terminó no se vuelve a descargar");
+  assert.equal(nuevo.src, URL_SCRIPT_GOOGLE);
+  const { id } = googleFalso();
+  ventana.google = { accounts: { id } };
+  nuevo.disparar("load");
+  assert.equal(await segunda, id);
+});
+
 test("si el script falla se rechaza, quita su etiqueta y el siguiente intento vuelve a cargar", async () => {
   const documento = documentoFalso();
   const ventana = {};

@@ -43,17 +43,23 @@ export function googleAccountsId(ventana: unknown): GoogleAccountsId | null {
 /**
  * Crea un cargador de GIS para un documento y su ventana. La promesa se comparte: diez botones en la página ponen un solo
  * `<script>`, y si ya hay uno con la misma URL (lo puso la app) se reutiliza. Si falla, se olvida la promesa y se quita la
- * etiqueta que puso el cargador, para que un intento posterior vuelva a cargar en vez de heredar el fallo.
+ * etiqueta que puso el cargador, para que un intento posterior vuelva a cargar en vez de heredar el fallo. La de la app se
+ * deja hasta el siguiente intento, que la reemplaza por una nueva: un `<script>` que ya terminó no vuelve a descargarse ni a
+ * disparar `load`/`error`, así que reutilizarla solo esperaría hasta agotar el tiempo.
  */
 export function crearCargadorGoogle(documento: Document, ventana: unknown, esperaMaximaMs = ESPERA_MAXIMA_GOOGLE_MS) {
   let pendiente: Promise<GoogleAccountsId> | null = null;
+  let fallidoDeLaApp: HTMLScriptElement | null = null;
 
   return function cargar(): Promise<GoogleAccountsId> {
     const listo = googleAccountsId(ventana);
     if (listo) return Promise.resolve(listo);
     if (pendiente) return pendiente;
 
-    const existente = documento.querySelector<HTMLScriptElement>(`script[src="${URL_SCRIPT_GOOGLE}"]`);
+    const previo = documento.querySelector<HTMLScriptElement>(`script[src="${URL_SCRIPT_GOOGLE}"]`);
+    if (previo && previo === fallidoDeLaApp) previo.remove();
+    const existente = previo === fallidoDeLaApp ? null : previo;
+    fallidoDeLaApp = null;
     const script = existente ?? documento.createElement("script");
     pendiente = new Promise<GoogleAccountsId>((resolver, rechazar) => {
       const temporizador = setTimeout(() => fallar(new Error("google_tiempo_agotado")), esperaMaximaMs);
@@ -65,7 +71,8 @@ export function crearCargadorGoogle(documento: Document, ventana: unknown, esper
       function fallar(error: Error) {
         terminar();
         pendiente = null;
-        if (!existente) script.remove();
+        if (existente) fallidoDeLaApp = existente;
+        else script.remove();
         rechazar(error);
       }
       function alCargar() {
