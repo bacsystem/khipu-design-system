@@ -430,7 +430,7 @@ export function Galeria() {
         </div>
         <div className="grid gap-2">
           <p className="text-control text-muted-foreground">
-            <strong className="font-semibold text-foreground">MenuUsuario</strong>: la foto de la cuenta (<code className="font-mono">usuario.foto</code>) en el color del acento y, si no carga, las iniciales. El del sidebar también lleva foto.
+            <strong className="font-semibold text-foreground">MenuUsuario</strong>: la foto de la cuenta (<code className="font-mono">usuario.foto</code>) en el color del acento y, si no carga, las iniciales. El del sidebar también lleva foto. Entre 768 y 1279 px esta demo se pliega como el rail (solo el avatar), porque queda dentro del mismo <code className="font-mono">Shell</code>.
           </p>
           <DemoMenuUsuario />
         </div>
