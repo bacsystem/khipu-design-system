@@ -9,7 +9,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { cargarTsx } from "./cargar-tsx.mjs";
 
-const { crearCargadorGoogle, montarBotonGoogle, anchoBotonGoogle, googleAccountsId, URL_SCRIPT_GOOGLE } = await cargarTsx("lib/google-identidad");
+const { crearCargadorGoogle, montarBotonGoogle, intentarBotonGoogle, anchoBotonGoogle, googleAccountsId, URL_SCRIPT_GOOGLE } = await cargarTsx("lib/google-identidad");
 const { BotonGoogle, TEXTOS_BOTON_GOOGLE_ES } = await cargarTsx("components/patrones/boton-google");
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -172,7 +172,83 @@ test("el ancho del botón sigue al contenedor dentro de 200–400 px", () => {
   assert.equal(anchoBotonGoogle(0), 400, "sin medida (oculto) pide el máximo");
 });
 
+/** Deja correr las promesas pendientes (el `then` del cargador). */
+const esperarPromesas = () => new Promise((resolver) => setImmediate(resolver));
+
+/** Un intento de `intentarBotonGoogle` que anota lo que avisa. */
+function intentar(cargar, { contenedor = contenedorFalso(), ancho = 328 } = {}) {
+  const avisos = [];
+  const opciones = { ...OPCIONES, onCredencial() {} };
+  delete opciones.ancho; // lo pone el intento, con la medida
+  const cancelar = intentarBotonGoogle({
+    cargar,
+    contenedor: () => contenedor,
+    ancho: () => ancho,
+    opciones,
+    alListo: () => avisos.push("listo"),
+    alError: (error) => avisos.push(error.message),
+  });
+  return { avisos, cancelar };
+}
+
+test("si el script no carga, el intento avisa el error; el reintento pinta el botón y avisa listo", async () => {
+  const documento = documentoFalso();
+  const ventana = {};
+  const cargar = crearCargadorGoogle(documento, ventana);
+  const primero = intentar(cargar);
+  documento.scripts[0].disparar("error");
+  await esperarPromesas();
+  assert.deepEqual(primero.avisos, ["google_no_cargo"]);
+
+  const { id, llamadas } = googleFalso();
+  const contenedor = contenedorFalso();
+  const reintento = intentar(cargar, { contenedor, ancho: 328 });
+  ventana.google = { accounts: { id } };
+  documento.scripts[0].disparar("load");
+  await esperarPromesas();
+  assert.deepEqual(reintento.avisos, ["listo"]);
+  assert.equal(llamadas.renderButton[0].contenedor, contenedor);
+  assert.equal(llamadas.renderButton[0].opciones.width, 328, "el ancho medido, dentro de 200–400 px");
+});
+
+test("sin contenedor o si GIS falla al pintar, el intento avisa el error en vez de quedarse cargando", async () => {
+  const { id } = googleFalso();
+  const sinContenedor = intentar(() => Promise.resolve(id), { contenedor: null });
+  const roto = { initialize() {}, renderButton() { throw new Error("gis_roto"); } };
+  const alPintar = intentar(() => Promise.resolve(roto));
+  await esperarPromesas();
+  assert.deepEqual(sinContenedor.avisos, ["google_sin_contenedor"]);
+  assert.deepEqual(alPintar.avisos, ["gis_roto"]);
+});
+
+test("un intento cancelado (el efecto se limpió) no avisa nada", async () => {
+  const { id, llamadas } = googleFalso();
+  const exito = intentar(() => Promise.resolve(id));
+  exito.cancelar();
+  const fallo = intentar(() => Promise.reject(new Error("google_no_cargo")));
+  fallo.cancelar();
+  await esperarPromesas();
+  assert.deepEqual([...exito.avisos, ...fallo.avisos], []);
+  assert.equal(llamadas.renderButton.length, 0);
+});
+
 const html = (props) => renderToStaticMarkup(createElement(BotonGoogle, { onCredencial() {}, ...props }));
+
+test("el contenedor de GIS sigue montado (oculto) mientras se ve un mensaje, para que un intento posterior pinte", () => {
+  assert.match(html({ clientId: "" }), /<div class="relative min-h-10 hidden" aria-busy="false"><div class="w-full"><\/div><\/div>/);
+});
+
+test("en el error, «Reintentar con Google» vuelve a cargando y repite el intento; el ancho se mide en el marco visible", () => {
+  const fuente = leer("src/components/patrones/boton-google.tsx");
+  assert.equal(TEXTOS_BOTON_GOOGLE_ES.reintentar, "Reintentar con Google");
+  assert.match(fuente, /disabled=\{!clientId\}\s+onClick=\{clientId \? reintentar : undefined\}/);
+  assert.match(fuente, /\{clientId \? textos\.reintentar : textos\.noDisponible\}/);
+  assert.match(fuente, /function reintentar\(\) \{\n {4}setEstado\("cargando"\);\n {4}setIntento\(\(n\) => n \+ 1\);\n {2}\}/);
+  assert.match(fuente, /\}, \[clientId, texto, temaBoton, forma, idioma, intento\]\);/);
+  assert.match(fuente, /return intentarBotonGoogle\(\{\n {6}cargar: cargarGoogle,/);
+  assert.match(fuente, /ancho: \(\) => marco\.current\?\.offsetWidth \?\? 0,/);
+  assert.match(fuente, /<div ref=\{marco\} className=/);
+});
 
 test("sin clientId: botón deshabilitado y el mensaje de no configurado, sin cargar nada", () => {
   const salida = html({ clientId: "" });

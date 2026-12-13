@@ -1,2 +1,5 @@
 ### Changed
 - `CampoCodigo` (`formularios/campo-codigo`) toma sus manejadores de teclado, pegado, cambio y foco de `crearControlCodigo` (`lib/codigo-verificacion`), sin React ni DOM, que ahora tienen pruebas propias. El comportamiento no cambia; si usas la CLI, vuelve a copiar `formularios/campo-codigo` junto con `lib/codigo-verificacion` (el componente importa la función nueva).
+
+### Fixed
+- `BotonGoogle` (`patrones/boton-google`) se quedaba en «Google no disponible» después de un fallo del script de Google aunque un intento posterior cargara: al mostrar el error se desmontaba el contenedor del botón oficial y no había dónde pintarlo. Ahora el contenedor sigue montado (oculto), el error ofrece «Reintentar con Google» (nuevo texto `reintentar` en `textos`) y cambiar el tema, el texto, la forma o el idioma también reintenta. La secuencia cargar → pintar → avisar vive en `intentarBotonGoogle` (`lib/google-identidad`), que siempre avisa el resultado. Si usas la CLI, vuelve a copiar `patrones/boton-google` junto con `lib/google-identidad`.

@@ -137,3 +137,43 @@ export function montarBotonGoogle(id: GoogleAccountsId, contenedor: HTMLElement,
     ...(opciones.idioma ? { locale: opciones.idioma } : {}),
   });
 }
+
+export type MontajeBotonGoogle = {
+  /** El cargador de GIS (`cargarGoogle` en el navegador; uno falso en las pruebas). */
+  cargar: () => Promise<GoogleAccountsId>;
+  /** Donde GIS pinta el botón. El componente lo deja montado en todos sus estados: si faltara, el intento falla. */
+  contenedor: () => HTMLElement | null;
+  /** Ancho disponible en píxeles, medido en un elemento visible (el contenedor está oculto mientras hay un mensaje). */
+  ancho: () => number;
+  opciones: Omit<OpcionesBotonGoogle, "ancho">;
+  alListo: () => void;
+  alError: (error: Error) => void;
+};
+
+/**
+ * Un intento de mostrar el botón: carga GIS, lo pinta y avisa `alListo`, o avisa `alError` si el script no cargó, no hay
+ * contenedor o GIS falló al pintar. Nunca termina sin avisar, así el botón no queda cargando ni en un error viejo. Devuelve
+ * la cancelación: tras llamarla no se avisa nada (el efecto la llama al desmontarse o al cambiar las opciones).
+ */
+export function intentarBotonGoogle({ cargar, contenedor, ancho, opciones, alListo, alError }: MontajeBotonGoogle): () => void {
+  let vigente = true;
+  cargar().then(
+    (id) => {
+      if (!vigente) return;
+      const destino = contenedor();
+      if (!destino) return alError(new Error("google_sin_contenedor"));
+      try {
+        montarBotonGoogle(id, destino, { ...opciones, ancho: anchoBotonGoogle(ancho()) });
+      } catch (error) {
+        return alError(error instanceof Error ? error : new Error("google_no_pinto"));
+      }
+      alListo();
+    },
+    (error: unknown) => {
+      if (vigente) alError(error instanceof Error ? error : new Error("google_no_cargo"));
+    },
+  );
+  return () => {
+    vigente = false;
+  };
+}
