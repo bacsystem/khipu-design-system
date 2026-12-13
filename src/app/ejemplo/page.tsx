@@ -1,4 +1,4 @@
-import { CheckCircleIcon, ClockIcon, KeyIcon, QrCodeIcon, TrayIcon, WalletIcon, WarningIcon, XCircleIcon } from "@phosphor-icons/react/dist/ssr";
+import { CheckCircleIcon, ClockIcon, KeyboardIcon, KeyIcon, QrCodeIcon, TrayIcon, WalletIcon, WarningIcon, XCircleIcon } from "@phosphor-icons/react/dist/ssr";
 import { GraficoAnillos, GraficoBarras } from "@/components/datos/grafico";
 import { Timeline } from "@/components/datos/timeline";
 import { Pagina } from "@/components/nav/shell";
@@ -9,6 +9,7 @@ import { AyudaMetrica, FilaMetricas, Metrica } from "@/components/patrones/metri
 import { Chip, ChipCodigo, PillEstado } from "@/components/patrones/pill-estado";
 import { NumeroAnimado } from "@/components/patrones/numero-animado";
 import { TablaVacia } from "@/components/patrones/pie-tabla";
+import { TextoEscritura } from "@/components/patrones/texto-escritura";
 import { ENTRADA, TARJETA, pasoEntrada } from "@/lib/estilos";
 import { PESO_ICONO } from "@/lib/iconos";
 import { Galeria } from "./galeria";
@@ -127,6 +128,19 @@ export default function EjemploPage() {
             etiqueta="Código QR para registrar la cuenta en tu app de autenticación"
           />
           <CodigoQR valor="https://miapp.pe/descargas/F001-00000137" etiqueta="Código QR del enlace de descarga" tamano={128} nivelCorreccion="Q" />
+        </div>
+      </section>
+
+      <section className={`${ENTRADA} ${TARJETA}`} style={pasoEntrada(5)}>
+        <CabeceraSeccion icon={KeyboardIcon} titulo="Texto con escritura" subtitulo="palabras que se escriben y se borran en bucle · el servidor y «reducir movimiento» muestran la última · el ancho de la más larga queda reservado" />
+        <div className="px-4 pb-4">
+          <h2 className="text-titulo-pagina text-foreground">
+            <span aria-hidden>
+              Prepara tu ascenso de{" "}
+              <TextoEscritura palabras={["oficial", "técnico", "suboficial"]} className="rounded-xl bg-acento-superficie px-2 text-acento-superficie-texto" />
+            </span>
+            <span className="sr-only">Prepara tu ascenso de oficial, técnico o suboficial</span>
+          </h2>
         </div>
       </section>
 
