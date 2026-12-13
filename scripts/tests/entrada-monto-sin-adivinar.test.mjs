@@ -11,7 +11,7 @@ import { cargarTsx } from "./cargar-tsx.mjs";
 
 const { EntradaMonto } = await cargarTsx("components/formularios/entrada-monto");
 const { Campo } = await cargarTsx("components/formularios/campo");
-const { conservaRechazo, derivarRechazo, TEXTOS_AVISO_ES } = await cargarTsx("components/formularios/rechazo-decimal");
+const { conservaRechazo, derivarRechazo, ESTADO_RECHAZO_INICIAL, motivoVisible, transicionRechazo, TEXTOS_AVISO_ES } = await cargarTsx("components/formularios/rechazo-decimal");
 const monto = readFileSync(fileURLToPath(new URL("../../src/components/formularios/entrada-monto.tsx", import.meta.url)), "utf8");
 
 const AMB = { valor: null, invalido: "ambiguo" };
@@ -131,6 +131,64 @@ test("conservaRechazo: se mantiene con null, con 0 (`v ?? 0`) y con el valor pre
   assert.equal(conservaRechazo(0, null), true);
   assert.equal(conservaRechazo(5, null), false, "estaba vacío y el padre pone 5");
   assert.equal(conservaRechazo(null, null), true);
+  // Consecuencia aceptada y documentada: con un rechazo a la vista el padre no puede poner null, 0 ni el valor previo desde fuera (hay que remontar con `key`).
+  assert.equal(conservaRechazo(0, 5), true);
+  assert.equal(conservaRechazo(5, 5), true);
+});
+
+// ---- H6: las transiciones del rechazo (teclear, salir/Enter, valor desde fuera), por valor ----
+const teclear = (e, texto, motivo, valor = 2360) => transicionRechazo(e, { tipo: "teclear", texto, motivo, valor });
+test("transicionRechazo: teclear un texto ilegible lo recuerda con el valor que tenía el padre, sin avisar todavía", () => {
+  const e = teclear(ESTADO_RECHAZO_INICIAL, "1,234", "ambiguo");
+  assert.deepEqual(e, { rechazo: { texto: "1,234", motivo: "ambiguo", valorAlRechazar: 2360 }, avisado: false });
+  assert.equal(motivoVisible(e), null);
+});
+
+test("transicionRechazo: el valor del padre al rechazar se fija la primera vez, no en cada tecla", () => {
+  const e = teclear(teclear(ESTADO_RECHAZO_INICIAL, "1,234", "ambiguo", 2360), "1,2345", "decimales", 0);
+  assert.equal(e.rechazo.valorAlRechazar, 2360);
+  assert.equal(e.rechazo.motivo, "decimales");
+  assert.equal(e.rechazo.texto, "1,2345");
+});
+
+test("transicionRechazo: salir (blur o Enter) con rechazo avisa; sin rechazo no cambia nada", () => {
+  const e = transicionRechazo(teclear(ESTADO_RECHAZO_INICIAL, "1,234", "ambiguo"), { tipo: "salir" });
+  assert.equal(e.avisado, true);
+  assert.equal(motivoVisible(e), "ambiguo");
+  assert.equal(transicionRechazo(ESTADO_RECHAZO_INICIAL, { tipo: "salir" }), ESTADO_RECHAZO_INICIAL);
+});
+
+test("transicionRechazo: ya avisado, seguir editando cambia el motivo visible; un texto legible lo borra y no se avisa en la siguiente edición", () => {
+  const avisado = transicionRechazo(teclear(ESTADO_RECHAZO_INICIAL, "1,234", "ambiguo"), { tipo: "salir" });
+  const otro = teclear(avisado, "1,2345", "decimales");
+  assert.equal(motivoVisible(otro), "decimales");
+  const bien = teclear(otro, "1,23", undefined);
+  assert.deepEqual(bien, ESTADO_RECHAZO_INICIAL);
+  const denuevo = teclear(bien, "1,234", "ambiguo");
+  assert.equal(denuevo.avisado, false, "la segunda edición vuelve a esperar a salir del campo");
+  assert.equal(motivoVisible(denuevo), null);
+});
+
+test("transicionRechazo: un valor puesto desde fuera borra rechazo y aviso; null, 0 y el previo no", () => {
+  const avisado = transicionRechazo(teclear(ESTADO_RECHAZO_INICIAL, "1,234", "ambiguo"), { tipo: "salir" });
+  for (const v of [null, 0, 2360]) assert.equal(transicionRechazo(avisado, { tipo: "valor", valor: v }), avisado, `valor ${v}`);
+  assert.deepEqual(transicionRechazo(avisado, { tipo: "valor", valor: 100 }), ESTADO_RECHAZO_INICIAL);
+  assert.equal(motivoVisible(transicionRechazo(avisado, { tipo: "valor", valor: 100 })), null, "onInvalido recibe null");
+  assert.equal(transicionRechazo(ESTADO_RECHAZO_INICIAL, { tipo: "valor", valor: 100 }), ESTADO_RECHAZO_INICIAL);
+});
+
+test("la secuencia de motivos visibles (lo que recibe onInvalido) no emite por tecla: 1.234,56 no emite nada; 1,234 emite al salir y null al corregir", () => {
+  const visibles = [];
+  let e = ESTADO_RECHAZO_INICIAL;
+  const paso = (ev) => { e = transicionRechazo(e, ev); const v = motivoVisible(e); if (visibles.at(-1) !== v && !(visibles.length === 0 && v === null)) visibles.push(v); };
+  for (const [texto, motivo] of [["1", undefined], ["1.", undefined], ["1.2", undefined], ["1.23", undefined], ["1.234", "decimales"], ["1.234,", undefined], ["1.234,5", undefined], ["1.234,56", undefined]]) paso({ tipo: "teclear", texto, motivo, valor: null });
+  paso({ tipo: "salir" });
+  assert.deepEqual(visibles, [], "un importe válido tecleado letra a letra no emite");
+  paso({ tipo: "teclear", texto: "1,234", motivo: "ambiguo", valor: null });
+  assert.deepEqual(visibles, []);
+  paso({ tipo: "salir" });
+  paso({ tipo: "teclear", texto: "1,23", motivo: undefined, valor: null });
+  assert.deepEqual(visibles, ["ambiguo", null]);
 });
 
 // ---- H3: el aviso espera a que se salga del campo ----
@@ -174,7 +232,7 @@ test("EntradaDecimal: no adivina lo ambiguo, rechaza el separador repetido y no 
   assert.equal(analizarDecimal("12,5", { decimales: 2 }).valor, 12.5);
   assert.equal(analizarDecimal("-5", { decimales: 2, permitirNegativo: true }).valor, -5);
   const decimal = readFileSync(fileURLToPath(new URL("../../src/components/formularios/entrada-decimal.tsx", import.meta.url)), "utf8");
-  assert.match(decimal, /limpiarTextoDecimal\(e\.target\.value, negativo\)/, "sigue quitando el signo si `min` no admite negativos: ese cambio es de #141");
+  assert.match(decimal, /limpiarTextoDecimal\(e\.target\.value, negativo\)/, "sigue quitando el signo si `min` no admite negativos: el signo de EntradaDecimal y de StepperNumerico va en #141");
 });
 
 const { EntradaDecimal } = await cargarTsx("components/formularios/entrada-decimal");
@@ -201,12 +259,24 @@ test("EntradaMonto y EntradaDecimal pintan el estado derivado: aviso, aria-inval
   assert.match(monto, /onCambio\(n\)/);
 });
 
-test("los avisos se traducen con `textos` y el aviso se puede quitar con `mostrarAviso` (#44)", () => {
+test("los avisos se traducen con `textos`, se pueden quitar con `mostrarAviso` y el hook aplica el reducer (#44)", () => {
   assert.match(monto, /textos\?: Partial<TextosEntradaMonto>/);
   assert.match(monto, /mostrarAviso\?: boolean/);
   assert.match(monto, /onInvalido\?: \(motivo: MotivoInvalidoDecimal \| null\) => void/);
   const hook = readFileSync(fileURLToPath(new URL("../../src/components/formularios/rechazo-decimal.ts", import.meta.url)), "utf8");
   assert.match(hook, /\{ \.\.\.TEXTOS_AVISO_ES, \.\.\.textos \}/);
-  assert.match(hook, /onInvalido\?\.\(motivo \?\? null\)/);
-  assert.match(hook, /!conservaRechazo\(valor, rechazo\.valorAlRechazar\)/);
+  assert.match(hook, /transicionRechazo\(e, \{ tipo: "teclear", texto, motivo, valor \}\)/);
+  assert.match(hook, /transicionRechazo\(e, \{ tipo: "salir" \}\)/);
+  assert.match(hook, /transicionRechazo\(estado, \{ tipo: "valor", valor \}\)/);
+  assert.match(hook, /onInvalido\?\.\(visible\)/);
+  assert.match(hook, /ref\.current\?\.setCustomValidity\(mensaje\)/);
+  assert.match(hook, /@internal/);
+});
+
+test("Enter envía el formulario sin blur: los dos campos avisan con Enter y llevan el ref de la validación nativa", () => {
+  for (const [nombre, fuente] of [["EntradaMonto", monto], ["EntradaDecimal", decimalFuente]]) {
+    assert.match(fuente, /ref=\{r\.ref\}/, nombre);
+    assert.match(fuente, /if \(e\.key === "Enter"\) r\.alSalir\(\);/, nombre);
+    assert.match(fuente, /\{r\.aviso\}/, `${nombre}: el texto del aviso se pinta`);
+  }
 });

@@ -1,6 +1,10 @@
 "use client";
 
-import { useState } from "react";
+/**
+ * @internal Estado compartido de `EntradaMonto` y `EntradaDecimal`; llega a un proyecto con la CLI porque ellos lo importan, pero no es API para controles propios
+ * (a diferencia de `campo-contexto`): su forma puede cambiar en un minor.
+ */
+import { useEffect, useRef, useState } from "react";
 import { unirIds } from "@/components/formularios/campo-contexto";
 import type { MotivoInvalidoDecimal } from "@/lib/decimal";
 
@@ -19,7 +23,7 @@ export type Rechazo = { texto: string; motivo: MotivoInvalidoDecimal; valorAlRec
 /**
  * ¿Sigue en pie el rechazo cuando el padre entrega `valor`? Sí mientras sea `null`, el mismo `valor` que había al rechazar o `0`: son las respuestas de un padre que acepta el `null`,
  * que lo ignora (conserva el valor previo) o que guarda `v ?? 0`, y en ninguna de ellas el campo se corrigió. Solo otro número distinto (un reinicio o un recálculo desde fuera) lo borra.
- * Un reinicio a `null` cuando ya estaba en `null` no se distingue: remonta el campo con `key`.
+ * Consecuencia aceptada: con un rechazo a la vista, el padre no puede poner `null`, `0` ni el valor previo desde fuera (un «limpiar a 0» o «restaurar» no se nota); para eso remonta el campo con `key`.
  */
 export function conservaRechazo(valor: number | null, valorAlRechazar: number | null): boolean {
   return valor === null || valor === 0 || valor === valorAlRechazar;
@@ -52,9 +56,45 @@ export function derivarRechazo({
   return { marcado, aviso, ariaInvalid: marcado || undefined, ariaDescribedby: unirIds(describidoPor, aviso ? idAviso : undefined) };
 }
 
+/** Estado del rechazo de un campo decimal: lo que no se pudo leer y si el aviso ya se debe ver (tras salir del campo o pulsar Enter). */
+export type EstadoRechazo = { rechazo: Rechazo | null; avisado: boolean };
+
+export const ESTADO_RECHAZO_INICIAL: EstadoRechazo = { rechazo: null, avisado: false };
+
+export type EventoRechazo =
+  | { tipo: "teclear"; texto: string; motivo: MotivoInvalidoDecimal | undefined; valor: number | null }
+  | { tipo: "salir" }
+  | { tipo: "valor"; valor: number | null };
+
 /**
- * Estado del rechazo de un campo decimal. `registrar(texto, motivo)` va en el `onChange` (`motivo` undefined = texto legible), `alSalir()` en el `onBlur`.
+ * Transiciones del rechazo, puras:
+ * - `teclear`: con motivo recuerda el texto y el `valor` que tenía el padre la primera vez, y conserva si ya se había avisado; sin motivo (texto legible) lo borra y deja de avisar.
+ * - `salir` (blur o Enter): si hay rechazo, ya se avisa.
+ * - `valor` (el padre cambió `valor`): si ya no `conservaRechazo`, se borra todo. Devuelve el mismo objeto si nada cambia.
+ */
+export function transicionRechazo(estado: EstadoRechazo, evento: EventoRechazo): EstadoRechazo {
+  switch (evento.tipo) {
+    case "teclear":
+      return evento.motivo
+        ? { rechazo: { texto: evento.texto, motivo: evento.motivo, valorAlRechazar: estado.rechazo ? estado.rechazo.valorAlRechazar : evento.valor }, avisado: estado.avisado }
+        : { rechazo: null, avisado: false };
+    case "salir":
+      return estado.rechazo && !estado.avisado ? { ...estado, avisado: true } : estado;
+    case "valor":
+      return estado.rechazo && !conservaRechazo(evento.valor, estado.rechazo.valorAlRechazar) ? ESTADO_RECHAZO_INICIAL : estado;
+  }
+}
+
+/** El motivo que se ve ahora (el aviso ya llegó), o `null`. Es lo que entrega `onInvalido`. */
+export function motivoVisible(estado: EstadoRechazo): MotivoInvalidoDecimal | null {
+  return estado.rechazo && estado.avisado ? estado.rechazo.motivo : null;
+}
+
+/**
+ * Estado del rechazo de un campo decimal. `registrar(texto, motivo)` va en el `onChange` (`motivo` undefined = texto legible); `alSalir()` en el `onBlur` y en Enter; `ref` va al `<input>`.
  * `textoRechazado` es lo que hay que seguir mostrando mientras haya rechazo (también sin foco).
+ * `onInvalido` se llama solo cuando cambia lo que se muestra: al hacerse visible el aviso (al salir o con Enter), al cambiar su motivo mientras es visible y con `null` cuando desaparece
+ * (texto corregido o un valor puesto desde fuera), nunca por tecla. Mientras haya rechazo, el `<input>` lleva `setCustomValidity` con el aviso: la validación nativa de un `<form>` bloquea el envío.
  */
 export function useRechazoDecimal({
   id,
@@ -73,24 +113,34 @@ export function useRechazoDecimal({
   mostrarAviso?: boolean;
   onInvalido?: (motivo: MotivoInvalidoDecimal | null) => void;
 }) {
-  const [rechazo, setRechazo] = useState<Rechazo | null>(null);
-  const [avisado, setAvisado] = useState(false);
-  if (rechazo && !conservaRechazo(valor, rechazo.valorAlRechazar)) {
-    setRechazo(null);
-    setAvisado(false);
-  }
-  const derivado = derivarRechazo({ rechazo, avisado, invalidoCampo, mostrarAviso, textos: { ...TEXTOS_AVISO_ES, ...textos }, idAviso: `${id}-aviso`, describidoPor });
+  const [estado, setEstado] = useState(ESTADO_RECHAZO_INICIAL);
+  const tras = transicionRechazo(estado, { tipo: "valor", valor });
+  if (tras !== estado) setEstado(tras);
+  const actual = tras;
+  const textosFinales = { ...TEXTOS_AVISO_ES, ...textos };
+  const derivado = derivarRechazo({ rechazo: actual.rechazo, avisado: actual.avisado, invalidoCampo, mostrarAviso, textos: textosFinales, idAviso: `${id}-aviso`, describidoPor });
+  const ref = useRef<HTMLInputElement>(null);
+  const previo = useRef<MotivoInvalidoDecimal | null>(null);
+  const visible = motivoVisible(actual);
+  const mensaje = actual.rechazo ? textosFinales[actual.rechazo.motivo] : "";
+  useEffect(() => {
+    ref.current?.setCustomValidity(mensaje);
+  }, [mensaje]);
+  useEffect(() => {
+    if (previo.current === visible) return;
+    previo.current = visible;
+    onInvalido?.(visible);
+  }, [visible, onInvalido]);
   return {
     ...derivado,
+    ref,
     idAviso: `${id}-aviso`,
-    textoRechazado: rechazo ? rechazo.texto : null,
+    textoRechazado: actual.rechazo ? actual.rechazo.texto : null,
     registrar(texto: string, motivo: MotivoInvalidoDecimal | undefined) {
-      setRechazo(motivo ? { texto, motivo, valorAlRechazar: rechazo ? rechazo.valorAlRechazar : valor } : null);
-      if (!motivo) setAvisado(false);
-      if ((rechazo?.motivo ?? null) !== (motivo ?? null)) onInvalido?.(motivo ?? null);
+      setEstado((e) => transicionRechazo(e, { tipo: "teclear", texto, motivo, valor }));
     },
     alSalir() {
-      if (rechazo) setAvisado(true);
+      setEstado((e) => transicionRechazo(e, { tipo: "salir" }));
     },
   };
 }

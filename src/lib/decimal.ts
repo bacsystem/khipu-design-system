@@ -23,7 +23,7 @@ export function limpiarTextoDecimal(crudo: string, negativo = false): string {
 /**
  * Texto limpio → número, o `null` si no hay ningún dígito («», «-», «.»). No redondea ni acota.
  * `comaEsMiles`: si una coma suelta seguida de exactamente 3 dígitos (con parte entera de 1–3 dígitos que no empieza por 0) es de miles («1,180» = 1180). Por defecto lo es solo con menos de 3
- * decimales; `EntradaMonto` lo pasa siempre en `true`, porque es dinero y sin foco muestra la coma como separador de miles («1,180.00»), aunque admita hasta 10 decimales.
+ * decimales. Ningún componente lo pasa ya (`EntradaMonto` y `EntradaDecimal` usan `analizarDecimal`); se conserva por compatibilidad de la API de la lib.
  */
 export function parsearDecimal(texto: string, decimales = 2, { comaEsMiles }: { comaEsMiles?: boolean } = {}): number | null {
   const negativo = texto.trimStart().startsWith("-");

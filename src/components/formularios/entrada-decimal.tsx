@@ -91,6 +91,11 @@ export function EntradaDecimal({
       <div className="relative flex items-center">
         <input
           id={id}
+          ref={r.ref}
+          onKeyDown={(e) => {
+            // Enter envía el `<form>` sin salir del campo: el aviso llega igual (y la validación nativa lo bloquea).
+            if (e.key === "Enter") r.alSalir();
+          }}
           name={name}
           type="text"
           inputMode={decimales === 0 ? "numeric" : "decimal"}

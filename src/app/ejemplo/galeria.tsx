@@ -122,6 +122,8 @@ export function Galeria() {
   const [cantidadNum, setCantidadNum] = useState(5);
   const [monto, setMonto] = useState<number | null>(2360);
   const [montoPrueba, setMontoPrueba] = useState<number | null>(null);
+  const [enviado, setEnviado] = useState<string | null>(null);
+  const [motivoApp, setMotivoApp] = useState<string | null>(null);
   const [ajuste, setAjuste] = useState<number | null>(-50);
   const [moneda, setMoneda] = useState("PEN");
   const [fecha, setFecha] = useState("2026-09-15");
@@ -341,9 +343,19 @@ export function Galeria() {
           <Campo id="g-monto" etiqueta="Importe total" ayuda="Se formatea al salir del campo">
             <EntradaMonto id="g-monto" valor={monto} onCambio={setMonto} moneda={moneda} onMoneda={setMoneda} />
           </Campo>
-          <Campo id="g-monto-aviso" etiqueta="Importe (no adivina)" ayuda="Escribe «1,234», «1,5,5», «1.234» o «-50»: el campo avisa y entrega null">
-            <EntradaMonto id="g-monto-aviso" valor={montoPrueba} onCambio={setMontoPrueba} />
-          </Campo>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setEnviado(String(montoPrueba ?? 0));
+            }}
+          >
+            <Campo id="g-monto-aviso" etiqueta="Importe (no adivina)" ayuda="Escribe «1,234», «1,5,5», «1.234» o «-50»: el campo avisa y entrega null; Enter no envía el formulario mientras haya aviso">
+              <EntradaMonto id="g-monto-aviso" valor={montoPrueba} onCambio={(v) => setMontoPrueba(v ?? 0)} onInvalido={setMotivoApp} />
+            </Campo>
+            <p id="g-monto-form-estado" className="mt-1 text-etiqueta text-muted-foreground">
+              onInvalido: {motivoApp ?? "null"} · enviado: {enviado ?? "nada"}
+            </p>
+          </form>
           <Campo id="g-monto-ajuste" etiqueta="Ajuste (con signo)" ayuda="permitirNegativo: «-50» vale -50">
             <EntradaMonto id="g-monto-ajuste" valor={ajuste} onCambio={setAjuste} permitirNegativo />
           </Campo>

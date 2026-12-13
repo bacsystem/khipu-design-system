@@ -84,18 +84,20 @@ test("el texto con foco es el mismo número con los mismos ceros, sin separador 
   }
 });
 
-test("lo que se teclea se conserva hasta `decimales` y el valor entregado es el número escrito (precio con decimales={10})", () => {
-  const leer = (texto, decimales = 10) => interpretarEntrada(texto, { decimales, comaEsMiles: true }).valor;
+test("lo que se teclea se conserva hasta `decimales` y el valor entregado es el número escrito (precio con decimales={10}, `analizarDecimal`)", () => {
+  const leer = (texto, decimales = 10) => analizarDecimal(texto, { decimales }).valor;
   assert.equal(leer("118"), 118);
   assert.equal(leer("118.5"), 118.5);
-  assert.equal(leer("118.555"), 118.555, "ya no se redondea a 2 al teclear");
+  assert.equal(leer("118.555"), 118.555, "no se redondea al teclear");
   assert.equal(leer("100.123456"), 100.123456);
   assert.equal(leer("0.12345"), 0.12345);
-  assert.equal(leer("0.123456789012"), 0.123456789, "lo que pasa de 10 se redondea a 10");
-  assert.equal(leer("118.555", 2), 118.56, "con los 2 por defecto sigue redondeando");
+  assert.equal(analizarDecimal("0.123456789012", { decimales: 10 }).invalido, "decimales", "lo que pasa de 10 ya no se redondea: es inválido");
+  assert.equal(analizarDecimal("118.555", { decimales: 2 }).invalido, "decimales", "con 2 decimales tampoco se redondea a 118.56");
   assert.equal(leer("1,180.50"), 1180.5);
   assert.equal(leer("1.180,50"), 1180.5);
   assert.equal(leer("1180,50"), 1180.5);
+  // Cambio de #82: con 3 o más decimales la coma es decimal; antes `EntradaMonto` leía «1,180» como 1180 (regla de #88).
+  assert.equal(leer("1,180"), 1.18);
 });
 
 test("EntradaMonto con 3 o más decimales: la coma es decimal («7,899» = 7.899); con menos, «1,180» es ambiguo", () => {
