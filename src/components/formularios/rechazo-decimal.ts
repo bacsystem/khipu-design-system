@@ -103,6 +103,26 @@ export function emisionInvalido(previo: MotivoInvalidoDecimal | null, siguiente:
   return previo === siguiente ? undefined : { motivo: siguiente };
 }
 
+/**
+ * Un paso del seguimiento de lo emitido a `onInvalido`: `{ tipo: "visible", motivo }` cuando el efecto ve el motivo visible, `{ tipo: "limpiar" }` cuando se ejecuta la limpieza de los efectos.
+ * La limpieza ocurre al desmontar y también al ocultarse el campo con `<Activity>` (que luego vuelve a ejecutar los efectos): por eso deja `previo` en `null`, coherente con el `null` que emite, y al mostrarse
+ * otra vez el motivo visible se vuelve a emitir (`["ambiguo", null, "ambiguo"]`, no `["ambiguo", null, null]`). Devuelve el nuevo `previo` y lo que hay que emitir (o `undefined`).
+ */
+export function pasoInvalido(
+  previo: MotivoInvalidoDecimal | null,
+  evento: { tipo: "visible"; motivo: MotivoInvalidoDecimal | null } | { tipo: "limpiar" },
+): { previo: MotivoInvalidoDecimal | null; emitir: { motivo: MotivoInvalidoDecimal | null } | undefined } {
+  const siguiente = evento.tipo === "visible" ? evento.motivo : null;
+  return { previo: siguiente, emitir: emisionInvalido(previo, siguiente) };
+}
+
+/** Aplica `pasoInvalido` a las refs del hook: guarda el nuevo `previo` y llama a la versión más reciente de `onInvalido` si hay algo que emitir. */
+function emitirInvalido(previo: { current: MotivoInvalidoDecimal | null }, alInvalido: { current: ((motivo: MotivoInvalidoDecimal | null) => void) | undefined }, evento: Parameters<typeof pasoInvalido>[1]) {
+  const paso = pasoInvalido(previo.current, evento);
+  previo.current = paso.previo;
+  if (paso.emitir) alInvalido.current?.(paso.emitir.motivo);
+}
+
 /** Todo lo que el campo deduce del estado guardado y del `valor` actual del padre: el estado vigente (el valor de fuera ya aplicado), el motivo visible y el mensaje de validez nativa. */
 export function vistaRechazo(estado: EstadoRechazo, valor: number | null, textos: TextosAvisoDecimal): { estado: EstadoRechazo; visible: MotivoInvalidoDecimal | null; mensajeValidez: string } {
   const vigente = transicionRechazo(estado, { tipo: "valor", valor });
@@ -149,18 +169,9 @@ export function useRechazoDecimal({
     input?.setCustomValidity(vista.mensajeValidez);
   }, [input, vista.mensajeValidez]);
   useEffect(() => {
-    const emision = emisionInvalido(previo.current, vista.visible);
-    if (!emision) return;
-    previo.current = emision.motivo;
-    alInvalido.current?.(emision.motivo);
+    emitirInvalido(previo, alInvalido, { tipo: "visible", motivo: vista.visible });
   }, [vista.visible]);
-  useEffect(
-    () => () => {
-      const emision = emisionInvalido(previo.current, null);
-      if (emision) alInvalido.current?.(emision.motivo);
-    },
-    [],
-  );
+  useEffect(() => () => emitirInvalido(previo, alInvalido, { tipo: "limpiar" }), []);
   const estadoRechazo = {
     ...derivado,
     idAviso: `${id}-aviso`,

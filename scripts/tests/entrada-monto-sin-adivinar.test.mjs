@@ -11,7 +11,7 @@ import { cargarTsx } from "./cargar-tsx.mjs";
 
 const { EntradaMonto } = await cargarTsx("components/formularios/entrada-monto");
 const { Campo } = await cargarTsx("components/formularios/campo");
-const { conservaRechazo, derivarRechazo, emisionInvalido, ESTADO_RECHAZO_INICIAL, mensajeValidez, motivoVisible, transicionRechazo, TEXTOS_AVISO_ES, vistaRechazo } = await cargarTsx("components/formularios/rechazo-decimal");
+const { conservaRechazo, derivarRechazo, emisionInvalido, ESTADO_RECHAZO_INICIAL, pasoInvalido, mensajeValidez, motivoVisible, transicionRechazo, TEXTOS_AVISO_ES, vistaRechazo } = await cargarTsx("components/formularios/rechazo-decimal");
 const monto = readFileSync(fileURLToPath(new URL("../../src/components/formularios/entrada-monto.tsx", import.meta.url)), "utf8");
 
 const AMB = { valor: null, invalido: "ambiguo" };
@@ -296,6 +296,35 @@ test("emisionInvalido con motivoVisible: ninguna emisión por tecla; el desmonta
   assert.equal(emisionInvalido(null, null), undefined, "la limpieza del primer montaje");
 });
 
+// H16: Activity oculta la página con la limpieza de efectos y la muestra de nuevo con los efectos otra vez; StrictMode hace montar-limpiar-montar.
+const simular = (pasos) => {
+  let previo = null;
+  const emitidos = [];
+  for (const p of pasos) {
+    const r = pasoInvalido(previo, p);
+    previo = r.previo;
+    if (r.emitir) emitidos.push(r.emitir.motivo);
+  }
+  return emitidos;
+};
+const V = (motivo) => ({ tipo: "visible", motivo });
+const L = { tipo: "limpiar" };
+test("pasoInvalido: montar, ocultar (Activity) y mostrar re-emite el motivo visible: [ambiguo, null, ambiguo]", () => {
+  assert.deepEqual(simular([V(null), V("ambiguo"), L, V("ambiguo")]), ["ambiguo", null, "ambiguo"]);
+  assert.deepEqual(simular([V(null), V("ambiguo"), L, V("ambiguo"), L, V("ambiguo")]), ["ambiguo", null, "ambiguo", null, "ambiguo"]);
+});
+test("pasoInvalido: StrictMode (montar, limpiar, montar) sin motivo visible no emite nada, y ocultar sin motivo tampoco", () => {
+  assert.deepEqual(simular([V(null), L, V(null)]), []);
+  assert.deepEqual(simular([V(null), L, V(null), L, V(null)]), []);
+  assert.deepEqual(simular([V(null), V("ambiguo"), V(null), L, V(null)]), ["ambiguo", null], "corregido antes de ocultar: la limpieza no repite el null");
+});
+test("pasoInvalido: la limpieza deja previo en null y desmontar con motivo visible emite null una vez", () => {
+  assert.deepEqual(pasoInvalido("negativo", { tipo: "limpiar" }), { previo: null, emitir: { motivo: null } });
+  assert.deepEqual(pasoInvalido(null, { tipo: "limpiar" }), { previo: null, emitir: undefined });
+  assert.deepEqual(pasoInvalido(null, V("ambiguo")), { previo: "ambiguo", emitir: { motivo: "ambiguo" } });
+  assert.deepEqual(pasoInvalido("ambiguo", V("ambiguo")), { previo: "ambiguo", emitir: undefined });
+});
+
 test("vistaRechazo: aplica el valor de fuera (borra rechazo, motivo visible y mensaje) y no cambia el estado con null, 0 o el previo", () => {
   const vista = (estado, valor) => vistaRechazo(estado, valor, T);
   assert.deepEqual(vista(rechazadoAvisado, 100), { estado: ESTADO_RECHAZO_INICIAL, visible: null, mensajeValidez: "" });
@@ -316,8 +345,10 @@ test("los avisos se traducen con `textos`, se pueden quitar con `mostrarAviso` y
   assert.match(hook, /const vista = vistaRechazo\(estado, valor, textosFinales\);/);
   assert.match(hook, /if \(vista\.estado !== estado\) setEstado\(vista\.estado\);\s*const actual = vista\.estado;/);
   assert.match(hook, /input\?\.setCustomValidity\(vista\.mensajeValidez\)/);
-  assert.match(hook, /emisionInvalido\(previo\.current, vista\.visible\)/);
-  assert.match(hook, /emisionInvalido\(previo\.current, null\)/);
+  assert.match(hook, /emitirInvalido\(previo, alInvalido, \{ tipo: "visible", motivo: vista\.visible \}\)/);
+  assert.match(hook, /useEffect\(\(\) => \(\) => emitirInvalido\(previo, alInvalido, \{ tipo: "limpiar" \}\), \[\]\)/);
+  assert.match(hook, /alInvalido\.current = onInvalido;/);
+  assert.match(hook, /previo\.current = paso\.previo;/);
   assert.match(hook, /@internal/);
 });
 
