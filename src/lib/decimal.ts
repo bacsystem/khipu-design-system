@@ -53,17 +53,17 @@ export function parsearDecimal(texto: string, decimales = 2, { comaEsMiles }: { 
 export type MotivoInvalidoDecimal = "ambiguo" | "decimales" | "negativo";
 
 /**
- * Texto → número **sin adivinar ni redondear** (lo usa `EntradaMonto`; `parsearDecimal` conserva sus reglas para `EntradaDecimal` y `StepperNumerico`).
+ * Texto → número **sin adivinar ni redondear** (lo usan `EntradaMonto` y `EntradaDecimal`; `parsearDecimal` conserva sus reglas para `StepperNumerico`, #141).
  * `valor` es el número, o `null` si el texto está vacío o es inválido; `invalido` dice por qué:
  * - `"negativo"`: empieza por `-` y no se pasó `permitirNegativo` (incluye `-`, `-0`, `-50`). Con `permitirNegativo`, `-50` vale -50, `-0` vale 0 y `-` solo es `null` (se está tecleando).
- * - `"ambiguo"`: admite dos lecturas o ninguna válida. Un separador suelto seguido de 3 dígitos (con 1–3 enteros que no empiezan por 0) puede ser de miles: la coma (`1,234`, `2,500`) lo es siempre ambigua con menos de 3 decimales
- *   —o con cualquiera si `comaEsMiles`— y el punto solo en campos enteros (`decimales === 0`). Un separador repetido que no agrupa de a 3 dígitos (`1,5,5`, `1,23,4`) o una mezcla con un grupo mal formado también.
+ * - `"ambiguo"`: admite dos lecturas o ninguna válida. Un separador suelto seguido de 3 dígitos (con 1–3 enteros que no empiezan por 0) puede ser de miles: la coma (`1,234`, `2,500`) es ambigua con menos de 3 decimales
+ *   (con 3 o más es decimal: `7,899` = 7.899) y el punto solo en campos enteros (`decimales === 0`). Un separador repetido que no agrupa de a 3 dígitos (`1,5,5`, `1,23,4`) o una mezcla con un grupo mal formado también.
  * - `"decimales"`: más decimales de los que admite el campo (`1.234` con 2): no se redondea.
  * Sin avisar valen `12,5`, `1,5`, `0,125` (con 3 decimales), `1.234,56`, `1,234.56`, `1,234,567` y `1.234.567`.
  */
 export function analizarDecimal(
   texto: string,
-  { decimales, permitirNegativo = false, comaEsMiles = false }: { decimales: number; permitirNegativo?: boolean; comaEsMiles?: boolean },
+  { decimales, permitirNegativo = false }: { decimales: number; permitirNegativo?: boolean },
 ): { valor: number | null; invalido?: MotivoInvalidoDecimal } {
   const negativo = texto.trimStart().startsWith("-");
   if (negativo && !permitirNegativo) return { valor: null, invalido: "negativo" };
@@ -94,7 +94,7 @@ export function analizarDecimal(
     entero = cuerpo.slice(0, ultimo);
     fraccion = cuerpo.slice(ultimo + 1);
     const formaDeMiles = /^[1-9]\d{0,2}$/.test(entero) && /^\d{3}$/.test(fraccion);
-    if (formaDeMiles && ((sep === "," && (decimales < 3 || comaEsMiles)) || (sep === "." && decimales === 0))) return ambiguo;
+    if (formaDeMiles && ((sep === "," && decimales < 3) || (sep === "." && decimales === 0))) return ambiguo;
   }
   if (fraccion.length > decimales) return { valor: null, invalido: "decimales" };
   const n = Number(`${entero || "0"}.${fraccion || "0"}`);

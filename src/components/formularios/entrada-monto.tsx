@@ -1,27 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import { unirIds, useAtributosCampo } from "@/components/formularios/campo-contexto";
+import { useAtributosCampo } from "@/components/formularios/campo-contexto";
+import { useRechazoDecimal, type TextosAvisoDecimal } from "@/components/formularios/rechazo-decimal";
 import { acotarDecimales, analizarDecimal, limpiarTextoDecimal, textoConDecimales, valorFinito, type MotivoInvalidoDecimal } from "@/lib/decimal";
 import { CAMPO } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 const SIMBOLOS: Record<string, string> = { PEN: "S/", USD: "$", EUR: "€" };
 
-/** Avisos de `EntradaMonto` cuando lo tecleado no se puede leer sin adivinar; cada uno se puede traducir. */
-export type TextosEntradaMonto = { ambiguo: string; decimales: string; negativo: string };
-
-const TEXTOS_ES: TextosEntradaMonto = {
-  ambiguo: "Ese importe admite dos lecturas. Usa solo el separador decimal (12,50) o escribe también los decimales (1.234,50).",
-  decimales: "Tiene más decimales de los permitidos.",
-  negativo: "No se admiten importes negativos.",
-};
+/** Avisos de `EntradaMonto` (`ambiguo`, `decimales`, `negativo`); ver `TextosAvisoDecimal`. */
+export type TextosEntradaMonto = TextosAvisoDecimal;
 
 /**
  * Importe con moneda: prefijo con el símbolo, selector de moneda a la derecha y formato `1,234.50` al salir del campo.
  * `valor` es número (o null si está vacío o es inválido). Al teclear acepta `,` o `.` como decimal («12,5» = 12.5; «1.234,56» = 1234.56, reglas en `analizarDecimal` de `lib/decimal`) y hasta `decimales`
  * decimales (2 por defecto: un importe; un precio unitario admite hasta 10). **Nunca adivina ni redondea**: lo ambiguo («1,234», «2,500», «1,5,5»), lo que trae más decimales de los permitidos («1.234» con 2) y un
- * negativo sin `permitirNegativo` («-50») dejan el campo inválido (borde rojo, `aria-invalid`, aviso propio de `textos`), `onCambio(null)` y el texto tecleado a la vista para que se corrija.
+ * negativo sin `permitirNegativo` («-50») dejan el campo inválido, `onCambio(null)` en el acto y el texto tecleado a la vista para que se corrija; el aviso propio (`textos`), el borde rojo y `aria-invalid` llegan al salir del campo, no en cada tecla (`1.234,56` pasa por `1.234` mientras se teclea).
+ * Un padre que guarda `v ?? 0` o ignora el `null` no borra el rechazo: sigue hasta que el texto cambie o el padre ponga otro número. `onInvalido` entrega el motivo y `mostrarAviso={false}` deja el mensaje a la app (p. ej. al `error` de su `Campo`).
  * Con `permitirNegativo`, «-50» vale -50. Lee el `Campo` que lo envuelve (`invalido`, `describidoPor`) como el resto de controles; su aviso propio lleva el id `<id>-aviso` y se suma al `aria-describedby`.
  * Sin foco se ve siempre con al menos `decimalesMinimos` decimales (2 por defecto) y sin cortar los que tenga de más (con `decimales={10}`: 118 → «118.00», 118.5 → «118.50»,
  * 100.123456 → «100.123456»); con foco, el mismo número con los mismos ceros pero sin separador de miles, para editarlo. Lo que se ve es lo que `onCambio` entrega.
@@ -41,6 +37,8 @@ export function EntradaMonto({
   invalido,
   describidoPor,
   textos,
+  mostrarAviso = true,
+  onInvalido,
   disabled,
   className,
 }: {
@@ -64,6 +62,10 @@ export function EntradaMonto({
   describidoPor?: string;
   /** Avisos de lo ambiguo, de los decimales de más y del negativo; por defecto en castellano, para traducirlos. */
   textos?: Partial<TextosEntradaMonto>;
+  /** `false` no pinta el aviso propio (ni lo suma a `aria-describedby`): la app lo muestra, por ejemplo con `onInvalido` en el `error` de su `Campo`. El borde rojo y `aria-invalid` siguen. */
+  mostrarAviso?: boolean;
+  /** El motivo por el que lo tecleado no se puede leer (`"ambiguo"`, `"decimales"`, `"negativo"`), o `null` cuando ya se puede; se avisa en el acto, aunque el aviso propio espere a que se salga del campo. */
+  onInvalido?: (motivo: MotivoInvalidoDecimal | null) => void;
   /** Las dos variantes miden h-control (altura única de control); se conserva por compatibilidad. Igual que StepperNumerico. */
   variante?: "filtro" | "campo";
   disabled?: boolean;
@@ -75,14 +77,9 @@ export function EntradaMonto({
   const conMiles = textoConDecimales(actual, { minimos, maximos, miles: true });
   const [texto, setTexto] = useState(conMiles);
   const [editando, setEditando] = useState(false);
-  // Lo tecleado que no se pudo leer: se conserva a la vista (también al salir) hasta que se corrija o el padre ponga un valor.
-  const [rechazado, setRechazado] = useState<{ texto: string; motivo: MotivoInvalidoDecimal } | null>(null);
-  if (rechazado && actual !== null) setRechazado(null);
-  const aviso = rechazado ? { ...TEXTOS_ES, ...textos }[rechazado.motivo] : null;
-  const idAviso = `${id}-aviso`;
-  const a = useAtributosCampo({ id, invalido, describidoPor: unirIds(describidoPor, aviso ? idAviso : undefined) });
-  const marcado = a.invalido || rechazado !== null;
-  const mostrado = rechazado ? rechazado.texto : editando ? texto : conMiles;
+  const a = useAtributosCampo({ id, invalido, describidoPor });
+  const r = useRechazoDecimal({ id, valor: actual, invalidoCampo: a.invalido, describidoPor: a["aria-describedby"], textos, mostrarAviso, onInvalido });
+  const mostrado = r.textoRechazado ?? (editando ? texto : conMiles);
 
   return (
     <div className={cn("grid gap-1.5", className)}>
@@ -93,8 +90,8 @@ export function EntradaMonto({
           inputMode="decimal"
           value={mostrado}
           disabled={disabled}
-          aria-invalid={marcado || undefined}
-          aria-describedby={a["aria-describedby"]}
+          aria-invalid={r.ariaInvalid}
+          aria-describedby={r.ariaDescribedby}
           onFocus={() => {
             setTexto(textoConDecimales(actual, { minimos, maximos }));
             setEditando(true);
@@ -102,13 +99,16 @@ export function EntradaMonto({
           onChange={(e) => {
             // Es dinero: no se adivina. Lo ambiguo, lo que trae decimales de más y un negativo sin `permitirNegativo` se rechazan con `null` y el texto se queda a la vista.
             const nuevo = limpiarTextoDecimal(e.target.value, true);
-            const { valor: n, invalido: motivo } = analizarDecimal(nuevo, { decimales: maximos, permitirNegativo, comaEsMiles: true });
+            const { valor: n, invalido: motivo } = analizarDecimal(nuevo, { decimales: maximos, permitirNegativo });
             setTexto(nuevo);
-            setRechazado(motivo ? { texto: nuevo, motivo } : null);
+            r.registrar(nuevo, motivo);
             onCambio(n);
           }}
-          onBlur={() => setEditando(false)}
-          className={cn(CAMPO, "pl-9 pr-20 text-right font-mono tabular-nums", marcado && "border-destructive focus:border-destructive focus:ring-destructive/20")}
+          onBlur={() => {
+            setEditando(false);
+            r.alSalir();
+          }}
+          className={cn(CAMPO, "pl-9 pr-20 text-right font-mono tabular-nums", r.marcado && "border-destructive focus:border-destructive focus:ring-destructive/20")}
         />
         {monedas.length > 1 && onMoneda ? (
           <select
@@ -128,9 +128,9 @@ export function EntradaMonto({
           <span className="absolute right-3 font-mono text-etiqueta text-muted-foreground">{moneda}</span>
         )}
       </div>
-      {aviso ? (
-        <p id={idAviso} role="alert" className="text-control text-destructive">
-          {aviso}
+      {r.aviso ? (
+        <p id={r.idAviso} role="alert" className="text-control text-destructive">
+          {r.aviso}
         </p>
       ) : null}
     </div>

@@ -98,17 +98,14 @@ test("lo que se teclea se conserva hasta `decimales` y el valor entregado es el 
   assert.equal(leer("1180,50"), 1180.5);
 });
 
-test("EntradaMonto es dinero: no adivina «1,180» aunque admita 10 decimales (comaEsMiles lo vuelve ambiguo)", () => {
-  assert.deepEqual(analizarDecimal("1,180", { decimales: 10, comaEsMiles: true }), { valor: null, invalido: "ambiguo" });
-  assert.deepEqual(analizarDecimal("2,500", { decimales: 10, comaEsMiles: true }), { valor: null, invalido: "ambiguo" });
-  assert.equal(analizarDecimal("0,125", { decimales: 10, comaEsMiles: true }).valor, 0.125, "con cero delante es decimal");
-  assert.equal(analizarDecimal("1,5", { decimales: 10, comaEsMiles: true }).valor, 1.5);
-  assert.equal(analizarDecimal("1,1805", { decimales: 10, comaEsMiles: true }).valor, 1.1805, "con 4 dígitos detrás es decimal");
-  // Sin la opción rige la regla de siempre para los otros campos: con 3 o más decimales la coma con 3 dígitos es decimal.
+test("EntradaMonto con 3 o más decimales: la coma es decimal («7,899» = 7.899); con menos, «1,180» es ambiguo", () => {
+  assert.equal(analizarDecimal("7,899", { decimales: 10 }).valor, 7.899);
+  assert.equal(analizarDecimal("1,180", { decimales: 3 }).valor, 1.18);
+  assert.deepEqual(analizarDecimal("1,180", { decimales: 2 }), { valor: null, invalido: "ambiguo" });
+  assert.equal(analizarDecimal("0,125", { decimales: 10 }).valor, 0.125);
+  assert.equal(analizarDecimal("1,1805", { decimales: 10 }).valor, 1.1805);
   assert.equal(parsearDecimal("1,180", 10), 1.18);
-  assert.equal(parsearDecimal("1,180", 2), 1180);
-  // El monto la pasa en su `onChange` (si se quita, «1,180» en un precio vuelve a leerse 1.18 en silencio).
-  assert.match(monto, /analizarDecimal\(nuevo, \{ decimales: maximos, permitirNegativo, comaEsMiles: true \}\)/);
+  assert.match(monto, /analizarDecimal\(nuevo, \{ decimales: maximos, permitirNegativo \}\)/);
 });
 
 test("el redondeo no altera lo que ya cabe: 262144.03, y todo valor de 2 decimales, sale tal cual con 10 decimales", () => {

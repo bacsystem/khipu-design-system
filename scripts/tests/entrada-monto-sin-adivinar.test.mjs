@@ -11,21 +11,22 @@ import { cargarTsx } from "./cargar-tsx.mjs";
 
 const { EntradaMonto } = await cargarTsx("components/formularios/entrada-monto");
 const { Campo } = await cargarTsx("components/formularios/campo");
+const { conservaRechazo, derivarRechazo, TEXTOS_AVISO_ES } = await cargarTsx("components/formularios/rechazo-decimal");
 const monto = readFileSync(fileURLToPath(new URL("../../src/components/formularios/entrada-monto.tsx", import.meta.url)), "utf8");
 
 const AMB = { valor: null, invalido: "ambiguo" };
 const DEC = { valor: null, invalido: "decimales" };
 const NEG = { valor: null, invalido: "negativo" };
-const dos = (t, o = {}) => analizarDecimal(t, { decimales: 2, comaEsMiles: true, ...o });
+const dos = (t, o = {}) => analizarDecimal(t, { decimales: 2, ...o });
 
 test("#82 ambiguo: «1,234» y «2,500» con menos de 3 decimales, «7,899» con 10 en un monto, y «1.234» en un campo entero", () => {
   assert.deepEqual(dos("1,234"), AMB);
   assert.deepEqual(dos("2,500"), AMB);
-  assert.deepEqual(dos("7,899", { decimales: 10 }), AMB, "EntradaMonto pasa comaEsMiles: con 10 decimales tampoco se adivina");
   assert.deepEqual(dos("1,234", { decimales: 0 }), AMB);
   assert.deepEqual(dos("1.234", { decimales: 0 }), AMB);
   assert.deepEqual(analizarDecimal("1,234", { decimales: 1 }), AMB);
-  assert.deepEqual(analizarDecimal("1,234", { decimales: 2 }), AMB, "también sin comaEsMiles");
+  assert.deepEqual(analizarDecimal("1,234", { decimales: 2 }), AMB);
+  assert.deepEqual(analizarDecimal("2,500", { decimales: 2 }), AMB);
 });
 
 test("#82 separador repetido sin agrupación válida: «1,5,5» y «1,23,4» son inválidos, no 155 ni 1234", () => {
@@ -66,6 +67,9 @@ test("#82 los casos no ambiguos no cambian", () => {
   assert.equal(dos(",5").valor, 0.5);
   assert.equal(dos("1,5", { decimales: 10 }).valor, 1.5);
   assert.equal(dos("262144.03", { decimales: 10 }).valor, 262144.03);
+  assert.equal(dos("7,899", { decimales: 10 }).valor, 7.899, "con 3 o más decimales la coma es decimal (el precio del combustible que motivó #82)");
+  assert.equal(dos("1,234", { decimales: 3 }).valor, 1.234);
+  assert.equal(dos("2,500", { decimales: 4 }).valor, 2.5);
   assert.equal(dos("1.234", { decimales: 3 }).valor, 1.234, "con 3 decimales el punto es decimal");
   assert.equal(dos("1.234", { decimales: 10 }).valor, 1.234);
   for (const t of ["12,5", "1.234,56", "1,234,567"]) assert.equal(dos(t).invalido, undefined, t);
@@ -117,20 +121,92 @@ test("EntradaMonto sin error no pinta aviso propio ni cambia lo de siempre (valo
   assert.match(html, /h-7/);
 });
 
-test("el onChange rechaza con null, conserva el texto, pinta su aviso con id y lo suma a aria-describedby", () => {
-  assert.match(monto, /analizarDecimal\(nuevo, \{ decimales: maximos, permitirNegativo, comaEsMiles: true \}\)/);
-  assert.match(monto, /setRechazado\(motivo \? \{ texto: nuevo, motivo \} : null\)/);
-  assert.match(monto, /onCambio\(n\)/);
-  assert.match(monto, /const mostrado = rechazado \? rechazado\.texto/);
-  assert.match(monto, /unirIds\(describidoPor, aviso \? idAviso : undefined\)/);
-  assert.match(monto, /<p id=\{idAviso\} role="alert"/);
-  assert.match(monto, /const marcado = a\.invalido \|\| rechazado !== null;/);
-  assert.match(monto, /if \(rechazado && actual !== null\) setRechazado\(null\);/);
-  assert.match(monto, /limpiarTextoDecimal\(e\.target\.value, true\)/, "el «-» llega al análisis en vez de borrarse");
+
+// ---- H1: el rechazo sobrevive a un padre que no acepta el null ----
+test("conservaRechazo: se mantiene con null, con 0 (`v ?? 0`) y con el valor previo (el padre ignora null); solo otro número lo borra", () => {
+  assert.equal(conservaRechazo(null, 2360), true);
+  assert.equal(conservaRechazo(0, 2360), true, "padre `v ?? 0`");
+  assert.equal(conservaRechazo(2360, 2360), true, "padre que ignora el null");
+  assert.equal(conservaRechazo(100, 2360), false, "el padre pone 100 desde fuera");
+  assert.equal(conservaRechazo(0, null), true);
+  assert.equal(conservaRechazo(5, null), false, "estaba vacío y el padre pone 5");
+  assert.equal(conservaRechazo(null, null), true);
 });
 
-test("los avisos tienen valor por defecto en español y se traducen con `textos` (#44)", () => {
-  assert.match(monto, /\{ \.\.\.TEXTOS_ES, \.\.\.textos \}\[rechazado\.motivo\]/);
-  for (const clave of ["ambiguo", "decimales", "negativo"]) assert.match(monto, new RegExp(`${clave}: "[^"]+"`));
+// ---- H3: el aviso espera a que se salga del campo ----
+const TEXTOS = { ambiguo: "A", decimales: "D", negativo: "N" };
+const derivar = (rechazo, extra = {}) => derivarRechazo({ rechazo, avisado: false, invalidoCampo: false, mostrarAviso: true, textos: TEXTOS, idAviso: "m-aviso", describidoPor: undefined, ...extra });
+
+test("derivarRechazo: sin salir del campo no hay aviso, ni borde ni aria-invalid; tras salir sí", () => {
+  assert.deepEqual(derivar({ motivo: "ambiguo" }), { marcado: false, aviso: null, ariaInvalid: undefined, ariaDescribedby: undefined });
+  assert.deepEqual(derivar({ motivo: "ambiguo" }, { avisado: true }), { marcado: true, aviso: "A", ariaInvalid: true, ariaDescribedby: "m-aviso" });
+  assert.equal(derivar({ motivo: "decimales" }, { avisado: true }).aviso, "D");
+  assert.equal(derivar({ motivo: "negativo" }, { avisado: true }).aviso, "N");
+  assert.deepEqual(derivar(null, { avisado: true }), { marcado: false, aviso: null, ariaInvalid: undefined, ariaDescribedby: undefined }, "sin rechazo, avisado no pinta nada");
+});
+
+test("derivarRechazo: el invalido del prop o del Campo marca siempre; los ids se suman sin repetirse", () => {
+  assert.deepEqual(derivar(null, { invalidoCampo: true, describidoPor: "x-error" }), { marcado: true, aviso: null, ariaInvalid: true, ariaDescribedby: "x-error" });
+  assert.equal(derivar({ motivo: "ambiguo" }, { avisado: true, describidoPor: "x-error m-aviso" }).ariaDescribedby, "x-error m-aviso");
+  assert.equal(derivar({ motivo: "ambiguo" }, { avisado: true, describidoPor: "x-error" }).ariaDescribedby, "x-error m-aviso");
+});
+
+test("derivarRechazo con mostrarAviso={false}: sin mensaje propio y aria-describedby sin su id, pero el campo sigue marcado", () => {
+  assert.deepEqual(derivar({ motivo: "ambiguo" }, { avisado: true, mostrarAviso: false, describidoPor: "x-error" }), { marcado: true, aviso: null, ariaInvalid: true, ariaDescribedby: "x-error" });
+});
+
+// ---- H4: el texto por defecto propone formatos que el campo acepta ----
+test("el aviso de ambiguo por defecto da ejemplos que el campo acepta", () => {
+  const ejemplos = [...TEXTOS_AVISO_ES.ambiguo.matchAll(/\(([\d.,]+)\)/g)].map((m) => m[1]);
+  assert.deepEqual(ejemplos, ["1234", "1.234,50"]);
+  for (const d of [0, 1, 2]) assert.equal(analizarDecimal("1234", { decimales: d }).invalido, undefined, `1234 con ${d} decimales`);
+  assert.equal(analizarDecimal("1.234,50", { decimales: 2 }).valor, 1234.5);
+  assert.deepEqual(Object.keys(TEXTOS_AVISO_ES).sort(), ["ambiguo", "decimales", "negativo"]);
+});
+
+// ---- H5: EntradaDecimal con la misma regla ----
+test("EntradaDecimal: no adivina lo ambiguo, rechaza el separador repetido y no redondea (misma regla, `negativo` no aplica porque quita el signo)", () => {
+  assert.deepEqual(analizarDecimal("1,234", { decimales: 2 }), AMB);
+  assert.deepEqual(analizarDecimal("1.234", { decimales: 0 }), AMB);
+  assert.deepEqual(analizarDecimal("1,5,5", { decimales: 2 }), AMB);
+  assert.deepEqual(analizarDecimal("1.234", { decimales: 2 }), DEC);
+  assert.deepEqual(analizarDecimal("1.5", { decimales: 0 }), DEC, "antes se truncaba a 1");
+  assert.equal(analizarDecimal("12,5", { decimales: 2 }).valor, 12.5);
+  assert.equal(analizarDecimal("-5", { decimales: 2, permitirNegativo: true }).valor, -5);
+  const decimal = readFileSync(fileURLToPath(new URL("../../src/components/formularios/entrada-decimal.tsx", import.meta.url)), "utf8");
+  assert.match(decimal, /limpiarTextoDecimal\(e\.target\.value, negativo\)/, "sigue quitando el signo si `min` no admite negativos: ese cambio es de #141");
+});
+
+const { EntradaDecimal } = await cargarTsx("components/formularios/entrada-decimal");
+test("EntradaDecimal sin rechazo no pinta aviso ni cambia el render", () => {
+  const html = renderToStaticMarkup(h(EntradaDecimal, { id: "d", valor: 12.5, onCambio() {}, sufijo: "%" }));
+  assert.doesNotMatch(html, /role="alert"/);
+  assert.match(html, /value="12.5"/);
+  assert.match(html, /aria-describedby="d-sufijo"/);
+});
+
+// ---- H6: los puntos de uso del estado en el componente ----
+const decimalFuente = readFileSync(fileURLToPath(new URL("../../src/components/formularios/entrada-decimal.tsx", import.meta.url)), "utf8");
+test("EntradaMonto y EntradaDecimal pintan el estado derivado: aviso, aria-invalid, aria-describedby, borde y texto rechazado", () => {
+  for (const [nombre, fuente] of [["EntradaMonto", monto], ["EntradaDecimal", decimalFuente]]) {
+    assert.match(fuente, /\{r\.aviso \? \(/, `${nombre}: el aviso se pinta`);
+    assert.match(fuente, /<p id=\{r\.idAviso\} role="alert"/, `${nombre}: con id y role`);
+    assert.match(fuente, /aria-invalid=\{r\.ariaInvalid\}/, `${nombre}: aria-invalid`);
+    assert.match(fuente, /aria-describedby=\{(unirIds\()?r\.ariaDescribedby/, `${nombre}: aria-describedby`);
+    assert.match(fuente, /r\.marcado && "border-destructive/, `${nombre}: borde rojo`);
+    assert.match(fuente, /r\.textoRechazado \?\? /, `${nombre}: el texto rechazado se conserva`);
+    assert.match(fuente, /r\.registrar\(/, `${nombre}: registra el rechazo`);
+    assert.match(fuente, /r\.alSalir\(\)/, `${nombre}: el aviso llega al salir`);
+  }
+  assert.match(monto, /onCambio\(n\)/);
+});
+
+test("los avisos se traducen con `textos` y el aviso se puede quitar con `mostrarAviso` (#44)", () => {
   assert.match(monto, /textos\?: Partial<TextosEntradaMonto>/);
+  assert.match(monto, /mostrarAviso\?: boolean/);
+  assert.match(monto, /onInvalido\?: \(motivo: MotivoInvalidoDecimal \| null\) => void/);
+  const hook = readFileSync(fileURLToPath(new URL("../../src/components/formularios/rechazo-decimal.ts", import.meta.url)), "utf8");
+  assert.match(hook, /\{ \.\.\.TEXTOS_AVISO_ES, \.\.\.textos \}/);
+  assert.match(hook, /onInvalido\?\.\(motivo \?\? null\)/);
+  assert.match(hook, /!conservaRechazo\(valor, rechazo\.valorAlRechazar\)/);
 });
