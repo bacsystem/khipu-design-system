@@ -27,15 +27,15 @@ export function iniciales(texto: string): string {
 
 /**
  * Avatar de usuario/empresa (`base-ui/avatar`): muestra `src` si carga, iniciales de `nombre` si no hay imagen o falla.
- * `rounded-full` fijo, como marca la convención de radios del kit (§4). Para el chip compacto y cuadrado del propio
- * sidebar (`size-6 rounded-md` dentro de una tarjeta de disparador) sigue siendo válido el patrón ad-hoc de
- * `MenuUsuario`/`SelectorContexto`; este `Avatar` es para el resto de la app (listas, fichas, `AvatarGroup`).
+ * `rounded-full` fijo, como marca la convención de radios del kit (§4). `MenuUsuario` lo usa con el color del acento
+ * (para mostrar la foto de la cuenta); para el chip compacto de `SelectorContexto` sigue valiendo su patrón ad hoc.
  */
 export function Avatar({
   nombre,
   src,
   tamano = "default",
   tono = "secondary",
+  referrerPolicy,
   className,
 }: {
   /** Nombre o correo; da las iniciales de respaldo y el `alt` de la imagen. */
@@ -43,6 +43,8 @@ export function Avatar({
   src?: string | null;
   tamano?: keyof typeof TAMANOS;
   tono?: keyof typeof TONOS;
+  /** `referrerPolicy` de la imagen (también de su carga de prueba): `"no-referrer"` para fotos de un proveedor externo, como las de Google. */
+  referrerPolicy?: React.HTMLAttributeReferrerPolicy;
   className?: string;
 }) {
   return (
@@ -54,7 +56,7 @@ export function Avatar({
         className,
       )}
     >
-      {src ? <AvatarPrimitive.Image src={src} alt={nombre} className="size-full object-cover" /> : null}
+      {src ? <AvatarPrimitive.Image src={src} alt={nombre} referrerPolicy={referrerPolicy} className="size-full object-cover" /> : null}
       <AvatarPrimitive.Fallback className="flex items-center justify-center">{iniciales(nombre)}</AvatarPrimitive.Fallback>
     </AvatarPrimitive.Root>
   );
