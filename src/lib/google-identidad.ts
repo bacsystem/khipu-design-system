@@ -142,6 +142,16 @@ export function montarBotonGoogle(id: GoogleAccountsId, contenedor: HTMLElement,
   });
 }
 
+/**
+ * «Reintentar»: lleva el foco al marco del botón (siempre montado, `tabIndex={-1}`) antes de repetir el intento. El botón
+ * de reintento se desmonta al volver a cargando y, sin esto, el foco del teclado caería al `<body>`; desde el marco, Tab
+ * sigue al botón oficial (o al de reintento, si vuelve a fallar).
+ */
+export function reintentarConservandoFoco(marco: { focus: (opciones?: FocusOptions) => void } | null, reintentar: () => void): void {
+  marco?.focus({ preventScroll: true });
+  reintentar();
+}
+
 export type MontajeBotonGoogle = {
   /** El cargador de GIS (`cargarGoogle` en el navegador; uno falso en las pruebas). */
   cargar: () => Promise<GoogleAccountsId>;

@@ -9,7 +9,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { cargarTsx } from "./cargar-tsx.mjs";
 
-const { crearCargadorGoogle, montarBotonGoogle, intentarBotonGoogle, anchoBotonGoogle, googleAccountsId, URL_SCRIPT_GOOGLE } = await cargarTsx("lib/google-identidad");
+const { crearCargadorGoogle, montarBotonGoogle, intentarBotonGoogle, reintentarConservandoFoco, anchoBotonGoogle, googleAccountsId, URL_SCRIPT_GOOGLE } = await cargarTsx("lib/google-identidad");
 const { BotonGoogle, TEXTOS_BOTON_GOOGLE_ES } = await cargarTsx("components/patrones/boton-google");
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -235,7 +235,23 @@ test("un intento cancelado (el efecto se limpió) no avisa nada", async () => {
 const html = (props) => renderToStaticMarkup(createElement(BotonGoogle, { onCredencial() {}, ...props }));
 
 test("el contenedor de GIS sigue montado (oculto) mientras se ve un mensaje, para que un intento posterior pinte", () => {
-  assert.match(html({ clientId: "" }), /<div class="relative min-h-10 hidden" aria-busy="false"><div class="w-full"><\/div><\/div>/);
+  assert.match(html({ clientId: "" }), /<div class="relative min-h-10 hidden" aria-busy="false"><span role="status" class="sr-only"><\/span><div class="w-full"><\/div><\/div>/);
+});
+
+test("al reintentar, el foco pasa al marco antes de que el botón de reintento se desmonte (no cae al <body>)", () => {
+  const orden = [];
+  const marco = { focus: (opciones) => orden.push(["foco", opciones]) };
+  reintentarConservandoFoco(marco, () => orden.push(["reintento"]));
+  assert.deepEqual(orden, [["foco", { preventScroll: true }], ["reintento"]]);
+  assert.doesNotThrow(() => reintentarConservandoFoco(null, () => {}), "sin marco montado solo reintenta");
+});
+
+test("el marco puede recibir el foco sin entrar en el orden de Tab, y el aviso de carga tiene una región viva fija", () => {
+  const salida = html({ clientId: OPCIONES.clientId });
+  assert.match(salida, /^<div tabindex="-1" class="grid w-full max-w-100 gap-1.5 outline-none">/i);
+  assert.match(html({ clientId: "" }), /^<div tabindex="-1"/i);
+  const fuente = leer("src/components/patrones/boton-google.tsx");
+  assert.match(fuente, /function reintentar\(\) \{\n {4}reintentarConservandoFoco\(marco\.current, \(\) => \{/);
 });
 
 test("en el error, «Reintentar con Google» vuelve a cargando y repite el intento; el ancho se mide en el marco visible", () => {
@@ -243,11 +259,11 @@ test("en el error, «Reintentar con Google» vuelve a cargando y repite el inten
   assert.equal(TEXTOS_BOTON_GOOGLE_ES.reintentar, "Reintentar con Google");
   assert.match(fuente, /disabled=\{!clientId\}\s+onClick=\{clientId \? reintentar : undefined\}/);
   assert.match(fuente, /\{clientId \? textos\.reintentar : textos\.noDisponible\}/);
-  assert.match(fuente, /function reintentar\(\) \{\n {4}setEstado\("cargando"\);\n {4}setIntento\(\(n\) => n \+ 1\);\n {2}\}/);
+  assert.match(fuente, /reintentarConservandoFoco\(marco\.current, \(\) => \{\n {6}setEstado\("cargando"\);\n {6}setIntento\(\(n\) => n \+ 1\);\n {4}\}\);/);
   assert.match(fuente, /\}, \[clientId, texto, temaBoton, forma, idioma, intento\]\);/);
   assert.match(fuente, /return intentarBotonGoogle\(\{\n {6}cargar: cargarGoogle,/);
   assert.match(fuente, /ancho: \(\) => marco\.current\?\.offsetWidth \?\? 0,/);
-  assert.match(fuente, /<div ref=\{marco\} className=/);
+  assert.match(fuente, /<div ref=\{marco\} tabIndex=\{-1\} className=/);
 });
 
 test("sin clientId: botón deshabilitado y el mensaje de no configurado, sin cargar nada", () => {

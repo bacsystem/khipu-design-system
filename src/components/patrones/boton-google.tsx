@@ -8,6 +8,7 @@ import { AYUDA_CAMPO, BOTON_SECUNDARIO } from "@/lib/estilos";
 import {
   cargarGoogle,
   intentarBotonGoogle,
+  reintentarConservandoFoco,
   type FormaBotonGoogle,
   type TemaBotonGoogle,
   type TextoBotonGoogle,
@@ -103,15 +104,18 @@ export function BotonGoogle({
   }, [clientId, texto, temaBoton, forma, idioma, intento]);
 
   function reintentar() {
-    setEstado("cargando");
-    setIntento((n) => n + 1);
+    reintentarConservandoFoco(marco.current, () => {
+      setEstado("cargando");
+      setIntento((n) => n + 1);
+    });
   }
 
   const mensaje = !clientId ? textos.noConfigurado : estado === "error" ? textos.errorCarga : null;
 
   // El contenedor de GIS queda montado (oculto) también con un mensaje: si no, un intento posterior no tendría dónde pintar.
   return (
-    <div ref={marco} className={cn("grid w-full max-w-100 gap-1.5", className)}>
+    // `tabIndex={-1}`: recibe el foco al reintentar (el botón de reintento se desmonta), sin entrar en el orden de Tab.
+    <div ref={marco} tabIndex={-1} className={cn("grid w-full max-w-100 gap-1.5 outline-none", className)}>
       {mensaje ? (
         <>
           <button
@@ -130,13 +134,12 @@ export function BotonGoogle({
       ) : null}
       <div className={cn("relative min-h-10", mensaje && "hidden")} aria-busy={!mensaje && estado === "cargando"}>
         {!mensaje && estado === "cargando" ? (
-          <>
-            <Skeleton className={cn("absolute inset-0", forma === "pill" ? "rounded-full" : "rounded-md")} />
-            <span role="status" className="sr-only">
-              {textos.cargando}
-            </span>
-          </>
+          <Skeleton className={cn("absolute inset-0", forma === "pill" ? "rounded-full" : "rounded-md")} />
         ) : null}
+        {/* Siempre montado, para que el lector de pantalla anuncie «Cargando…» también al reintentar. */}
+        <span role="status" className="sr-only">
+          {!mensaje && estado === "cargando" ? textos.cargando : null}
+        </span>
         <div ref={contenedor} className="w-full" />
       </div>
     </div>
