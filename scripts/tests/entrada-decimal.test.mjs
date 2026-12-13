@@ -62,12 +62,11 @@ test("lo demás sigue siendo decimal: 0,125; 12,5; 12,50; 1234,567; 1,23; 012,34
   assert.equal(parsearDecimal(",500", 2), 0.5);
 });
 
-test("EntradaMonto: «1,234» se lee 1234 (no 1.23) y «12,5» 12.5", () => {
-  const leer = (t) => { const n = parsearDecimal(limpiarTextoDecimal(t), 2); return n === null ? null : ajustarDecimal(n, 2); };
-  assert.equal(leer("1,234"), 1234);
-  assert.equal(leer("12,5"), 12.5);
-  assert.equal(leer("1,234.50"), 1234.5);
-  assert.equal(leer("1.234,56"), 1234.56);
+test("EntradaMonto ya no adivina «1,234» (ver `analizarDecimal`); `parsearDecimal` conserva su regla para EntradaDecimal y StepperNumerico", () => {
+  assert.equal(parsearDecimal("1,234", 2), 1234);
+  assert.equal(parsearDecimal("12,5"), 12.5);
+  assert.equal(parsearDecimal("1,234.50"), 1234.5);
+  assert.equal(parsearDecimal("1.234,56"), 1234.56);
 });
 
 test("vacío o sin dígitos es null; letras y espacios se descartan", () => {
@@ -139,7 +138,8 @@ test("EntradaDecimal: texto crudo, inputMode decimal/numeric, h-control vía CAM
   assert.match(decimal, /interpretarEntrada\(/);
 });
 
-test("EntradaMonto ya no quita las comas: usa el mismo parser que EntradaDecimal", () => {
+test("EntradaMonto ya no quita las comas ni comparte el parser que adivina: usa analizarDecimal", () => {
   assert.doesNotMatch(monto, /replace\(\/\[\^\\d\.\]\/g/);
-  assert.match(monto, /interpretarEntrada\(e\.target\.value, \{ decimales: maximos/);
+  assert.doesNotMatch(monto, /interpretarEntrada/);
+  assert.match(monto, /analizarDecimal\(nuevo, \{ decimales: maximos/);
 });
