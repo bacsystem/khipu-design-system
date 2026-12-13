@@ -91,7 +91,7 @@ export function motivoVisible(estado: EstadoRechazo): MotivoInvalidoDecimal | nu
 }
 
 /**
- * Estado del rechazo de un campo decimal. `registrar(texto, motivo)` va en el `onChange` (`motivo` undefined = texto legible); `alSalir()` en el `onBlur` y en Enter; `ref` va al `<input>`.
+ * Estado del rechazo de un campo decimal. `registrar(texto, motivo)` va en el `onChange` (`motivo` undefined = texto legible); `alSalir()` en el `onBlur` y en Enter; devuelve `[estado, conectarInput]`: `conectarInput` va en el `ref` del `<input>`.
  * `textoRechazado` es lo que hay que seguir mostrando mientras haya rechazo (también sin foco).
  * `onInvalido` se llama solo cuando cambia lo que se muestra: al hacerse visible el aviso (al salir o con Enter), al cambiar su motivo mientras es visible y con `null` cuando desaparece
  * (texto corregido o un valor puesto desde fuera), nunca por tecla. Mientras haya rechazo, el `<input>` lleva `setCustomValidity` con el aviso: la validación nativa de un `<form>` bloquea el envío.
@@ -119,21 +119,20 @@ export function useRechazoDecimal({
   const actual = tras;
   const textosFinales = { ...TEXTOS_AVISO_ES, ...textos };
   const derivado = derivarRechazo({ rechazo: actual.rechazo, avisado: actual.avisado, invalidoCampo, mostrarAviso, textos: textosFinales, idAviso: `${id}-aviso`, describidoPor });
-  const ref = useRef<HTMLInputElement>(null);
+  const [input, setInput] = useState<HTMLInputElement | null>(null);
   const previo = useRef<MotivoInvalidoDecimal | null>(null);
   const visible = motivoVisible(actual);
   const mensaje = actual.rechazo ? textosFinales[actual.rechazo.motivo] : "";
   useEffect(() => {
-    ref.current?.setCustomValidity(mensaje);
-  }, [mensaje]);
+    input?.setCustomValidity(mensaje);
+  }, [input, mensaje]);
   useEffect(() => {
     if (previo.current === visible) return;
     previo.current = visible;
     onInvalido?.(visible);
   }, [visible, onInvalido]);
-  return {
+  const estadoRechazo = {
     ...derivado,
-    ref,
     idAviso: `${id}-aviso`,
     textoRechazado: actual.rechazo ? actual.rechazo.texto : null,
     registrar(texto: string, motivo: MotivoInvalidoDecimal | undefined) {
@@ -143,4 +142,5 @@ export function useRechazoDecimal({
       setEstado((e) => transicionRechazo(e, { tipo: "salir" }));
     },
   };
+  return [estadoRechazo, setInput] as const;
 }

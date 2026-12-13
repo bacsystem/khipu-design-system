@@ -67,7 +67,7 @@ export function EntradaDecimal({
   "aria-describedby"?: string;
 }) {
   const a = useAtributosCampo({ id, invalido, describidoPor: unirIds(describidoPor, ariaDescribedby) });
-  const r = useRechazoDecimal({ id, valor, invalidoCampo: a.invalido, describidoPor: a["aria-describedby"], textos, mostrarAviso, onInvalido });
+  const [r, conectarInput] = useRechazoDecimal({ id, valor, invalidoCampo: a.invalido, describidoPor: a["aria-describedby"], textos, mostrarAviso, onInvalido });
   const idSufijo = `${id}-sufijo`;
   const negativo = min !== undefined && min < 0;
   const [texto, setTexto] = useState(textoDeDecimal(valor));
@@ -91,7 +91,7 @@ export function EntradaDecimal({
       <div className="relative flex items-center">
         <input
           id={id}
-          ref={r.ref}
+          ref={conectarInput}
           onKeyDown={(e) => {
             // Enter envía el `<form>` sin salir del campo: el aviso llega igual (y la validación nativa lo bloquea).
             if (e.key === "Enter") r.alSalir();

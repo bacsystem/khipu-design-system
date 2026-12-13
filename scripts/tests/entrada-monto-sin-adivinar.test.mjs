@@ -269,13 +269,13 @@ test("los avisos se traducen con `textos`, se pueden quitar con `mostrarAviso` y
   assert.match(hook, /transicionRechazo\(e, \{ tipo: "salir" \}\)/);
   assert.match(hook, /transicionRechazo\(estado, \{ tipo: "valor", valor \}\)/);
   assert.match(hook, /onInvalido\?\.\(visible\)/);
-  assert.match(hook, /ref\.current\?\.setCustomValidity\(mensaje\)/);
+  assert.match(hook, /input\?\.setCustomValidity\(mensaje\)/);
   assert.match(hook, /@internal/);
 });
 
 test("Enter envía el formulario sin blur: los dos campos avisan con Enter y llevan el ref de la validación nativa", () => {
   for (const [nombre, fuente] of [["EntradaMonto", monto], ["EntradaDecimal", decimalFuente]]) {
-    assert.match(fuente, /ref=\{r\.ref\}/, nombre);
+    assert.match(fuente, /ref=\{conectarInput\}/, nombre);
     assert.match(fuente, /if \(e\.key === "Enter"\) r\.alSalir\(\);/, nombre);
     assert.match(fuente, /\{r\.aviso\}/, `${nombre}: el texto del aviso se pinta`);
   }

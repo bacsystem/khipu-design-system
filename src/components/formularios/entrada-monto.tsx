@@ -78,7 +78,7 @@ export function EntradaMonto({
   const [texto, setTexto] = useState(conMiles);
   const [editando, setEditando] = useState(false);
   const a = useAtributosCampo({ id, invalido, describidoPor });
-  const r = useRechazoDecimal({ id, valor: actual, invalidoCampo: a.invalido, describidoPor: a["aria-describedby"], textos, mostrarAviso, onInvalido });
+  const [r, conectarInput] = useRechazoDecimal({ id, valor: actual, invalidoCampo: a.invalido, describidoPor: a["aria-describedby"], textos, mostrarAviso, onInvalido });
   const mostrado = r.textoRechazado ?? (editando ? texto : conMiles);
 
   return (
@@ -87,7 +87,7 @@ export function EntradaMonto({
         <span className="pointer-events-none absolute left-3 font-mono text-control text-muted-foreground">{SIMBOLOS[moneda] ?? moneda}</span>
         <input
           id={id}
-          ref={r.ref}
+          ref={conectarInput}
           onKeyDown={(e) => {
             // Enter envía el `<form>` sin salir del campo: el aviso llega igual (y la validación nativa lo bloquea).
             if (e.key === "Enter") r.alSalir();
