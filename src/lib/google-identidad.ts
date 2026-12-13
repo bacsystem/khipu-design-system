@@ -5,7 +5,11 @@
  * `declare global` chocaría con ellos.
  */
 
-/** URL oficial del cliente de GIS. La CSP de la app debe permitirla en `script-src` (y `https://accounts.google.com/gsi/` en `frame-src` y `connect-src`). */
+/**
+ * URL oficial del cliente de GIS. La CSP de la app debe permitirla en `script-src`, y además `https://accounts.google.com/gsi/`
+ * en `frame-src` y `connect-src` y `https://accounts.google.com/gsi/style` en `style-src`. Sin FedCM el botón responde
+ * desde una ventana emergente: si la app envía `Cross-Origin-Opener-Policy`, debe ser `same-origin-allow-popups`.
+ */
 export const URL_SCRIPT_GOOGLE = "https://accounts.google.com/gsi/client";
 
 /** Si el script no responde en este tiempo (red lenta o bloqueado sin evento de error), se da por fallido. */
