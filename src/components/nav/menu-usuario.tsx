@@ -3,6 +3,7 @@
 import { CaretRightIcon, CaretUpDownIcon, PaletteIcon, ShieldCheckIcon, SignOutIcon } from "@phosphor-icons/react";
 import type { IconoComponente } from "@/lib/iconos";
 import { useState } from "react";
+import { Avatar } from "@/components/ui/avatar";
 import { Menu, MenuContent, MenuItem, MenuLinkItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { useApariencia } from "@/components/apariencia";
 import { useDiseno } from "@/components/diseno";
@@ -18,6 +19,8 @@ export type UsuarioMenu = {
   email: string;
   /** Etiqueta legible del rol ("Administrador"). */
   rol?: string;
+  /** URL de la foto (p. ej. la de Google). Si falta o no carga, se ven las iniciales. */
+  foto?: string;
 };
 
 export type AccionMenu = {
@@ -49,9 +52,20 @@ export const TEXTOS_MENU_USUARIO_ES: TextosMenuUsuario = {
   apariencia: "Apariencia…",
 };
 
-function iniciales(texto: string): string {
-  const local = texto.split("@")[0] ?? texto;
-  return local.slice(0, 2).toUpperCase();
+/**
+ * Avatar de la cuenta en el color del acento: la foto si hay `foto` y carga, si no las iniciales. Sin referrer, porque las
+ * fotos de un proveedor (Google) se sirven desde su dominio y no deben recibir la URL de la app.
+ */
+function AvatarCuenta({ usuario }: { usuario: UsuarioMenu }) {
+  return (
+    <Avatar
+      nombre={usuario.nombre ?? usuario.email}
+      src={usuario.foto}
+      referrerPolicy="no-referrer"
+      tamano="sm"
+      className="bg-acento text-acento-texto shadow-xs"
+    />
+  );
 }
 
 /**
@@ -112,9 +126,7 @@ export function MenuUsuario({
           )}
         >
           <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-acento text-etiqueta font-bold text-acento-texto shadow-xs">
-              {iniciales(usuario.nombre ?? usuario.email)}
-            </div>
+            <AvatarCuenta usuario={usuario} />
             <div className="min-w-0 overflow-hidden rail:hidden">
               <p className="truncate text-control leading-tight font-medium text-foreground">{nombre}</p>
               <p className="truncate text-etiqueta leading-tight text-muted-foreground">{usuario.email}</p>
@@ -127,9 +139,7 @@ export function MenuUsuario({
         <MenuContent side={rail ? "right" : "top"} align={rail ? "end" : "start"} className={rail ? "w-64 min-w-0" : "w-(--anchor-width) min-w-0"}>
           <div className="px-2 pt-1.5 pb-1 text-etiqueta font-medium text-muted-foreground">{textos.cuenta}</div>
           <div className="flex items-start gap-2.5 rounded-lg bg-accent py-1.5 pr-2 pl-2 text-accent-foreground">
-            <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-acento text-etiqueta font-bold text-acento-texto shadow-xs">
-              {iniciales(usuario.nombre ?? usuario.email)}
-            </div>
+            <AvatarCuenta usuario={usuario} />
             <div className="min-w-0 flex-1">
               <p className="text-control leading-tight font-medium">{nombre}</p>
               <p className="mt-0.5 text-etiqueta leading-snug break-all text-muted-foreground">{usuario.email}</p>

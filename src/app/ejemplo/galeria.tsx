@@ -20,6 +20,7 @@ import { Tooltip } from "@/components/feedback/tooltip";
 import { AreaTexto, Campo, Entrada } from "@/components/formularios/campo";
 import { Autocomplete } from "@/components/formularios/autocomplete";
 import { Buscador } from "@/components/formularios/buscador";
+import { CampoCodigo } from "@/components/formularios/campo-codigo";
 import { Casilla, Interruptor } from "@/components/formularios/casilla";
 import { Combobox } from "@/components/formularios/combobox";
 import { Contrasena } from "@/components/formularios/contrasena";
@@ -45,6 +46,7 @@ import { DemoAvisos } from "./demo-avisos";
 import { DemoEscena } from "./demo-escena";
 import { DemoNotificaciones, DemoTabsRuta } from "./demo-navegacion-ruta";
 import { BotonAsync } from "@/components/patrones/boton-async";
+import { BotonGoogle } from "@/components/patrones/boton-google";
 import { CabeceraPagina, EnlaceVolver } from "@/components/patrones/cabecera-pagina";
 import { CabeceraSeccion } from "@/components/patrones/cabecera-seccion";
 import { PanelQuitable } from "@/components/patrones/panel-quitable";
@@ -61,7 +63,7 @@ import { Popover, PopoverContent, PopoverHeader, PopoverTrigger } from "@/compon
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator } from "@/components/ui/toolbar";
-import { ACCION_MASIVA, ACCION_MASIVA_PELIGRO, ACCION_PRINCIPAL, ACCION_SECUNDARIA, BOTON_PRIMARIO, BOTON_SECUNDARIO, ENTRADA, pasoEntrada, TARJETA } from "@/lib/estilos";
+import { ACCION_MASIVA, ACCION_MASIVA_PELIGRO, ACCION_PRINCIPAL, ACCION_SECUNDARIA, BOTON_PRIMARIO, BOTON_SECUNDARIO, ENTRADA, ETIQUETA_CAMPO, pasoEntrada, TARJETA } from "@/lib/estilos";
 import { formatearMonto } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 
@@ -137,6 +139,7 @@ export function Galeria() {
   const [docsSeleccionados, setDocsSeleccionados] = useState<string[]>([]);
   const [docActivo, setDocActivo] = useState<string | undefined>("2");
   const [clave, setClave] = useState("");
+  const [codigo, setCodigo] = useState("");
   const [vista, setVista] = useState<"lista" | "tarjetas">("lista");
   const [bannerVisible, setBannerVisible] = useState(true);
   const [descuento, setDescuento] = useState(15);
@@ -277,7 +280,7 @@ export function Galeria() {
 
       {/* ── Formularios ─────────────────────────────────────────── */}
       <section className={SECCION} style={pasoEntrada(7)}>
-        <CabeceraSeccion icon={PencilSimpleIcon} titulo="Formularios" subtitulo="campo · combobox · autocomplete · fecha · monto · decimal · casilla · interruptor · opciones · archivos · buscador · stepper · rango de fechas · contraseña · deslizador" conBorde={false} className="px-0 py-0" />
+        <CabeceraSeccion icon={PencilSimpleIcon} titulo="Formularios" subtitulo="campo · combobox · autocomplete · fecha · monto · decimal · casilla · interruptor · opciones · archivos · buscador · stepper · rango de fechas · contraseña · código · google · deslizador" conBorde={false} className="px-0 py-0" />
         <div className="grid gap-3 sm:grid-cols-2">
           <Buscador etiqueta="Buscar documentos" valor={busqueda} onCambio={setBusqueda} placeholder="Buscar por serie o cliente…" />
           <Campo id="g-buscador-campo" etiqueta="Buscar cliente (variante campo)">
@@ -361,6 +364,19 @@ export function Galeria() {
           <Campo id="g-clave" etiqueta="Contraseña" ayuda="Para el registro, no para el login">
             <Contrasena id="g-clave" valor={clave} onCambio={setClave} conFuerza autoComplete="new-password" />
           </Campo>
+          <Campo
+            id="g-codigo"
+            etiqueta="Código de verificación"
+            ayuda="Pega el código entero o escríbelo; 000000 simula un código vencido"
+            error={codigo === "000000" ? "El código no es válido o ya venció. Revísalo o pide uno nuevo." : undefined}
+          >
+            <CampoCodigo id="g-codigo" valor={codigo} onCambio={setCodigo} onCompleto={(c) => c !== "000000" && toast.ok("Código completo", "Aquí se enviaría al servidor.")} />
+          </Campo>
+          <div className="grid content-start gap-1.5">
+            <p className={ETIQUETA_CAMPO}>Acceso con Google</p>
+            {/* El client id sale de una variable pública: sin ella se ve el estado «no configurado». */}
+            <BotonGoogle clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID} texto="continue_with" idioma="es" onCredencial={() => toast.ok("Google respondió", "El ID token se manda al backend para verificarlo.")} />
+          </div>
           <Campo id="g-rango" etiqueta="Rango de emisión">
             <EntradaRangoFechas valor={rango} onCambio={setRango} />
           </Campo>

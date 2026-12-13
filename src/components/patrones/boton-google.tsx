@@ -1,0 +1,143 @@
+"use client";
+
+import { GoogleLogoIcon } from "@phosphor-icons/react";
+import { useTheme } from "next-themes";
+import { useEffect, useRef, useState } from "react";
+import { Skeleton } from "@/components/feedback/skeleton";
+import { AYUDA_CAMPO, BOTON_SECUNDARIO } from "@/lib/estilos";
+import {
+  anchoBotonGoogle,
+  cargarGoogle,
+  montarBotonGoogle,
+  type FormaBotonGoogle,
+  type TemaBotonGoogle,
+  type TextoBotonGoogle,
+} from "@/lib/google-identidad";
+import { cn } from "@/lib/utils";
+
+/** Textos de `BotonGoogle` (el del botón oficial lo escribe Google según `idioma`): pasa los que quieras traducir, el resto queda en castellano. */
+export type TextosBotonGoogle = {
+  /** Para lector de pantalla mientras carga el script de Google. */
+  cargando: string;
+  /** Rótulo del botón deshabilitado que ocupa el lugar del oficial si no se puede usar. */
+  noDisponible: string;
+  /** Mensaje bajo ese botón cuando el script de Google no cargó (red, bloqueador, CSP). */
+  errorCarga: string;
+  /** Mensaje bajo ese botón cuando falta `clientId`. */
+  noConfigurado: string;
+};
+
+export const TEXTOS_BOTON_GOOGLE_ES: TextosBotonGoogle = {
+  cargando: "Cargando el acceso con Google…",
+  noDisponible: "Google no disponible",
+  errorCarga: "No pudimos cargar el acceso con Google. Revisa tu conexión o usa otra forma de ingresar.",
+  noConfigurado: "El acceso con Google no está configurado.",
+};
+
+type Estado = "cargando" | "listo" | "error";
+
+/**
+ * Botón oficial de «Acceder con Google» (Google Identity Services): carga `https://accounts.google.com/gsi/client` una sola
+ * vez por página, llama a `google.accounts.id.initialize` con `clientId` y pinta el botón de Google en su contenedor. No se
+ * reestiliza (marca de Google): el tema sigue al de la app (claro → `outline`, oscuro → `filled_black`) y `idioma` traduce
+ * su texto. `onCredencial(idToken)` recibe el ID token para mandarlo al backend, que es quien lo verifica.
+ * Sin `clientId`, o si el script no carga, muestra un botón deshabilitado con un mensaje.
+ */
+export function BotonGoogle({
+  clientId,
+  onCredencial,
+  texto = "continue_with",
+  tema,
+  forma = "pill",
+  idioma,
+  onErrorCarga,
+  textos: textosParciales,
+  className,
+}: {
+  /** Client ID de OAuth de la app (p. ej. de una variable de entorno pública). Vacío = no configurado. */
+  clientId: string | undefined;
+  onCredencial: (idToken: string) => void;
+  texto?: TextoBotonGoogle;
+  /** Fuerza el tema del botón; por defecto sigue a `next-themes`. */
+  tema?: TemaBotonGoogle;
+  forma?: FormaBotonGoogle;
+  /** Idioma del texto del botón (`"es"`, `"en"`…); sin él, el del navegador. */
+  idioma?: string;
+  /** Avisa que el script no cargó, p. ej. para registrarlo (sin datos del usuario). */
+  onErrorCarga?: (error: Error) => void;
+  textos?: Partial<TextosBotonGoogle>;
+  className?: string;
+}) {
+  const textos = { ...TEXTOS_BOTON_GOOGLE_ES, ...textosParciales };
+  const { resolvedTheme } = useTheme();
+  const temaBoton: TemaBotonGoogle = tema ?? (resolvedTheme === "dark" ? "oscuro" : "claro");
+  const contenedor = useRef<HTMLDivElement>(null);
+  const [estado, setEstado] = useState<Estado>("cargando");
+  // `initialize` es global a la página y se repite al cambiar el tema, el texto o el idioma; cambiar `onCredencial` no
+  // vuelve a montar nada: el callback lee siempre la última función recibida.
+  const credencial = useRef(onCredencial);
+  const errorCarga = useRef(onErrorCarga);
+  useEffect(() => {
+    credencial.current = onCredencial;
+    errorCarga.current = onErrorCarga;
+  });
+
+  useEffect(() => {
+    if (!clientId) return;
+    let vigente = true;
+    cargarGoogle().then(
+      (id) => {
+        const destino = contenedor.current;
+        if (!vigente || !destino) return;
+        montarBotonGoogle(id, destino, {
+          clientId,
+          texto,
+          tema: temaBoton,
+          forma,
+          idioma,
+          ancho: anchoBotonGoogle(destino.offsetWidth),
+          onCredencial: (idToken) => credencial.current(idToken),
+        });
+        setEstado("listo");
+      },
+      (error: Error) => {
+        if (!vigente) return;
+        setEstado("error");
+        errorCarga.current?.(error);
+      },
+    );
+    return () => {
+      vigente = false;
+    };
+  }, [clientId, texto, temaBoton, forma, idioma]);
+
+  const mensaje = !clientId ? textos.noConfigurado : estado === "error" ? textos.errorCarga : null;
+
+  return (
+    <div className={cn("grid w-full max-w-100 gap-1.5", className)}>
+      {mensaje ? (
+        <>
+          <button type="button" disabled className={cn(BOTON_SECUNDARIO, "w-full")}>
+            <GoogleLogoIcon weight="bold" className="size-4" aria-hidden="true" />
+            {textos.noDisponible}
+          </button>
+          <p role="status" className={AYUDA_CAMPO}>
+            {mensaje}
+          </p>
+        </>
+      ) : (
+        <div className="relative min-h-10" aria-busy={estado === "cargando"}>
+          {estado === "cargando" ? (
+            <>
+              <Skeleton className={cn("absolute inset-0", forma === "pill" ? "rounded-full" : "rounded-md")} />
+              <span role="status" className="sr-only">
+                {textos.cargando}
+              </span>
+            </>
+          ) : null}
+          <div ref={contenedor} className="w-full" />
+        </div>
+      )}
+    </div>
+  );
+}
