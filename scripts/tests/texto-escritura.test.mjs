@@ -90,3 +90,35 @@ test("reserva el ancho de cada palabra sin repetir su texto en el DOM, y `classN
   assert.equal(marcado.match(/suboficial/g).length, 2, "una vez en el atributo y otra en el texto visible; las demás solo en su atributo");
   assert.match(marcado, /class="[^"]*\bbg-acento-superficie\b/);
 });
+
+// H2 (review #144): cambiar `tiempos` reinicia el temporizador, no la animación. El motor guarda dónde va y sigue desde
+// la palabra visible con la cadencia nueva.
+const { crearEscritor } = await cargarTsx("lib/escritura");
+
+test("H2: cambiar los tiempos sigue desde la palabra visible, no vuelve al estado inicial", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const vistos = [];
+  const escritor = crearEscritor(PALABRAS, (estado) => vistos.push(textoEscritura(PALABRAS, estado)));
+  let detener = escritor.iniciar(ESCRITURA);
+  for (let ms = 0; ms < 10_000 && vistos.at(-1) !== "ofi"; ms += 10) t.mock.timers.tick(10);
+  assert.equal(vistos.at(-1), "ofi", "llega a «ofi» con la cadencia por defecto");
+  detener();
+
+  const lentos = { ...ESCRITURA, teclear: 300, pausaFinal: 9000 };
+  detener = escritor.iniciar(lentos);
+  assert.equal(textoEscritura(PALABRAS, escritor.estado), "ofi", "el motor conserva la posición al cambiar los tiempos");
+  t.mock.timers.tick(299);
+  assert.equal(vistos.at(-1), "ofi", "espera la cadencia nueva");
+  t.mock.timers.tick(1);
+  assert.equal(vistos.at(-1), "ofic", "sigue escribiendo «oficial», no salta a «suboficia»");
+  detener();
+});
+
+test("H2: detener cancela el temporizador pendiente", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const vistos = [];
+  const detener = crearEscritor(PALABRAS, (estado) => vistos.push(estado)).iniciar(ESCRITURA);
+  detener();
+  t.mock.timers.tick(60_000);
+  assert.deepEqual(vistos, []);
+});

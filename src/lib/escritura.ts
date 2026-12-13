@@ -38,3 +38,27 @@ export function esperaEscritura(palabras: readonly string[], { palabra, largo, b
   if (largo < letrasDe(palabras[palabra] ?? "").length) return tiempos.teclear;
   return palabra === palabras.length - 1 ? tiempos.pausaFinal : tiempos.pausa;
 }
+
+/**
+ * El motor de la animación: guarda dónde va y avanza con temporizadores. `iniciar` arranca desde la posición actual (no
+ * desde el principio) y devuelve con qué detenerlo; así cambiar los `tiempos` solo cambia la cadencia: la palabra
+ * visible sigue donde estaba.
+ */
+export function crearEscritor(palabras: readonly string[], alCambiar: (estado: EstadoEscritura) => void) {
+  let actual = estadoInicialEscritura(palabras);
+  return {
+    get estado() {
+      return actual;
+    },
+    iniciar(tiempos: TiemposEscritura): () => void {
+      let temporizador: ReturnType<typeof setTimeout>;
+      const avanzar = () => {
+        actual = siguienteEscritura(palabras, actual);
+        alCambiar(actual);
+        temporizador = setTimeout(avanzar, esperaEscritura(palabras, actual, tiempos));
+      };
+      temporizador = setTimeout(avanzar, esperaEscritura(palabras, actual, tiempos));
+      return () => clearTimeout(temporizador);
+    },
+  };
+}

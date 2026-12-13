@@ -2,7 +2,7 @@
 
 import { useReducedMotion } from "motion/react";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { esperaEscritura, estadoInicialEscritura, siguienteEscritura, textoEscritura, type TiemposEscritura } from "@/lib/escritura";
+import { crearEscritor, estadoInicialEscritura, textoEscritura, type TiemposEscritura } from "@/lib/escritura";
 import { ESCRITURA } from "@/lib/movimiento";
 import { cn } from "@/lib/utils";
 
@@ -24,7 +24,7 @@ const enServidor = () => false;
  * - **Es decorativo (`aria-hidden`)**: el lector de pantalla no oye letras sueltas. Quien lo usa dentro de una frase
  *   debe dar el texto completo y estable aparte (un `sr-only`) y ocultar al lector la frase visible.
  * - El cursor es `bg-current` (hereda el color del texto) y parpadea con `animate-caret-blink` de `tw-animate-css`.
- * - La cadencia sale de `ESCRITURA` (`lib/movimiento.ts`); `tiempos` cambia la que haga falta. `palabras` puede ser un
+ * - La cadencia sale de `ESCRITURA` (`lib/movimiento.ts`); `tiempos` cambia la que haga falta (cambiarlo en vivo sigue desde la palabra visible). `palabras` puede ser un
  *   literal nuevo en cada render: solo reinicia la animación si cambia su contenido.
  */
 export function TextoEscritura({ palabras, tiempos, className }: { palabras: readonly string[]; tiempos?: Partial<TiemposEscritura>; className?: string }) {
@@ -36,6 +36,8 @@ function Escritor({ palabras, tiempos, className }: { palabras: readonly string[
   // Copia fija: el efecto no se reinicia aunque quien llama pase un arreglo nuevo en cada render.
   const [lista] = useState(palabras);
   const [estado, setEstado] = useState(() => estadoInicialEscritura(lista));
+  // Un solo motor por lista: guarda la posición, así cambiar `tiempos` sigue desde la palabra visible.
+  const [escritor] = useState(() => crearEscritor(lista, setEstado));
   const hidratado = useSyncExternalStore(sinSuscripcion, alHidratar, enServidor);
   const reducir = useReducedMotion();
   const animar = hidratado && !reducir && lista.length > 1;
@@ -43,17 +45,11 @@ function Escritor({ palabras, tiempos, className }: { palabras: readonly string[
 
   useEffect(() => {
     if (!animar) return;
-    const tiemposActivos = { teclear, borrar, pausa, pausaFinal };
-    let actual = estadoInicialEscritura(lista);
-    let temporizador: ReturnType<typeof setTimeout>;
-    const avanzar = () => {
-      actual = siguienteEscritura(lista, actual);
-      setEstado(actual);
-      temporizador = setTimeout(avanzar, esperaEscritura(lista, actual, tiemposActivos));
-    };
-    temporizador = setTimeout(avanzar, esperaEscritura(lista, actual, tiemposActivos));
-    return () => clearTimeout(temporizador);
-  }, [animar, lista, teclear, borrar, pausa, pausaFinal]);
+    return escritor.iniciar({ teclear, borrar, pausa, pausaFinal });
+  }, [animar, escritor, teclear, borrar, pausa, pausaFinal]);
+
+  // Sin animación (p. ej. «reducir movimiento» activado a mitad de una palabra) se ve la última palabra completa.
+  const visible = animar ? estado : estadoInicialEscritura(lista);
 
   return (
     <span data-slot="texto-escritura" aria-hidden className={cn("inline-grid text-left whitespace-nowrap", className)}>
@@ -62,7 +58,7 @@ function Escritor({ palabras, tiempos, className }: { palabras: readonly string[
       ))}
       <span className="relative col-start-1 row-start-1 justify-self-start">
         {/* Un espacio de ancho cero: con la palabra vacía la línea conserva su alto. */}
-        {textoEscritura(lista, estado) || "​"}
+        {textoEscritura(lista, visible) || "​"}
         {animar ? <span className="absolute inset-y-[0.12em] left-full ml-[0.06em] w-[0.08em] bg-current motion-safe:animate-caret-blink" /> : null}
       </span>
     </span>
