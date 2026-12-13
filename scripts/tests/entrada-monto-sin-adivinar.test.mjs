@@ -11,7 +11,7 @@ import { cargarTsx } from "./cargar-tsx.mjs";
 
 const { EntradaMonto } = await cargarTsx("components/formularios/entrada-monto");
 const { Campo } = await cargarTsx("components/formularios/campo");
-const { conservaRechazo, derivarRechazo, emisionInvalido, ESTADO_RECHAZO_INICIAL, pasoInvalido, mensajeValidez, motivoVisible, transicionRechazo, TEXTOS_AVISO_ES, vistaRechazo } = await cargarTsx("components/formularios/rechazo-decimal");
+const { conservaRechazo, derivarRechazo, emisionInvalido, emitirInvalido, ESTADO_RECHAZO_INICIAL, pasoInvalido, mensajeValidez, motivoVisible, transicionRechazo, TEXTOS_AVISO_ES, vistaRechazo } = await cargarTsx("components/formularios/rechazo-decimal");
 const monto = readFileSync(fileURLToPath(new URL("../../src/components/formularios/entrada-monto.tsx", import.meta.url)), "utf8");
 
 const AMB = { valor: null, invalido: "ambiguo" };
@@ -323,6 +323,23 @@ test("pasoInvalido: la limpieza deja previo en null y desmontar con motivo visib
   assert.deepEqual(pasoInvalido(null, { tipo: "limpiar" }), { previo: null, emitir: undefined });
   assert.deepEqual(pasoInvalido(null, V("ambiguo")), { previo: "ambiguo", emitir: { motivo: "ambiguo" } });
   assert.deepEqual(pasoInvalido("ambiguo", V("ambiguo")), { previo: "ambiguo", emitir: undefined });
+});
+
+test("emitirInvalido: llama al callback más reciente con el motivo, guarda previo y no llama si no hay nada que emitir", () => {
+  const llamadas = [];
+  const previo = { current: null };
+  const alInvalido = { current: (m) => llamadas.push(["viejo", m]) };
+  alInvalido.current = (m) => llamadas.push(["nuevo", m]);
+  emitirInvalido(previo, alInvalido, { tipo: "visible", motivo: "ambiguo" });
+  assert.deepEqual(llamadas, [["nuevo", "ambiguo"]], "el callback más reciente, con el motivo");
+  assert.equal(previo.current, "ambiguo");
+  emitirInvalido(previo, alInvalido, { tipo: "visible", motivo: "ambiguo" });
+  assert.equal(llamadas.length, 1, "sin cambio no llama");
+  emitirInvalido(previo, alInvalido, { tipo: "limpiar" });
+  assert.deepEqual(llamadas.at(-1), ["nuevo", null]);
+  assert.equal(previo.current, null);
+  emitirInvalido(previo, { current: undefined }, { tipo: "visible", motivo: "decimales" });
+  assert.equal(previo.current, "decimales", "sin callback guarda previo y no falla");
 });
 
 test("vistaRechazo: aplica el valor de fuera (borra rechazo, motivo visible y mensaje) y no cambia el estado con null, 0 o el previo", () => {

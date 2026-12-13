@@ -117,7 +117,7 @@ export function pasoInvalido(
 }
 
 /** Aplica `pasoInvalido` a las refs del hook: guarda el nuevo `previo` y llama a la versión más reciente de `onInvalido` si hay algo que emitir. */
-function emitirInvalido(previo: { current: MotivoInvalidoDecimal | null }, alInvalido: { current: ((motivo: MotivoInvalidoDecimal | null) => void) | undefined }, evento: Parameters<typeof pasoInvalido>[1]) {
+export function emitirInvalido(previo: { current: MotivoInvalidoDecimal | null }, alInvalido: { current: ((motivo: MotivoInvalidoDecimal | null) => void) | undefined }, evento: Parameters<typeof pasoInvalido>[1]) {
   const paso = pasoInvalido(previo.current, evento);
   previo.current = paso.previo;
   if (paso.emitir) alInvalido.current?.(paso.emitir.motivo);
