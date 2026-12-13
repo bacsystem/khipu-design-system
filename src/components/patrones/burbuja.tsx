@@ -73,8 +73,9 @@ type PropsCharla = {
   /** Cuánto esperar (ms) desde que la burbuja entra en pantalla hasta pensar la segunda frase. */
   retraso?: number;
   /**
-   * Cuántas vueltas da sola a todas las frases antes de quedarse quieta en la primera (por defecto 1). `Infinity` la deja en
-   * bucle: entonces la página debe ofrecer un control que la detenga (`pausada`), por WCAG 2.2.2.
+   * Cuántas vueltas da sola a todas las frases antes de quedarse quieta en la frase con que empezó: la primera o, tras un
+   * `avance`, aquella a la que saltó (por defecto 1). `Infinity` la deja en bucle: entonces la página debe ofrecer un
+   * control que la detenga (`pausada`), por WCAG 2.2.2.
    */
   vueltas?: number;
   /** La detiene donde esté, con los puntos y el cursor quietos (p. ej. un botón «pausar»); al volver a `false` sigue. */
@@ -85,7 +86,7 @@ type PropsCharla = {
 
 /**
  * Burbuja que charla sola: piensa (nube con puntos y `icono`), escribe la frase letra a letra y la deja quieta un rato
- * antes de pensar la siguiente. Da `vueltas` vueltas (una, por defecto) y se queda quieta en la primera frase.
+ * antes de pensar la siguiente. Da `vueltas` vueltas (una, por defecto) y se queda quieta en la primera frase (o, tras un `avance`, en la que saltó).
  *
  * - **Solo corre mientras se ve:** se detiene fuera de pantalla, con la página oculta (otra pestaña) y con `pausada`, y
  *   sigue donde quedó al volver.
@@ -131,8 +132,12 @@ function Charla({ frases, icono, cola = "fin", avance, retraso = 0, vueltas = 1,
   useEffect(() => {
     if (!corre) return;
     const espera = esperaCharla(estado, { pensar, letra, pausa, puntos }) + (arrancado.current ? 0 : retraso);
-    arrancado.current = true;
-    const temporizador = setTimeout(() => setEstado((actual) => siguienteCharla(lista, actual)), espera);
+    // Se marca al cumplirse, no al programarse: si sale de pantalla (o Strict Mode desmonta el efecto) antes del primer
+    // paso, la espera siguiente vuelve a sumar `retraso`.
+    const temporizador = setTimeout(() => {
+      arrancado.current = true;
+      setEstado((actual) => siguienteCharla(lista, actual));
+    }, espera);
     return () => clearTimeout(temporizador);
   }, [corre, estado, lista, pensar, letra, pausa, puntos, retraso]);
 
