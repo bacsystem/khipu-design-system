@@ -23,7 +23,7 @@ export function limpiarTextoDecimal(crudo: string, negativo = false): string {
 /**
  * Texto limpio → número, o `null` si no hay ningún dígito («», «-», «.»). No redondea ni acota.
  * `comaEsMiles`: si una coma suelta seguida de exactamente 3 dígitos (con parte entera de 1–3 dígitos que no empieza por 0) es de miles («1,180» = 1180). Por defecto lo es solo con menos de 3
- * decimales; `EntradaMonto` lo pasa siempre en `true`, porque es dinero y sin foco muestra la coma como separador de miles («1,180.00»), aunque admita hasta 10 decimales.
+ * decimales. Ningún componente lo pasa ya (`EntradaMonto` y `EntradaDecimal` usan `analizarDecimal`); se conserva por compatibilidad de la API de la lib.
  */
 export function parsearDecimal(texto: string, decimales = 2, { comaEsMiles }: { comaEsMiles?: boolean } = {}): number | null {
   const negativo = texto.trimStart().startsWith("-");
@@ -47,6 +47,59 @@ export function parsearDecimal(texto: string, decimales = 2, { comaEsMiles }: { 
   }
   const n = Number(`${entero || "0"}.${fraccion || "0"}`);
   return Number.isFinite(n) ? (negativo ? -n : n) : null;
+}
+
+/** Por qué un texto no se puede leer como número sin adivinar (`analizarDecimal`). */
+export type MotivoInvalidoDecimal = "ambiguo" | "decimales" | "negativo";
+
+/**
+ * Texto → número **sin adivinar ni redondear** (lo usan `EntradaMonto` y `EntradaDecimal`; `parsearDecimal` conserva sus reglas para `StepperNumerico`, #141).
+ * `valor` es el número, o `null` si el texto está vacío o es inválido; `invalido` dice por qué:
+ * - `"negativo"`: empieza por `-` y no se pasó `permitirNegativo` (incluye `-`, `-0`, `-50`). Con `permitirNegativo`, `-50` vale -50, `-0` vale 0 y `-` solo es `null` (se está tecleando).
+ * - `"ambiguo"`: admite dos lecturas o ninguna válida. Un separador suelto seguido de 3 dígitos (con 1–3 enteros que no empiezan por 0) puede ser de miles: la coma (`1,234`, `2,500`) es ambigua con menos de 3 decimales
+ *   (con 3 o más es decimal: `7,899` = 7.899) y el punto solo en campos enteros (`decimales === 0`). Un separador repetido que no agrupa de a 3 dígitos (`1,5,5`, `1,23,4`) o una mezcla con un grupo mal formado también.
+ * - `"decimales"`: más decimales de los que admite el campo (`1.234` con 2): no se redondea.
+ * Sin avisar valen `12,5`, `1,5`, `0,125` (con 3 decimales), `1.234,56`, `1,234.56`, `1,234,567` y `1.234.567`.
+ */
+export function analizarDecimal(
+  texto: string,
+  { decimales, permitirNegativo = false }: { decimales: number; permitirNegativo?: boolean },
+): { valor: number | null; invalido?: MotivoInvalidoDecimal } {
+  const negativo = texto.trimStart().startsWith("-");
+  if (negativo && !permitirNegativo) return { valor: null, invalido: "negativo" };
+  const cuerpo = texto.replace(PERMITIDOS, "");
+  if (!/\d/.test(cuerpo)) return { valor: null };
+  const punto = cuerpo.lastIndexOf(".");
+  const coma = cuerpo.lastIndexOf(",");
+  const ultimo = Math.max(punto, coma);
+  const sep = ultimo === punto ? "." : ",";
+  const otro = sep === "." ? "," : ".";
+  const agrupa = (parte: string, s: string) => parte.split(s).length === 1 || new RegExp(`^[1-9]\\d{0,2}(?:\\${s}\\d{3})+$`).test(parte);
+  const ambiguo = { valor: null, invalido: "ambiguo" } as const;
+  let entero: string;
+  let fraccion = "";
+  if (ultimo < 0) {
+    entero = cuerpo;
+  } else if (punto >= 0 && coma >= 0) {
+    // Los dos a la vez: el último es el decimal y el otro agrupa miles.
+    const parteEntera = cuerpo.slice(0, ultimo);
+    fraccion = cuerpo.slice(ultimo + 1);
+    if (/[.,]/.test(fraccion) || parteEntera.includes(sep) || !agrupa(parteEntera, otro)) return ambiguo;
+    entero = parteEntera.replaceAll(otro, "");
+  } else if (cuerpo.split(sep).length > 2) {
+    // Un mismo separador repetido solo puede agrupar miles.
+    if (!agrupa(cuerpo, sep)) return ambiguo;
+    entero = cuerpo.replaceAll(sep, "");
+  } else {
+    entero = cuerpo.slice(0, ultimo);
+    fraccion = cuerpo.slice(ultimo + 1);
+    const formaDeMiles = /^[1-9]\d{0,2}$/.test(entero) && /^\d{3}$/.test(fraccion);
+    if (formaDeMiles && ((sep === "," && decimales < 3) || (sep === "." && decimales === 0))) return ambiguo;
+  }
+  if (fraccion.length > decimales) return { valor: null, invalido: "decimales" };
+  const n = Number(`${entero || "0"}.${fraccion || "0"}`);
+  if (!Number.isFinite(n)) return { valor: null };
+  return { valor: negativo && n !== 0 ? -n : n };
 }
 
 /** Cuántos decimales tiene el texto más corto de `n` (`0.1 + 0.2` tiene 17), sin notación exponencial: `5e-7` tiene 7. */

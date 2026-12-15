@@ -11,7 +11,8 @@ test("la coma decimal se escribe como decimal: «12,5» vale 12.5 (no 125)", () 
   assert.equal(parsearDecimal("12."), 12);
 });
 
-test("un separador suelto es siempre el decimal; con dos tipos el último decimal y el otro agrupa miles", () => {
+// `parsearDecimal` e `interpretarEntrada` conservan su regla (miles y redondeo) para `StepperNumerico` (#141); `EntradaDecimal` y `EntradaMonto` usan `analizarDecimal` (ver entrada-monto-sin-adivinar.test.mjs).
+test("parsearDecimal (lo que conserva StepperNumerico): un separador suelto es siempre el decimal; con dos tipos el último decimal y el otro agrupa miles", () => {
   assert.equal(parsearDecimal("1.234,56"), 1234.56);
   assert.equal(parsearDecimal("1.234.567,89"), 1234567.89);
   assert.equal(parsearDecimal("1,234.56"), 1234.56);
@@ -62,12 +63,11 @@ test("lo demás sigue siendo decimal: 0,125; 12,5; 12,50; 1234,567; 1,23; 012,34
   assert.equal(parsearDecimal(",500", 2), 0.5);
 });
 
-test("EntradaMonto: «1,234» se lee 1234 (no 1.23) y «12,5» 12.5", () => {
-  const leer = (t) => { const n = parsearDecimal(limpiarTextoDecimal(t), 2); return n === null ? null : ajustarDecimal(n, 2); };
-  assert.equal(leer("1,234"), 1234);
-  assert.equal(leer("12,5"), 12.5);
-  assert.equal(leer("1,234.50"), 1234.5);
-  assert.equal(leer("1.234,56"), 1234.56);
+test("EntradaMonto ya no adivina «1,234» (ver `analizarDecimal`); `parsearDecimal` conserva su regla para EntradaDecimal y StepperNumerico", () => {
+  assert.equal(parsearDecimal("1,234", 2), 1234);
+  assert.equal(parsearDecimal("12,5"), 12.5);
+  assert.equal(parsearDecimal("1,234.50"), 1234.5);
+  assert.equal(parsearDecimal("1.234,56"), 1234.56);
 });
 
 test("vacío o sin dígitos es null; letras y espacios se descartan", () => {
@@ -134,12 +134,14 @@ test("EntradaDecimal: texto crudo, inputMode decimal/numeric, h-control vía CAM
   assert.doesNotMatch(decimal, /font-mono/);
   // H5: el sufijo tiene id y se suma al aria-describedby del consumidor.
   assert.match(decimal, /id=\{idSufijo\}/);
-  assert.match(decimal, /aria-describedby=\{unirIds\(a\["aria-describedby"\], sufijo != null \? idSufijo : undefined\)\}/);
+  assert.match(decimal, /aria-describedby=\{unirIds\(r\.ariaDescribedby, sufijo != null \? idSufijo : undefined\)\}/);
   assert.match(decimal, /esNormalizacionDelTexto\(texto, valor/);
-  assert.match(decimal, /interpretarEntrada\(/);
+  assert.match(decimal, /analizarDecimal\(crudo, \{ decimales, permitirNegativo: negativo \}\)/);
+  assert.doesNotMatch(decimal, /interpretarEntrada/);
 });
 
-test("EntradaMonto ya no quita las comas: usa el mismo parser que EntradaDecimal", () => {
+test("EntradaMonto ya no quita las comas ni comparte el parser que adivina: usa analizarDecimal", () => {
   assert.doesNotMatch(monto, /replace\(\/\[\^\\d\.\]\/g/);
-  assert.match(monto, /interpretarEntrada\(e\.target\.value, \{ decimales: maximos/);
+  assert.doesNotMatch(monto, /interpretarEntrada/);
+  assert.match(monto, /analizarDecimal\(nuevo, \{ decimales: maximos/);
 });

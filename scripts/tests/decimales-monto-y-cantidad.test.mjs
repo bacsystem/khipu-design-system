@@ -16,6 +16,7 @@ import {
   enfocaAlPulsar,
   admiteNegativos,
   ajustarDecimal,
+  analizarDecimal,
   interpretarEntrada,
   moverValor,
   parsearDecimal,
@@ -83,31 +84,30 @@ test("el texto con foco es el mismo número con los mismos ceros, sin separador 
   }
 });
 
-test("lo que se teclea se conserva hasta `decimales` y el valor entregado es el número escrito (precio con decimales={10})", () => {
-  const leer = (texto, decimales = 10) => interpretarEntrada(texto, { decimales, comaEsMiles: true }).valor;
+test("lo que se teclea se conserva hasta `decimales` y el valor entregado es el número escrito (precio con decimales={10}, `analizarDecimal`)", () => {
+  const leer = (texto, decimales = 10) => analizarDecimal(texto, { decimales }).valor;
   assert.equal(leer("118"), 118);
   assert.equal(leer("118.5"), 118.5);
-  assert.equal(leer("118.555"), 118.555, "ya no se redondea a 2 al teclear");
+  assert.equal(leer("118.555"), 118.555, "no se redondea al teclear");
   assert.equal(leer("100.123456"), 100.123456);
   assert.equal(leer("0.12345"), 0.12345);
-  assert.equal(leer("0.123456789012"), 0.123456789, "lo que pasa de 10 se redondea a 10");
-  assert.equal(leer("118.555", 2), 118.56, "con los 2 por defecto sigue redondeando");
+  assert.equal(analizarDecimal("0.123456789012", { decimales: 10 }).invalido, "decimales", "lo que pasa de 10 ya no se redondea: es inválido");
+  assert.equal(analizarDecimal("118.555", { decimales: 2 }).invalido, "decimales", "con 2 decimales tampoco se redondea a 118.56");
   assert.equal(leer("1,180.50"), 1180.5);
   assert.equal(leer("1.180,50"), 1180.5);
   assert.equal(leer("1180,50"), 1180.5);
+  // Cambio de #82: con 3 o más decimales la coma es decimal; antes `EntradaMonto` leía «1,180» como 1180 (regla de #88).
+  assert.equal(leer("1,180"), 1.18);
 });
 
-test("EntradaMonto es dinero: una coma seguida de 3 dígitos es de miles aunque admita 10 decimales, como la coma que muestra sin foco", () => {
-  assert.equal(interpretarEntrada("1,180", { decimales: 10, comaEsMiles: true }).valor, 1180);
-  assert.equal(interpretarEntrada("2,500", { decimales: 10, comaEsMiles: true }).valor, 2500);
-  assert.equal(interpretarEntrada("0,125", { decimales: 10, comaEsMiles: true }).valor, 0.125, "con cero delante es decimal");
-  assert.equal(interpretarEntrada("1,5", { decimales: 10, comaEsMiles: true }).valor, 1.5);
-  assert.equal(interpretarEntrada("1,1805", { decimales: 10, comaEsMiles: true }).valor, 1.1805, "con 4 dígitos detrás es decimal");
-  // Sin la opción rige la regla de siempre: con 3 o más decimales la coma con 3 dígitos es decimal.
+test("EntradaMonto con 3 o más decimales: la coma es decimal («7,899» = 7.899); con menos, «1,180» es ambiguo", () => {
+  assert.equal(analizarDecimal("7,899", { decimales: 10 }).valor, 7.899);
+  assert.equal(analizarDecimal("1,180", { decimales: 3 }).valor, 1.18);
+  assert.deepEqual(analizarDecimal("1,180", { decimales: 2 }), { valor: null, invalido: "ambiguo" });
+  assert.equal(analizarDecimal("0,125", { decimales: 10 }).valor, 0.125);
+  assert.equal(analizarDecimal("1,1805", { decimales: 10 }).valor, 1.1805);
   assert.equal(parsearDecimal("1,180", 10), 1.18);
-  assert.equal(parsearDecimal("1,180", 2), 1180);
-  // El monto la pasa en su `onChange` (si se quita, «1,180» en un precio vuelve a leerse 1.18 en silencio).
-  assert.match(monto, /interpretarEntrada\(e\.target\.value, \{ decimales: maximos, comaEsMiles: true \}\)/);
+  assert.match(monto, /analizarDecimal\(nuevo, \{ decimales: maximos, permitirNegativo \}\)/);
 });
 
 test("el redondeo no altera lo que ya cabe: 262144.03, y todo valor de 2 decimales, sale tal cual con 10 decimales", () => {
@@ -159,7 +159,7 @@ test("Cantidad: «1,5» es 1.5 (no 15), «1.180,50» es 1180.5, y se conserva ha
 });
 
 test("cada componente interpreta lo tecleado con `interpretarEntrada` y los decimales de su prop (no con otro parser ni con 2 fijo)", () => {
-  assert.match(monto, /interpretarEntrada\(e\.target\.value, \{ decimales: maximos/);
+  assert.match(monto, /analizarDecimal\(nuevo, \{ decimales: maximos/);
   assert.match(stepper, /interpretarEntrada\(e\.target\.value, \{ decimales: dec, max, negativo \}\)/);
   assert.doesNotMatch(monto, /ajustarDecimal\(n, 2\)|parsearDecimal\(limpio, 2\)/);
   assert.doesNotMatch(stepper, /replace\(\/,\/g|Number\(e\.target\.value/);
