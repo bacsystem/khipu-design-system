@@ -45,6 +45,8 @@ export function iniciales(texto: string): string {
  *
  * `estado` pone un punto abajo a la derecha y lo dice en texto para el lector de pantalla («En línea»). Con `estado` el avatar va dentro de
  * un contenedor propio y `className` sigue cayendo en el avatar. Un control con `aria-label` que lo envuelva tapa ese texto: inclúyelo en la etiqueta.
+ * **Fija `estado` desde el primer render:** pasar de sin estado a con estado (o al revés) vuelve a montar el avatar, y la foto se recarga con las
+ * iniciales a la vista. Cambiar de un estado a otro no lo remonta.
  */
 export function Avatar({
   nombre,

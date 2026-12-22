@@ -54,8 +54,20 @@ test("etiqueta traduce el texto y vacía deja el indicador solo visual", () => {
   assert.doesNotMatch(html, /aria-labelledby|sr-only| id=/);
 });
 
+function Enlace(props) {
+  return h("a", props);
+}
+
 test("un control suma la cifra a su nombre y el texto no se lee dos veces", () => {
-  for (const hijo of [h("button", { "aria-label": "Avisos" }), h("a", null, "Avisos"), h("div", { href: "/a" }), h("div", { onClick() {} }), h("span", { "aria-label": "Avisos" })]) {
+  for (const hijo of [
+    h("button", { "aria-label": "Avisos" }),
+    h("a", { href: "/a" }, "Avisos"),
+    h("span", { role: "img", "aria-label": "Avisos" }),
+    h("div", { role: "menuitem" }, "Avisos"),
+    h(Enlace, { href: "/a" }),
+    h(Enlace, { onClick() {} }),
+    h(Enlace, { "aria-label": "Avisos" }),
+  ]) {
     const html = pintar({ cuenta: 3 }, hijo);
     const [, idTexto, hidden] = oculto(html);
     const idHijo = html.match(/^<span[^>]*><\w+[^>]* id="([^"]+)"/)[1];
@@ -63,6 +75,31 @@ test("un control suma la cifra a su nombre y el texto no se lee dos veces", () =
     assert.ok(html.includes(`aria-labelledby="${idHijo} ${idTexto}"`), html);
     assert.equal(hidden, ' hidden=""');
   }
+});
+
+test("una etiqueta sin rol que admita nombre lleva el texto a continuación, legible", () => {
+  for (const hijo of [
+    h("div", { onClick() {} }),
+    h("div", { href: "/a" }),
+    h("span", { "aria-label": "Avisos" }),
+    h("a", { onClick() {} }, "Avisos"),
+    h("span", { role: "presentation", "aria-label": "Avisos" }),
+    h("div", { role: "generic", onClick() {} }),
+  ]) {
+    const html = pintar({ cuenta: 3 }, hijo);
+    assert.doesNotMatch(html, /aria-labelledby/, html);
+    assert.match(html, /<span id="[^"]+" class="sr-only">3 novedades<\/span>/);
+  }
+});
+
+test("un componente que no reenvía id ni aria-labelledby pierde la cifra; con nombrarHijo={false} se lee", () => {
+  const Sordo = ({ onClick }) => h("button", { onClick }, "x");
+  const hijo = h(Sordo, { onClick() {} });
+  const html = pintar({ cuenta: 9 }, hijo);
+  assert.match(html, /<button>x<\/button>/);
+  assert.equal(oculto(html)[2], ' hidden=""');
+  const legible = pintar({ cuenta: 9, nombrarHijo: false }, hijo);
+  assert.match(legible, /<span id="[^"]+" class="sr-only">9 novedades<\/span>/);
 });
 
 test("un control conserva su id y su aria-labelledby", () => {
@@ -113,4 +150,17 @@ test("Avatar con estado: punto decorativo, forma propia y texto traducible", () 
   }
   const html = renderToStaticMarkup(h(Avatar, { nombre: "Ana", estado: "ocupado", textosEstado: { ocupado: "Busy" } }));
   assert.match(html, /<span class="sr-only">Busy<\/span>/);
+});
+
+test("Avatar: solo aparecer o quitar el estado cambia la raíz (y remonta); cambiar de estado no", () => {
+  const raiz = (estado) => Avatar({ nombre: "Ana", estado });
+  const conEstado = ["en-linea", "ausente", "ocupado"].map(raiz);
+  for (const e of conEstado) {
+    assert.equal(e.type, "span");
+    assert.equal(e.key, null);
+    assert.equal(e.props.children[0].type, conEstado[0].props.children[0].type);
+    assert.equal(e.props.children[0].key, null);
+  }
+  assert.equal(raiz(undefined).type, conEstado[0].props.children[0].type);
+  assert.notEqual(raiz(undefined).type, "span");
 });

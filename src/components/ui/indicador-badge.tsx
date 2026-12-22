@@ -14,10 +14,19 @@ const MAXIMO = 99;
 
 const etiquetaPorDefecto = (cuenta?: number) => (cuenta === undefined ? "Con novedades" : cuenta === 1 ? "1 novedad" : `${cuenta} novedades`);
 
-type PropsHijo = { id?: string; href?: unknown; onClick?: unknown; "aria-label"?: string; "aria-labelledby"?: string };
+type PropsHijo = { id?: string; href?: unknown; onClick?: unknown; role?: string; "aria-label"?: string; "aria-labelledby"?: string };
 
-/** Un hijo que es un control o ya tiene nombre propio: a su nombre se le puede sumar la cifra. */
-const tieneNombre = (tipo: unknown, props: PropsHijo) => tipo === "button" || tipo === "a" || props.href != null || props.onClick != null || props["aria-label"] != null;
+// Roles que admiten nombre. Sin rol, un `div` o un `span` es `generic`, al que ARIA 1.2 prohíbe nombrar.
+const ROLES_CON_NOMBRE = new Set(["button", "link", "img", "menuitem", "menuitemcheckbox", "menuitemradio", "tab", "checkbox", "radio", "switch", "option", "combobox", "textbox", "searchbox", "slider", "spinbutton", "treeitem", "gridcell"]);
+
+/**
+ * Si a su nombre se le puede sumar la cifra. En una etiqueta HTML: `button`, `a` con `href` o un `role` que admita nombre. En un componente no se
+ * sabe qué pinta: cuenta que parezca un control o tenga nombre (`href`, `onClick`, `aria-label`).
+ */
+function tieneNombre(tipo: unknown, props: PropsHijo) {
+  if (typeof tipo === "string") return tipo === "button" || (tipo === "a" && props.href != null) || ROLES_CON_NOMBRE.has(props.role ?? "");
+  return props.href != null || props.onClick != null || props["aria-label"] != null;
+}
 
 /**
  * Punto o contador superpuesto en la esquina superior derecha de su hijo (un icono, un botón, un avatar). El `Badge` de `ui/badge` es la etiqueta en línea.
@@ -26,9 +35,11 @@ const tieneNombre = (tipo: unknown, props: PropsHijo) => tipo === "button" || ti
  *   Por encima de `max` (99 por defecto) se ve «99+».
  * - `punto`: un punto sin cifra, en lugar del contador.
  * - **Nombre accesible:** lo que se ve es decorativo; el texto es `etiqueta(cuenta)` con la cifra real, no «99+» (con `punto`, `etiqueta()`).
- *   Si el hijo es un control o tiene nombre (`button`, `a`, `href`, `onClick` o `aria-label`), el texto se suma a su nombre con
- *   `aria-labelledby` («Notificaciones 3 novedades»); el hijo tiene que pasar `id` y `aria-labelledby` al DOM. Si no, se lee a continuación
+ *   Se suma al nombre del hijo con `aria-labelledby` («Notificaciones 3 novedades») si es un `button`, un `a` con `href`, una etiqueta HTML con un
+ *   `role` que admita nombre (`img`, `link`, `menuitem`…) o un componente con `href`, `onClick` o `aria-label`. Si no, se lee a continuación
  *   del hijo. `nombrarHijo` fuerza uno u otro (p. ej. `true` en un `<Button type="submit">`, que no se reconoce solo).
+ * - **Un componente propio tiene que pasar `id` y `aria-labelledby` al DOM.** Si no los reenvía, la cifra no se anuncia y no hay aviso:
+ *   usa `nombrarHijo={false}`.
  * - Si el hijo ya dice la cifra en su nombre, `etiqueta={() => ""}` deja el indicador solo visual.
  *
  * Sobresale de la caja del hijo: un contenedor con `overflow-hidden` lo recorta.
