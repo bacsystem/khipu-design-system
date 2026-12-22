@@ -59,7 +59,9 @@ const INDICADOR = {
  * - `items[].contador` (número o texto) y `tonoContador`: igual que en `TabsRuta`.
  * - `orientacion="vertical"` (páginas de configuración): lista a la izquierda con indicador lateral, `aria-orientation="vertical"` y ↑/↓ (Inicio/Fin, Enter o
  *   espacio para activar). `estilo` no se aplica: siempre es la lista de línea. Con el componente a menos de 36rem de ancho, la lista queda arriba del panel,
- *   también vertical. El Root ocupa el ancho disponible (`w-full`, es un contenedor de consultas): no lo metas en una caja que se ajuste a su contenido.
+ *   también vertical. La pestaña deshabilitada recibe el foco con las flechas, para que se pueda descubrir, pero no se activa. El Root ocupa el ancho disponible
+ *   (`w-full`, es un contenedor de consultas): dentro de una caja que se ajusta a su contenido (`inline-block`, `position: absolute` sin ancho, `width: fit-content`)
+ *   mide 0 px y desaparece sin ningún error; dale un ancho a esa caja.
  *   En tira sola solo se pinta la lista: el ancho y la columna de contenido los pone la app.
  * - En horizontal, las dos fijan su altura (`h-10` la línea; la segmentada, una sola fila de 34 px: segmentos `h-7` + 3 px de relleno) y, si no entran, se desplazan en horizontal sin barra a la vista; la activa se centra al montar y cada vez que cambia (con `valor` o sin él).
  */
