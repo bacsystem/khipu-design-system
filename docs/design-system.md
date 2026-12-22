@@ -747,6 +747,14 @@ Las dos son controladas: para vaciar desde fuera algo a medias (cuando `valor` y
 
 **Cuál usar.** Si la tira solo filtra la misma lista (no cambia de contenido, solo de criterio), usa `GrupoBotones` (toggle group). Si las pestañas son rutas, usa `TabsRuta` (en desarrollo). `Tabs` es para contenido que cambia por pestaña.
 
+### Colapsable (`navegacion/colapsable`)
+`Colapsable({ titulo, children, abierto?, defaultAbierto?, onCambio?, className? })`: un bloque plegable suelto con su propio disparador, para lo secundario de una pantalla («Más filtros», «Datos adicionales del comprobante», «Detalle técnico»). Para varias secciones relacionadas en una misma tarjeta, `Acordeon`; para grupos del menú lateral, `GrupoNav colapsable` (§6).
+- **Controlado o no:** `defaultAbierto` (cerrado por defecto) o `abierto` + `onCambio(abierto)`.
+- **Disparador:** botón de texto `h-control` con caret que gira al abrir; `titulo` va en una línea y se recorta si no cabe. No es un encabezado: si la sección necesita uno en el esquema de la página, ponlo fuera.
+- **El contenido sigue montado al cerrar** (`hidden`: fuera del orden de tabulación y del árbol de accesibilidad): lo escrito en sus campos no se pierde y se envía con el formulario. Un campo con error dentro de un bloque cerrado no se ve: ábrelo (modo controlado) al mostrar el error. Si el contenido es caro de montar, renderízalo tú según `abierto`.
+- **Movimiento:** la altura y el caret se animan solo con `motion-safe:`, con `--duracion-media` como `Acordeon`.
+- **Accesibilidad** (base-ui `Collapsible`): el botón lleva `aria-expanded` y, abierto, `aria-controls` hacia el panel.
+
 ### Tarjetas de métrica
 
 `Kpi` y `Metrica` comparten la anatomía de `TarjetaMetrica` (`patrones/metricas.tsx`), una tarjeta `TARJETA_ELEVABLE` por métrica:
