@@ -31,7 +31,7 @@ test("repartirChips: los primeros max a la vista y el resto oculto", () => {
   assert.deepEqual(repartirChips([1, 2, 3, 4], 2), { visibles: [1, 2], ocultos: [3, 4] });
   assert.deepEqual(repartirChips([1, 2], 2), { visibles: [1, 2], ocultos: [] });
   assert.deepEqual(repartirChips([1, 2], 0), { visibles: [], ocultos: [1, 2] });
-  assert.deepEqual(repartirChips([1, 2], -3), { visibles: [], ocultos: [1, 2] }, "un tope negativo no recorta desde el final");
+  assert.deepEqual(repartirChips([1, 2, 3, 4], -3), { visibles: [], ocultos: [1, 2, 3, 4] }, "un tope negativo no recorta desde el final");
 });
 
 const tecla = (cambios = {}, escrito = "") => {
