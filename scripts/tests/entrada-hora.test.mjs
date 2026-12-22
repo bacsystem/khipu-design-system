@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { analizarHora, estadoFechaHora, filtrarHoras, formatearHora, limitesHoraDelDia, listaHoras, partirFechaHora, segundosDelDia, sincronizarFechaHora, sincronizarHora, unirFechaHora } from "../../src/lib/hora.ts";
+import { analizarHora, cambiarFechaHora, estadoFechaHora, filtrarHoras, formatearHora, limitesHoraDelDia, listaHoras, mensajeValidezHora, motivoVisibleHora, partirFechaHora, recuperable, salirHora, segundosDelDia, sincronizarFechaHora, sincronizarHora, teclearHora, unirFechaHora } from "../../src/lib/hora.ts";
 import { cargarTsx } from "./cargar-tsx.mjs";
 
 // #112: EntradaHora y EntradaFechaHora. Sin DOM: la lógica en lib/hora y el primer pintado de los componentes.
@@ -133,6 +134,61 @@ test("sincronizarFechaHora: conserva la parte elegida tras emitir \"\" y siempre
   const deFuera = sincronizarFechaHora(completo, "2026-10-01T08:00");
   assert.deepEqual([deFuera.fecha, deFuera.hora], ["2026-10-01", "08:00"]);
   assert.equal(sincronizarFechaHora(deFuera, "2026-10-01T08:00"), deFuera);
+});
+
+// Los efectos y los manejadores no se ejecutan sin DOM: la regla se prueba como función pura y, en el fuente, que el componente la use.
+const fuente = (nombre) => readFileSync(new URL(`../../src/components/formularios/${nombre}.tsx`, import.meta.url), "utf8").replaceAll("\r\n", "\n");
+
+test("teclearHora: emite lo válido, \"\" si no sirve, y el aviso ya a la vista sigue mientras no sirva", () => {
+  assert.deepEqual(teclearHora(null, "9:30"), { texto: "9:30", emitido: "09:30", avisado: false });
+  assert.deepEqual(teclearHora(null, "9:"), { texto: "9:", emitido: "", avisado: false });
+  const avisado = { texto: "9", emitido: "", avisado: true };
+  assert.equal(teclearHora(avisado, "9:").avisado, true);
+  assert.equal(teclearHora(avisado, "9:30").avisado, false);
+  assert.match(fuente("entrada-hora"), /const siguiente = teclearHora\(borrador, nuevo, opciones\);\s+setBorrador\(siguiente\);\s+onCambio\?\.\(siguiente\.emitido\);/);
+});
+
+test("el aviso espera a salir del campo (motivoVisibleHora)", () => {
+  assert.equal(motivoVisibleHora({ texto: "1", emitido: "", avisado: false }, "formato"), null);
+  assert.equal(motivoVisibleHora({ texto: "1", emitido: "", avisado: true }, "formato"), "formato");
+  assert.equal(motivoVisibleHora(null, "rango"), "rango", "un valor de fuera se marca enseguida");
+  assert.match(fuente("entrada-hora"), /const visible = motivoVisibleHora\(borrador, leido\.motivo\);/);
+});
+
+test("al salir, lo inválido se conserva y se avisa; lo válido se suelta (salirHora)", () => {
+  const malo = { texto: "25:00", emitido: "", avisado: false };
+  assert.deepEqual(salirHora(malo, "formato"), { ...malo, avisado: true });
+  assert.equal(salirHora({ texto: "9:30", emitido: "09:30", avisado: false }, null), null);
+  assert.equal(salirHora(null, "rango"), null);
+  assert.match(fuente("entrada-hora"), /setBorrador\(salirHora\(borrador, leido\.motivo\)\);/);
+});
+
+test("al cambiar min/max, lo rechazado que ya sirve se entrega (recuperable + onCambio)", () => {
+  const rechazado = { texto: "08:30", emitido: "", avisado: true };
+  assert.equal(recuperable(rechazado, analizarHora("08:30").valor), "08:30");
+  assert.equal(recuperable(rechazado, analizarHora("08:30", { min: "09:00" }).valor), "");
+  assert.equal(recuperable({ texto: "08:30", emitido: "08:30", avisado: false }, "08:30"), "", "lo ya entregado no se repite");
+  assert.equal(recuperable(null, "08:30"), "");
+  assert.match(fuente("entrada-hora"), /const recuperado = recuperable\(borrador, leido\.valor\);/);
+  assert.match(fuente("entrada-hora"), /^\s*if \(recuperado\) cambiar\.current\?\.\(recuperado\);$/m);
+});
+
+test("lo inválido bloquea el <form> nativo (mensajeValidezHora + setCustomValidity)", () => {
+  assert.equal(mensajeValidezHora("formato", "Mal"), "Mal");
+  assert.equal(mensajeValidezHora("rango", "Mal"), "Mal");
+  assert.equal(mensajeValidezHora(null, "Mal"), "");
+  assert.match(fuente("entrada-hora"), /const validez = mensajeValidezHora\(leido\.motivo, t\.invalido\);/);
+  assert.match(fuente("entrada-hora"), /^\s*input\?\.setCustomValidity\(validez\);$/m);
+});
+
+test("cambiarFechaHora: lo que se emite respeta min/max", () => {
+  const estado = estadoFechaHora("2026-09-15T14:30");
+  const limites = ["2026-09-15T09:00", "2026-09-20T18:00"];
+  assert.equal(cambiarFechaHora(estado, { hora: "10:00" }, ...limites).emitido, "2026-09-15T10:00");
+  const fuera = cambiarFechaHora(estado, { hora: "08:00" }, ...limites);
+  assert.deepEqual([fuera.emitido, fuera.fecha, fuera.hora], ["", "2026-09-15", "08:00"]);
+  assert.equal(cambiarFechaHora(estado, { fecha: "2026-09-21" }, ...limites).emitido, "");
+  assert.match(fuente("entrada-fecha-hora"), /const siguiente = cambiarFechaHora\(actual, parte, min, max\);\s+setEstado\(siguiente\);\s+onCambio\?\.\(siguiente\.emitido\);/);
 });
 
 const pintar = (Componente, props) => renderToStaticMarkup(h(Componente, { id: "x", ...props }));

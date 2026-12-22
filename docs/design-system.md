@@ -724,7 +724,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
 `EntradaHora` es un `CAMPO` de texto con un botón de reloj: se teclea o se elige de una lista (base-ui `Autocomplete`), así que no hay selector nativo del navegador.
 
-- **Valor:** `"HH:mm"`, o `"HH:mm:ss"` con `segundos`, siempre en 24 h; sin hora, `""`. `ciclo="12"` solo cambia lo que se escribe (a. m./p. m., en `textos.am`/`textos.pm`); no sale del `locale`, que solo elige los textos por defecto.
+- **Valor:** `"HH:mm"`, o `"HH:mm:ss"` con `segundos`, siempre en 24 h; sin hora, `""`. Sin `segundos`, un valor `"HH:mm:ss"` (lo que devuelve un `TIME` de SQL) se marca como inválido: recórtalo antes de pasarlo. `ciclo="12"` solo cambia lo que se escribe (a. m./p. m., en `textos.am`/`textos.pm`); no sale del `locale`, que solo elige los textos por defecto.
 - **Lista:** cada `paso` minutos (30 por defecto), desde `min` (o 00:00) hasta `max` (o el fin del día). Al abrirse queda en la hora elegida; a medio teclear muestra las que empiezan así (el cero inicial no cuenta).
 - **Tecleo:** `h:mm` o `hh:mm` (con `:ss` opcional si `segundos`), y en 12 h con el sufijo. Cualquier minuto vale, no solo los de la lista. **No adivina:** «930» o «9» no son horas.
 - **Inválido** (no es una hora o queda fuera de `min`/`max`, inclusive): `onCambio("")` en el acto y el texto sigue a la vista; el borde rojo, `aria-invalid` y `textos.invalido` llegan al salir del campo o con Enter. El `<input>` lleva `setCustomValidity`, así un `<form>` nativo no se envía. `onInvalido` entrega `"formato"` o `"rango"`; `mostrarAviso={false}` deja el mensaje a la app.

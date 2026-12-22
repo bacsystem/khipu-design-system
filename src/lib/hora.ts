@@ -149,3 +149,35 @@ export function sincronizarFechaHora(estado: EstadoFechaHora, valor: string): Es
   if (estado.visto === valor) return estado;
   return estado.emitido === valor ? { ...estado, visto: valor } : estadoFechaHora(valor);
 }
+
+/** El borrador tras teclear `texto`. `emitido` es lo que se entrega a `onCambio`; el aviso ya a la vista sigue mientras no sirva. */
+export function teclearHora(borrador: BorradorHora | null, texto: string, opciones: OpcionesHora = {}): BorradorHora {
+  const { valor, motivo } = analizarHora(texto, opciones);
+  return { texto, emitido: valor, avisado: borrador?.avisado === true && motivo !== null };
+}
+
+/** Al salir del campo o con Enter: lo que no sirve se queda y se avisa; lo válido se suelta, para escribirlo desde `valor` («9:30» → «09:30»). */
+export function salirHora(borrador: BorradorHora | null, motivo: MotivoInvalidoHora | null): BorradorHora | null {
+  return borrador && motivo ? { ...borrador, avisado: true } : null;
+}
+
+/** El motivo que se ve: lo tecleado no se marca hasta salir («1» pasa por inválido); un `valor` de fuera que no sirve, enseguida. */
+export function motivoVisibleHora(borrador: BorradorHora | null, motivo: MotivoInvalidoHora | null): MotivoInvalidoHora | null {
+  return borrador && !borrador.avisado ? null : motivo;
+}
+
+/** El valor que se entregó como `""` y ya sirve (cambiaron `min`/`max`), o `""` si no hay nada que recuperar. */
+export function recuperable(borrador: BorradorHora | null, valorLeido: string): string {
+  return borrador && borrador.emitido === "" ? valorLeido : "";
+}
+
+/** El texto del `setCustomValidity`: el aviso mientras no sirva (aunque aún no se vea) y `""`, que libera el `<form>`, cuando sirve. */
+export function mensajeValidezHora(motivo: MotivoInvalidoHora | null, mensaje: string): string {
+  return motivo ? mensaje : "";
+}
+
+/** Elegir una parte en `EntradaFechaHora`: `emitido` es lo que se entrega a `onCambio` (`""` si falta una parte o queda fuera). */
+export function cambiarFechaHora(estado: EstadoFechaHora, parte: { fecha?: string; hora?: string }, min?: string, max?: string): EstadoFechaHora {
+  const nuevo = { ...estado, ...parte };
+  return { ...nuevo, emitido: unirFechaHora(nuevo.fecha, nuevo.hora, min, max) };
+}

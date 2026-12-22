@@ -6,7 +6,7 @@ import { EntradaFecha } from "@/components/formularios/entrada-fecha";
 import { EntradaHora, textosHora, type TextosEntradaHora } from "@/components/formularios/entrada-hora";
 import { dentroDeRango } from "@/lib/calendario";
 import type { LocaleFecha } from "@/lib/formato";
-import { estadoFechaHora, limitesHoraDelDia, partirFechaHora, sincronizarFechaHora, unirFechaHora, type CicloHora, type MotivoInvalidoHora } from "@/lib/hora";
+import { cambiarFechaHora, estadoFechaHora, limitesHoraDelDia, partirFechaHora, sincronizarFechaHora, unirFechaHora, type CicloHora, type MotivoInvalidoHora } from "@/lib/hora";
 import { cn } from "@/lib/utils";
 
 export type TextosEntradaFechaHora = TextosEntradaHora & {
@@ -81,10 +81,9 @@ export function EntradaFechaHora({
   const enviado = unirFechaHora(actual.fecha, actual.hora, min, max);
 
   function cambiar(parte: { fecha?: string; hora?: string }) {
-    const nuevo = { ...actual, ...parte };
-    const emitido = unirFechaHora(nuevo.fecha, nuevo.hora, min, max);
-    setEstado({ ...nuevo, emitido });
-    onCambio?.(emitido);
+    const siguiente = cambiarFechaHora(actual, parte, min, max);
+    setEstado(siguiente);
+    onCambio?.(siguiente.emitido);
   }
 
   return (

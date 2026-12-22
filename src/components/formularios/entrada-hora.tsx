@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { unirIds, useAtributosCampo } from "@/components/formularios/campo-contexto";
 import { CAMPO, POPUP_LISTA } from "@/lib/estilos";
 import type { LocaleFecha } from "@/lib/formato";
-import { analizarHora, filtrarHoras, formatearHora, listaHoras, sincronizarHora, type BorradorHora, type CicloHora, type EstadoHora, type MotivoInvalidoHora } from "@/lib/hora";
+import { analizarHora, filtrarHoras, formatearHora, listaHoras, mensajeValidezHora, motivoVisibleHora, recuperable, salirHora, sincronizarHora, teclearHora, type BorradorHora, type CicloHora, type EstadoHora, type MotivoInvalidoHora } from "@/lib/hora";
 import { PESO_ICONO } from "@/lib/iconos";
 import { cn } from "@/lib/utils";
 
@@ -108,8 +108,7 @@ export function EntradaHora({
 
   const texto = borrador ? borrador.texto : formatearHora(valor, opciones);
   const leido = analizarHora(texto, opciones);
-  // Lo tecleado no se marca hasta salir del campo («1» pasa por inválido); un `valor` de fuera que no sirve se ve enseguida.
-  const visible = borrador && !borrador.avisado ? null : leido.motivo;
+  const visible = motivoVisibleHora(borrador, leido.motivo);
 
   const a = useAtributosCampo({ id, invalido, describidoPor });
   const marcado = a.invalido || visible !== null;
@@ -117,7 +116,7 @@ export function EntradaHora({
   const aviso = visible && mostrarAviso ? t.invalido : null;
 
   const [input, setInput] = useState<HTMLInputElement | null>(null);
-  const validez = leido.motivo ? t.invalido : "";
+  const validez = mensajeValidezHora(leido.motivo, t.invalido);
   useEffect(() => {
     input?.setCustomValidity(validez);
   }, [input, validez]);
@@ -135,22 +134,21 @@ export function EntradaHora({
   }, [visible]);
 
   // Si `min`/`max` cambian y lo que se rechazó ya sirve (p. ej. se eligió otro día), el valor se entrega sin volver a teclear.
-  const recuperado = borrador && borrador.emitido === "" ? leido.valor : "";
+  const recuperado = recuperable(borrador, leido.valor);
   useEffect(() => {
     // El padre lo acepta y el `valor` nuevo descarta el borrador.
     if (recuperado) cambiar.current?.(recuperado);
   }, [recuperado]);
 
   function teclear(nuevo: string) {
-    const r = analizarHora(nuevo, opciones);
-    setBorrador({ texto: nuevo, emitido: r.valor, avisado: borrador?.avisado === true && r.motivo !== null });
-    onCambio?.(r.valor);
+    const siguiente = teclearHora(borrador, nuevo, opciones);
+    setBorrador(siguiente);
+    onCambio?.(siguiente.emitido);
   }
 
   function salir() {
     if (!borrador) return;
-    // Lo válido se vuelve a escribir desde `valor` («9:30» → «09:30»).
-    setBorrador(leido.motivo ? { ...borrador, avisado: true } : null);
+    setBorrador(salirHora(borrador, leido.motivo));
   }
 
   const horas = listaHoras({ paso, segundos, min, max }).map((h) => formatearHora(h, opciones));
