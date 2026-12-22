@@ -192,3 +192,11 @@ export function hrefNotificacionSeguro(href: string | undefined): string | undef
   if (limpio.startsWith("/")) return limpio.startsWith("//") || limpio.startsWith("/\\") ? undefined : limpio;
   return /^https?:\/\/[^\s/?#\\]+/i.test(limpio) ? limpio : undefined;
 }
+
+/**
+ * Al cerrar un panel plegable (`abierto === false`) con el foco dentro, lo devuelve al disparador: si no, el elemento
+ * enfocado queda oculto y el foco cae a `<body>`.
+ */
+export function devolverFocoAlCerrar(abierto: boolean | undefined, panel: Pick<Node, "contains"> | null, disparador: Pick<HTMLElement, "focus"> | null): void {
+  if (abierto === false && panel?.contains(document.activeElement)) disparador?.focus();
+}

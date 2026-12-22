@@ -38,6 +38,7 @@ import { ZonaArchivos } from "@/components/formularios/zona-archivos";
 import { SelectorApariencia } from "@/components/nav/selector-apariencia";
 import { SelectorDiseno } from "@/components/nav/selector-diseno";
 import { Acordeon } from "@/components/navegacion/acordeon";
+import { Colapsable } from "@/components/navegacion/colapsable";
 import { DialogoConfirmacion } from "@/components/navegacion/dialogo-confirmacion";
 import { MenuAcciones } from "@/components/navegacion/menu-acciones";
 import { Paleta } from "@/components/navegacion/paleta";
@@ -163,6 +164,7 @@ export function Galeria() {
   const [negrita, setNegrita] = useState(false);
   const [cursiva, setCursiva] = useState(false);
   const [subrayado, setSubrayado] = useState(false);
+  const [detalleTecnico, setDetalleTecnico] = useState(false);
 
   function simularEnvio() {
     setEnviando(true);
@@ -622,6 +624,24 @@ export function Galeria() {
             { id: "b", titulo: "¿Puedo anular un documento aceptado?", contenido: "Sí, con una comunicación de baja dentro de los 7 días." },
           ]}
         />
+        <div className="grid justify-items-start gap-1">
+          <Colapsable titulo="Más filtros" className="w-full">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Campo id="g-colapsable-serie" etiqueta="Serie">
+                <Entrada id="g-colapsable-serie" mono placeholder="F001" maxLength={4} />
+              </Campo>
+              <Campo id="g-colapsable-cliente" etiqueta="Cliente">
+                <Entrada id="g-colapsable-cliente" placeholder="Razón social" />
+              </Campo>
+            </div>
+          </Colapsable>
+          <Colapsable titulo="Datos adicionales del comprobante" defaultAbierto>
+            <ListaDatos datos={[{ etiqueta: "Orden de compra", valor: "OC-000482", mono: true }, { etiqueta: "Guía de remisión", valor: "T001-00000021", mono: true }]} />
+          </Colapsable>
+          <Colapsable titulo={detalleTecnico ? "Ocultar detalle técnico" : "Detalle técnico"} abierto={detalleTecnico} onCambio={setDetalleTecnico}>
+            <p className="text-control text-muted-foreground">HTTP 200 · respuesta en 840 ms · 1 intento.</p>
+          </Colapsable>
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" className={ACCION_SECUNDARIA} onClick={() => setPanel(true)}>
             Abrir panel lateral

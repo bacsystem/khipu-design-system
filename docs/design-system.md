@@ -544,7 +544,7 @@ Generado desde `src/` (`npm run docs:build`; la CI lo comprueba): no se edita a 
 |---|---|
 | `feedback/` | `ToastProvider` + `toast` / `useToast()`, `Tooltip`, `Alerta`, `Banner`, `Skeleton*`, `EstadoVacio`, `Spinner`, `ProgresoLineal`, `ProgresoCircular` |
 | `formularios/` | `Campo`, `Entrada`, `AreaTexto`, `Formulario`, `Casilla`, `Interruptor`, `GrupoOpciones`, `SelectCampo`, `Combobox`, `Autocomplete`, `Contrasena`, `Deslizador`, `EntradaFecha`, `EntradaRangoFechas`, `EntradaMonto`, `EntradaDecimal`, `ZonaArchivos`, `Buscador`, `StepperNumerico` |
-| `navegacion/` | `Tabs`, `Pasos` + `TarjetaPaso`, `PanelLateral`, `Acordeon`, `MenuAcciones` (⋯; una acción deshabilitada explica el porqué con `ayuda`, texto visible bajo el ítem: un `title` no llega a un ítem deshabilitado —sin puntero— ni al móvil), `DialogoConfirmacion`, `Paleta` (⌘K), `TabsRuta` (pestañas que son rutas: enlaces con `aria-current`, ver §8b) |
+| `navegacion/` | `Tabs`, `Pasos` + `TarjetaPaso`, `PanelLateral`, `Acordeon`, `Colapsable`, `MenuAcciones` (⋯; una acción deshabilitada explica el porqué con `ayuda`, texto visible bajo el ítem: un `title` no llega a un ítem deshabilitado —sin puntero— ni al móvil), `DialogoConfirmacion`, `Paleta` (⌘K), `TabsRuta` (pestañas que son rutas: enlaces con `aria-current`, ver §8b) |
 | `datos/` | `TablaDatos<T>`, `TablaListado<T>` (buscador, columnas visibles recordadas, CSV e impresión; tarjetas en móvil, `anchoMinimo`, `pie`, `filaActiva`), `Timeline`, `ListaDatos`, `Kpi` + `Sparkline`, `GraficoBarras`, `GraficoLineas` |
 
 Los gráficos usan `--chart-1..5` (ver «Gráficos» más abajo); en oscuro los pasos semánticos son `#27a070 #bf8a26 #dc4a68 #3a88c6`, validados para daltonismo y contraste, y `--chart-1` es el `acento-2` de la paleta.
@@ -618,7 +618,7 @@ El movimiento confirma una acción, muestra un cambio de estado o introduce cont
 | Duraciones | `duration-(--duracion-rapida)` 120 ms · `media` 200 ms · `lenta` 320 ms | `DURACION.rapida/media/lenta` (+ `trazo` 0.6 s, `contador` 0.8 s) |
 | Resortes | — | `RESORTE` (indicadores) y `RESORTE_SUAVE` (valores), ambos con ζ ≥ 1: sin rebote |
 
-**CSS:** `PRESION` (al pulsar, `scale-[0.98]`), `ENTRADA` + `pasoEntrada(i)` (fundido + 8 px, 240 ms, 40 ms por posición), `ANIMACION_POPUP` y las transiciones de diálogo, sheet, drawer, popover, menú, select, combobox, hover-card, tooltip, acordeón y toasts. El indicador de `Tabs` lo posiciona base-ui (`Tabs.Indicator`, variables `--active-tab-*`) y lo desliza una transición CSS.
+**CSS:** `PRESION` (al pulsar, `scale-[0.98]`), `ENTRADA` + `pasoEntrada(i)` (fundido + 8 px, 240 ms, 40 ms por posición), `ANIMACION_POPUP` y las transiciones de diálogo, sheet, drawer, popover, menú, select, combobox, hover-card, tooltip, acordeón, colapsable y toasts. El indicador de `Tabs` lo posiciona base-ui (`Tabs.Indicator`, variables `--active-tab-*`) y lo desliza una transición CSS.
 
 **Motion** (`ProveedorMovimiento`, ya incluido en `Providers`, aporta `layoutId` y «reducir movimiento». Cada componente animado se envuelve además en `MovimientoLocal`, que carga las animaciones básicas: sin él, un `m.*` fuera de un `LazyMotion` se quedaría congelado en su estado inicial, con gráficos en blanco o una barra masiva que no aparece):
 
@@ -746,6 +746,15 @@ Las dos son controladas: para vaciar desde fuera algo a medias (cuando `valor` y
 **Accesibilidad de la tira sola.** Sin `controla` las pestañas no declaran `aria-controls`. Si el contenido es una región de la app, dale `role="tabpanel"`, un `id` y `aria-labelledby` (o `aria-label`), y pasa ese `id` en `controla`: `<Tabs items={…} valor={v} onCambio={setV} controla="vista" />` + `<div role="tabpanel" id="vista" aria-label="Documentos">…</div>`. `controla` se ignora cuando hay `children` o `paneles`.
 
 **Cuál usar.** Si la tira solo filtra la misma lista (no cambia de contenido, solo de criterio), usa `GrupoBotones` (toggle group). Si las pestañas son rutas, usa `TabsRuta` (en desarrollo). `Tabs` es para contenido que cambia por pestaña.
+
+### Colapsable (`navegacion/colapsable`)
+`Colapsable({ titulo, children, abierto?, defaultAbierto?, onCambio?, className? })`: un bloque plegable suelto con su propio disparador, para lo secundario de una pantalla («Más filtros», «Datos adicionales del comprobante», «Detalle técnico»). Para varias secciones relacionadas en una misma tarjeta, `Acordeon`; para grupos del menú lateral, `GrupoNav colapsable` (§6).
+- **Controlado o no:** `defaultAbierto` (cerrado por defecto) o `abierto` + `onCambio(abierto)`.
+- **Disparador:** botón de texto `h-control` con caret que gira al abrir; `titulo` va en una línea y se recorta si no cabe. No es un encabezado: si la sección necesita uno en el esquema de la página, ponlo fuera.
+- **El contenido sigue montado al cerrar** (`hidden`: fuera del orden de tabulación y del árbol de accesibilidad): lo escrito en sus campos no se pierde y se envía con el formulario. Un campo con error dentro de un bloque cerrado no se ve: ábrelo (modo controlado) al mostrar el error. Si el contenido es caro de montar, renderízalo tú según `abierto`.
+- **Foco al cerrar:** si en modo controlado se cierra con el foco dentro (un «Aplicar filtros» del propio bloque, o un cierre desde fuera), el foco vuelve al disparador en vez de caer a `<body>`.
+- **Movimiento:** la altura y el caret se animan solo con `motion-safe:`, con `--duracion-media` como `Acordeon` y `ease-salida`.
+- **Accesibilidad** (base-ui `Collapsible`): el botón lleva `aria-expanded` y, abierto, `aria-controls` hacia el panel.
 
 ### Tarjetas de métrica
 
