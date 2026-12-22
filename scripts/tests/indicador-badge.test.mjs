@@ -164,3 +164,18 @@ test("Avatar: solo aparecer o quitar el estado cambia la raíz (y remonta); camb
   assert.equal(raiz(undefined).type, conEstado[0].props.children[0].type);
   assert.notEqual(raiz(undefined).type, "span");
 });
+
+// Escrita a mano y no importada: quitar un rol del componente tiene que poner la suite en rojo.
+const ROLES = ["button", "link", "img", "menuitem", "menuitemcheckbox", "menuitemradio", "tab", "checkbox", "radio", "switch", "option", "combobox", "textbox", "searchbox", "slider", "spinbutton", "treeitem", "gridcell"];
+
+test("cada rol que admite nombre suma la cifra al nombre", () => {
+  for (const role of ROLES) assert.match(pintar({ cuenta: 3 }, h("div", { role })), / aria-labelledby="/, role);
+});
+
+test("un rol que no admite nombre deja la cifra como texto legible", () => {
+  for (const role of ["generic", "presentation", "none", "paragraph", "code", "strong"]) {
+    const html = pintar({ cuenta: 3 }, h("div", { role }));
+    assert.doesNotMatch(html, /aria-labelledby/, role);
+    assert.match(html, /class="sr-only">3 novedades</, role);
+  }
+});
