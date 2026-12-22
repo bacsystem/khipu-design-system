@@ -1,0 +1,116 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createElement as h } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { cargarTsx } from "./cargar-tsx.mjs";
+
+const { IndicadorBadge } = await cargarTsx("components/ui/indicador-badge");
+const { Avatar } = await cargarTsx("components/ui/avatar");
+
+const pintar = (props, hijo = h("svg", { "aria-hidden": true })) => renderToStaticMarkup(h(IndicadorBadge, props, hijo));
+const marca = (html) => html.match(/<span aria-hidden="true" data-slot="indicador-badge-marca" class="([^"]*)">([^<]*)<\/span>/);
+const oculto = (html) => html.match(/<span id="([^"]+)"( hidden="")?(?: class="sr-only")?>([^<]*)<\/span>/);
+
+test("el contador se ve, es decorativo y su texto dice la cifra", () => {
+  const html = pintar({ cuenta: 3 });
+  assert.equal(marca(html)[2], "3");
+  assert.equal(oculto(html)[3], "3 novedades");
+  assert.match(html, /class="sr-only">3 novedades/);
+  assert.equal(oculto(pintar({ cuenta: 1 }))[3], "1 novedad");
+});
+
+test("por encima del máximo se ve «99+» y el texto conserva la cifra real", () => {
+  assert.equal(marca(pintar({ cuenta: 99 }))[2], "99");
+  assert.equal(marca(pintar({ cuenta: 100 }))[2], "99+");
+  assert.equal(oculto(pintar({ cuenta: 150 }))[3], "150 novedades");
+  assert.equal(marca(pintar({ cuenta: 12, max: 9 }))[2], "9+");
+  assert.equal(marca(pintar({ cuenta: 12, max: 9.8 }))[2], "9+");
+  for (const max of [0, -5, Number.NaN, Number.POSITIVE_INFINITY]) assert.equal(marca(pintar({ cuenta: 120, max }))[2], "99+", `max ${max}`);
+});
+
+test("0, negativos, NaN, infinito y sin cuenta no pintan ni dicen nada", () => {
+  for (const cuenta of [0, -3, 0.9, -0.5, Number.NaN, Number.POSITIVE_INFINITY, undefined]) {
+    const html = pintar({ cuenta }, h("button", { "aria-label": "Avisos" }));
+    assert.equal(html, '<span data-slot="indicador-badge" class="relative inline-flex w-fit shrink-0"><button aria-label="Avisos"></button></span>', `cuenta ${cuenta}`);
+  }
+  assert.equal(marca(pintar({ cuenta: 2.9 }))[2], "2");
+});
+
+test("punto: sin cifra, con su texto, y gana al contador", () => {
+  const html = pintar({ punto: true });
+  assert.equal(marca(html)[2], "");
+  assert.ok(marca(html)[1].split(" ").includes("size-2.5"));
+  assert.equal(oculto(html)[3], "Con novedades");
+  assert.equal(marca(pintar({ punto: true, cuenta: 7 }))[2], "");
+  const visto = [];
+  pintar({ punto: true, cuenta: 7, etiqueta: (n) => (visto.push(n), "x") });
+  assert.deepEqual(visto, [undefined]);
+});
+
+test("etiqueta traduce el texto y vacía deja el indicador solo visual", () => {
+  assert.equal(oculto(pintar({ cuenta: 4, etiqueta: (n) => `${n} unread` }))[3], "4 unread");
+  const html = pintar({ cuenta: 4, etiqueta: () => "" }, h("button", { "aria-label": "Avisos, 4" }));
+  assert.equal(marca(html)[2], "4");
+  assert.doesNotMatch(html, /aria-labelledby|sr-only| id=/);
+});
+
+test("un control suma la cifra a su nombre y el texto no se lee dos veces", () => {
+  for (const hijo of [h("button", { "aria-label": "Avisos" }), h("a", null, "Avisos"), h("div", { href: "/a" }), h("div", { onClick() {} }), h("span", { "aria-label": "Avisos" })]) {
+    const html = pintar({ cuenta: 3 }, hijo);
+    const [, idTexto, hidden] = oculto(html);
+    const idHijo = html.match(/^<span[^>]*><\w+[^>]* id="([^"]+)"/)[1];
+    assert.notEqual(idHijo, idTexto);
+    assert.ok(html.includes(`aria-labelledby="${idHijo} ${idTexto}"`), html);
+    assert.equal(hidden, ' hidden=""');
+  }
+});
+
+test("un control conserva su id y su aria-labelledby", () => {
+  const conId = pintar({ cuenta: 3 }, h("button", { id: "campana" }));
+  assert.match(conId, new RegExp(`<button id="campana" aria-labelledby="campana ${oculto(conId)[1]}">`));
+  const conNombre = pintar({ cuenta: 3 }, h("button", { "aria-labelledby": "titulo" }));
+  assert.ok(conNombre.includes(`aria-labelledby="titulo ${oculto(conNombre)[1]}"`), conNombre);
+});
+
+test("un hijo sin nombre no se toca, salvo que nombrarHijo lo pida (y al revés)", () => {
+  const icono = pintar({ cuenta: 3 }, h("span", null, "AT"));
+  assert.match(icono, /<span>AT<\/span>/);
+  assert.equal(oculto(icono)[2], undefined);
+  assert.match(pintar({ cuenta: 3, nombrarHijo: true }, h("div", null)), /<div id="[^"]+" aria-labelledby=/);
+  assert.doesNotMatch(pintar({ cuenta: 3, nombrarHijo: false }, h("button", null)), /aria-labelledby/);
+  assert.match(pintar({ cuenta: 3 }, "texto suelto"), />texto suelto</);
+});
+
+test("cada tono usa su par pleno y error es el de por defecto", () => {
+  for (const [tono, par] of [
+    [undefined, ["bg-destructive", "text-destructive-foreground"]],
+    ["ok", ["bg-success-foreground", "text-success"]],
+    ["aviso", ["bg-warning-foreground", "text-warning"]],
+    ["info", ["bg-info-foreground", "text-info"]],
+    ["neutro", ["bg-foreground", "text-background"]],
+  ]) {
+    const clases = marca(pintar({ cuenta: 1, tono }))[1].split(" ");
+    for (const clase of [...par, "text-etiqueta"]) assert.ok(clases.includes(clase), `${tono}: falta ${clase}`);
+  }
+});
+
+test("Avatar sin estado no cambia: la raíz es el avatar", () => {
+  const html = renderToStaticMarkup(h(Avatar, { nombre: "Ana Torres" }));
+  assert.match(html, /^<span class="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full[^"]*"><span class="flex items-center justify-center">AT<\/span><\/span>$/);
+});
+
+test("Avatar con estado: punto decorativo, forma propia y texto traducible", () => {
+  for (const [estado, texto, clase] of [
+    ["en-linea", "En línea", "bg-success-foreground"],
+    ["ausente", "Ausente", "border-warning-foreground"],
+    ["ocupado", "Ocupado", "bg-destructive"],
+  ]) {
+    const html = renderToStaticMarkup(h(Avatar, { nombre: "Ana Torres", estado, tamano: "lg", className: "mi-clase" }));
+    const punto = html.match(new RegExp(`<span aria-hidden="true" data-estado="${estado}" class="([^"]*)"></span>`))[1].split(" ");
+    for (const c of [clase, "size-3"]) assert.ok(punto.includes(c), `${estado}: falta ${c}`);
+    assert.match(html, new RegExp(`<span class="sr-only">${texto}</span></span>$`));
+    assert.match(html, /^<span data-slot="avatar-con-estado" class="relative inline-flex shrink-0"><span class="[^"]*mi-clase"/);
+  }
+  const html = renderToStaticMarkup(h(Avatar, { nombre: "Ana", estado: "ocupado", textosEstado: { ocupado: "Busy" } }));
+  assert.match(html, /<span class="sr-only">Busy<\/span>/);
+});
