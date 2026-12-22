@@ -4,7 +4,7 @@ import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { cargarTsx } from "./cargar-tsx.mjs";
 
-const { opcionesElegidas, repartirChips, retrocederEnBuscador } = await cargarTsx("lib/seleccion-multiple");
+const { aceptaCambioMultiple, opcionesElegidas, repartirChips, retrocederEnBuscador } = await cargarTsx("lib/seleccion-multiple");
 const { Combobox } = await cargarTsx("components/formularios/combobox");
 const { SelectCampo } = await cargarTsx("components/formularios/select-campo");
 const { ChipQuitable } = await cargarTsx("components/formularios/chip-quitable");
@@ -55,6 +55,24 @@ test("retroceder: sin ocultos, con texto, con otra tecla o con un modificador no
   assert.deepEqual(retroceder(tecla({}, "a"), 1), nada);
   assert.deepEqual(retroceder(tecla({ key: "Delete" }), 1), nada);
   for (const m of ["ctrlKey", "metaKey", "altKey", "shiftKey"]) assert.deepEqual(retroceder(tecla({ [m]: true }), 1), nada, m);
+});
+
+const cambio = (reason) => {
+  const llamadas = [];
+  const aceptado = aceptaCambioMultiple({ reason, cancel: () => llamadas.push("cancel"), allowPropagation: () => llamadas.push("allowPropagation") });
+  return { aceptado, llamadas };
+};
+
+test("Escape no vacía la selección múltiple: se cancela y la tecla sigue (un diálogo se cierra)", () => {
+  assert.deepEqual(cambio("escape-key"), { aceptado: false, llamadas: ["cancel", "allowPropagation"] });
+});
+
+test("los demás cambios de la selección múltiple se aceptan sin tocarlos", () => {
+  for (const reason of ["item-press", "chip-remove-press", "none"]) assert.deepEqual(cambio(reason), { aceptado: true, llamadas: [] }, reason);
+});
+
+test("Combobox multiple: con un solo oculto, el texto por defecto va en singular", () => {
+  assert.match(combo({ valor: ["lim", "aqp", "cus"] }), /<span class="sr-only">1 más seleccionado<\/span>/);
 });
 
 test("Combobox multiple: pinta 2 chips y «+N» con los ocultos", () => {

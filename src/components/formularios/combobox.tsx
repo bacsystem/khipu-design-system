@@ -6,7 +6,7 @@ import type { ReactElement } from "react";
 import { useAtributosCampo } from "@/components/formularios/campo-contexto";
 import { ChipQuitable } from "@/components/formularios/chip-quitable";
 import { CAMPO, POPUP_LISTA } from "@/lib/estilos";
-import { opcionesElegidas, repartirChips, retrocederEnBuscador } from "@/lib/seleccion-multiple";
+import { aceptaCambioMultiple, opcionesElegidas, repartirChips, retrocederEnBuscador } from "@/lib/seleccion-multiple";
 import { cn } from "@/lib/utils";
 
 export type ItemCombobox = { value: string; label: string; detalle?: string };
@@ -41,7 +41,7 @@ type PropsMultiple = PropsComunes & {
   maxChipsVisibles?: number;
   /** Texto de los que no caben (por defecto «+3»). */
   textoMas?: (cantidad: number) => string;
-  /** Lo que un lector de pantalla oye en lugar de «+3» (por defecto «3 más seleccionados»). */
+  /** Lo que un lector de pantalla oye en lugar de «+3» (por defecto «3 más seleccionados», «1 más seleccionado»). */
   etiquetaMas?: (cantidad: number) => string;
   /** Nombre accesible del botón que quita un chip (por defecto «Quitar Lima»). */
   etiquetaQuitar?: (label: string) => string;
@@ -59,6 +59,7 @@ const BOTON_ABRIR = "absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 tex
  * Selector con búsqueda (clientes, productos, catálogos largos). Filtra por etiqueta mientras se escribe.
  * Con `multiple`, `valor` es `string[]`: los elegidos se ven como chips (los primeros `maxChipsVisibles` y luego «+N»), la lista sigue abierta al
  * elegir sin filtrar y Retroceso con el buscador vacío quita el último.
+ * Escape cierra la lista y, ya cerrada, no vacía la selección.
  */
 export function Combobox(props: PropsMultiple): ReactElement;
 export function Combobox(props: PropsSimple): ReactElement;
@@ -106,7 +107,7 @@ export function Combobox(props: PropsSimple | PropsMultiple) {
       onCambio,
       maxChipsVisibles = 2,
       textoMas = (n: number) => `+${n}`,
-      etiquetaMas = (n: number) => `${n} más seleccionados`,
+      etiquetaMas = (n: number) => `${n} más ${n === 1 ? "seleccionado" : "seleccionados"}`,
       etiquetaQuitar = (label: string) => `Quitar ${label}`,
       etiquetaSeleccion = "Seleccionados",
     } = props;
@@ -117,7 +118,9 @@ export function Combobox(props: PropsSimple | PropsMultiple) {
         {...comunes}
         multiple
         value={elegidos}
-        onValueChange={(v: ItemCombobox[]) => onCambio?.(v.map((i) => i.value))}
+        onValueChange={(v: ItemCombobox[], detalles) => {
+          if (aceptaCambioMultiple(detalles)) onCambio?.(v.map((i) => i.value));
+        }}
         isItemEqualToValue={(item: ItemCombobox, elegido: ItemCombobox) => item.value === elegido.value}
       >
         <ComboboxPrimitive.InputGroup className={cn(CAMPO, CAJA_MULTIPLE, className)}>

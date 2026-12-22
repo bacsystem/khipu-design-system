@@ -38,3 +38,14 @@ export function retrocederEnBuscador(tecla: TeclaBuscador, valores: readonly str
   tecla.preventBaseUIHandler();
   onCambio?.(valores.slice(0, -1));
 }
+
+/**
+ * Si un cambio de base-ui en la selección múltiple se acepta. Con la lista cerrada, Escape mandaría `[]`: un gesto de «cerrar» no vacía todo lo elegido.
+ * Al rechazarlo se cancela y se deja seguir la tecla, para que un diálogo que contiene el campo se cierre con ese mismo Escape.
+ */
+export function aceptaCambioMultiple(detalles: { reason: string; cancel: () => void; allowPropagation: () => void }): boolean {
+  if (detalles.reason !== "escape-key") return true;
+  detalles.cancel();
+  detalles.allowPropagation();
+  return false;
+}
