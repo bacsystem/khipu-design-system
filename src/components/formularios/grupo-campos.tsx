@@ -31,7 +31,7 @@ export function GrupoCampos({
   return (
     <Fieldset.Root id={id} aria-labelledby={idLeyenda} aria-describedby={idDescripcion} className={cn("col-span-full grid min-w-0 gap-3", className)}>
       <div className="grid gap-0.5 border-b border-border/60 pb-2">
-        <Fieldset.Legend id={idLeyenda} className="text-titulo font-semibold text-foreground">
+        <Fieldset.Legend id={idLeyenda} className="text-titulo text-foreground">
           {leyenda}
         </Fieldset.Legend>
         {descripcion ? (

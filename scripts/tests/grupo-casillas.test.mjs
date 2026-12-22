@@ -79,6 +79,17 @@ test("GrupoCasillas: el fieldset se nombra por su leyenda ya en el HTML del serv
   assert.match(html, new RegExp(`<div[^>]*id="${idLeyenda}"[^>]*>Permisos</div>`));
 });
 
+test("GrupoCasillas: junto a un grupo más alto no reparte la altura sobrante entre sus filas", () => {
+  const fieldset = pintar(GrupoCasillas, { leyenda: "P", opciones }).match(/<fieldset[^>]*>/)[0];
+  assert.match(atributo(fieldset, "class"), /(^| )content-start( |$)/);
+});
+
+test("GrupoCampos: el título pesa lo que dice el token text-titulo, como CabeceraSeccion", () => {
+  const leyenda = pintar(GrupoCampos, { leyenda: "Cliente" }, "x").match(/<div([^>]*)>Cliente<\/div>/)[1];
+  assert.match(atributo(leyenda, "class"), /(^| )text-titulo( |$)/);
+  assert.doesNotMatch(atributo(leyenda, "class"), /(^| )font-/);
+});
+
 test("GrupoCasillas: el padre refleja nada, parcial y todas; sin seleccionarTodos no existe", () => {
   const estados = (valor) => casillas(pintar(GrupoCasillas, { leyenda: "P", opciones, valor, seleccionarTodos: true })).map((c) => c.estado);
   assert.deepEqual(estados([]), ["false", "false", "false", "false"]);

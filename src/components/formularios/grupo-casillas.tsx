@@ -56,7 +56,7 @@ export function GrupoCasillas<T extends string>({
   const idError = error ? `${id}-error` : undefined;
   const idAyuda = !error && ayuda ? `${id}-ayuda` : undefined;
   return (
-    <Fieldset.Root id={id} aria-labelledby={idLeyenda} aria-describedby={unirIds(idError, idAyuda)} className={cn("grid min-w-0 gap-2", className)}>
+    <Fieldset.Root id={id} aria-labelledby={idLeyenda} aria-describedby={unirIds(idError, idAyuda)} className={cn("grid min-w-0 content-start gap-2", className)}>
       <Fieldset.Legend id={idLeyenda} className={ETIQUETA_CAMPO}>
         {leyenda}
       </Fieldset.Legend>
