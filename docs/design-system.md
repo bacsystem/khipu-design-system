@@ -741,7 +741,7 @@ Para elegir varios de un catálogo local (estados, sucursales, series), con `mul
 
 - **Cuál usar:** `SelectCampo` para pocas opciones conocidas; el campo solo resume («3 seleccionados», `textoResumen`). `Combobox` para catálogos en los que conviene escribir para buscar y ver qué va elegido.
 - **Chips:** el campo mide siempre una línea (`h-control`). Pinta los primeros `maxChipsVisibles` (2) y luego «+N» (`textoMas`; `etiquetaMas` es lo que oye un lector de pantalla). No mide cuántos caben, para no mover el layout; las etiquetas largas se cortan con «…».
-- **Teclado:** Retroceso con el buscador vacío quita el último elegido, también si está tras «+N»; ← entra a los chips visibles (Retroceso o Supr quitan el enfocado). Escape cierra la lista; con ella cerrada no toca la selección (en el modo simple sí borra el valor, como siempre).
+- **Teclado:** Retroceso con el buscador vacío quita el último elegido, también si está tras «+N»; ← entra a los chips visibles (Retroceso o Supr quitan el enfocado). Escape cierra la lista; con ella cerrada no toca la selección y la tecla llega al contenedor (por ejemplo, cierra un `Dialog`). En el modo simple es distinto, como siempre: si hay valor, ese Escape lo borra y no sigue.
 - **Textos:** `etiquetaQuitar`, `etiquetaSeleccion`, `textoMas`, `etiquetaMas` y `textoResumen`, con valor por defecto en español.
 - Un valor que no está en `items` (catálogo aún sin cargar) se muestra en el `Combobox` con el propio valor y no se pierde al cambiar la selección.
 - `ChipQuitable` es la pieza del chip, para usarla suelta; el `Chip` de `patrones/pill-estado` es el informativo, que no se quita.
