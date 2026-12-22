@@ -830,6 +830,17 @@ Props nuevas, todas opcionales: `icono`, `tono` (`ok | aviso | error | neutro | 
 - **COOP de la app:** si envía `Cross-Origin-Opener-Policy`, que sea `same-origin-allow-popups` en las páginas con el botón. El botón no usa FedCM (`use_fedcm_for_button`), así que Google responde desde una ventana emergente; con `same-origin` la ventana queda en blanco y `onCredencial` nunca se llama.
 - La lógica sin React (`crearCargadorGoogle`, `montarBotonGoogle`, `intentarBotonGoogle`, `anchoBotonGoogle`) vive en `lib/google-identidad`, con tipos locales para no chocar con `@types/google.accounts`.
 
+### Indicador superpuesto y estado del avatar (`ui/indicador-badge`, `ui/avatar`)
+
+`IndicadorBadge` envuelve un icono, un botón o un avatar y pone en su esquina superior derecha un contador (`cuenta`) o un punto (`punto`). `Badge` (`ui/badge`) sigue siendo la etiqueta en línea.
+
+- **Contador:** se pinta desde 1. `0`, negativos, `NaN`, infinitos y `undefined` (todavía cargando) no pintan nada; los decimales se truncan. Por encima de `max` (99) se ve «99+». El contenedor y el hijo se conservan cuando la cifra aparece o desaparece: no se pierde el foco.
+- **Tonos:** `error` (por defecto), `ok`, `aviso`, `info`, `neutro`, con los pares plenos de `Chip solido` (§13), medidos por `check:contraste`. Un anillo `ring-card` lo separa del hijo.
+- **Nombre accesible:** la marca es `aria-hidden`; el texto es `etiqueta(cuenta)` (por defecto «1 novedad», «3 novedades»; con `punto`, «Con novedades») y lleva la cifra real, no «99+». Si el hijo es un control o tiene nombre (`button`, `a`, `href`, `onClick`, `aria-label`) se suma a su nombre con `aria-labelledby`: «Notificaciones 3 sin leer». Si no, se lee a continuación. `nombrarHijo` lo fuerza (un `<Button type="submit">` no se reconoce solo). `etiqueta={() => ""}` cuando el hijo ya lo dice.
+- **Recorte:** sobresale de la caja del hijo; un contenedor con `overflow-hidden` o con desplazamiento lo corta si no le deja margen.
+
+**`Avatar estado`** (`en-linea`, `ausente`, `ocupado`): punto abajo a la derecha que se distingue por color y por forma (pleno, anillo hueco, barra), con su texto para el lector de pantalla, traducible en `textosEstado`. Sin `estado` el avatar no cambia. Un control con `aria-label` que envuelva al avatar tapa ese texto: inclúyelo en la etiqueta.
+
 ### Pendientes
 
 Lo pendiente vive en los issues, no en esta lista: el catálogo de v1.0 está en el milestone [«v1.0 — catálogo completo»](https://github.com/bacsystem/khipu-design-system/milestone/1) y el resto en los [issues abiertos](https://github.com/bacsystem/khipu-design-system/issues). Por ejemplo, el nombre repetido `movimiento` en el registro de la CLI es [#135](https://github.com/bacsystem/khipu-design-system/issues/135) y la cuenta de `NumeroAnimado` al cambiar `valor` es [#136](https://github.com/bacsystem/khipu-design-system/issues/136). Las apps que usan el DS adoptan los cambios al subir de versión, con las notas de cada release.
