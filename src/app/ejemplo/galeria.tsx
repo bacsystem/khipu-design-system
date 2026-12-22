@@ -528,7 +528,7 @@ export function Galeria() {
             leyenda="Columnas a exportar"
             nombre="columnas"
             defaultValor={["fecha", "total"]}
-            ayuda="«Fecha» siempre se exporta."
+            ayuda="«Fecha» va siempre en la exportación."
             opciones={[
               { valor: "fecha", etiqueta: "Fecha", disabled: true },
               { valor: "cliente", etiqueta: "Cliente" },

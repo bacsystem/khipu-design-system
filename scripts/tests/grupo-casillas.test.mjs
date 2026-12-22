@@ -113,6 +113,8 @@ test("GrupoCasillas: cada etiqueta apunta a su input", () => {
 test("GrupoCasillas: disabled alcanza a todas; con todas las opciones fijas el padre también", () => {
   const de = (props) => casillas(pintar(GrupoCasillas, { leyenda: "P", opciones, seleccionarTodos: true, ...props })).map((c) => c.deshabilitada);
   assert.deepEqual(de({ disabled: true }), [true, true, true, true]);
+  const atenuadas = pintar(GrupoCasillas, { leyenda: "P", opciones, seleccionarTodos: true, disabled: true }).match(/<label [^>]*opacity-60/g);
+  assert.equal(atenuadas?.length, 4, "las etiquetas también se atenúan");
   assert.deepEqual(de({ opciones: conFijas }), [false, true, false, true]);
   assert.deepEqual(de({ opciones: opciones.map((o) => ({ ...o, disabled: true })) }), [true, true, true, true]);
 });

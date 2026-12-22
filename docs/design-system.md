@@ -836,7 +836,7 @@ Props nuevas, todas opcionales: `icono`, `tono` (`ok | aviso | error | neutro | 
 - **`GrupoCasillas`:** varias casillas bajo una leyenda, con el valor como `string[]` (permisos, roles, columnas a exportar). `valor` + `onCambio` o `defaultValor`; `onCambio` entrega la selección en el orden de `opciones` y conserva los valores que no están en ellas.
   - **`seleccionarTodos`:** casilla padre (`textoSeleccionarTodos`). Indeterminada con una selección parcial; al pulsarla marca todas las habilitadas o, si ya lo están, las desmarca. Las deshabilitadas no cambian: si una queda sin marcar, el padre sigue en parcial.
   - **`ayuda` / `error`:** como en `Campo`, se muestra uno de los dos. Con `error` las casillas llevan `aria-invalid` y el mensaje se anuncia.
-  - **`nombre`:** un `<form>` nativo envía `nombre=valor` por cada marcada; la casilla padre no se envía. Sin control, `form.reset()` no restaura la selección: remonta con `key`.
+  - **`nombre`:** un `<form>` nativo envía `nombre=valor` por cada marcada; la casilla padre no se envía, ni las deshabilitadas (como en HTML). Sin control, `form.reset()` no restaura la selección: remonta con `key`.
   - No va dentro de un `Campo` (que etiqueta un solo control): la leyenda es su etiqueta.
 - **`GrupoCampos`:** `fieldset` nombrado por su `leyenda`, con `descripcion` y los campos en rejilla (`columnas`, 2 por defecto). El título es el de una cabecera de sección (§11). Dentro de `Formulario` ocupa todo el ancho. No tiene `disabled`: las casillas e interruptores del kit no heredan el de un `fieldset`.
 - **Teclado:** Tab recorre las casillas una a una y Espacio marca o desmarca.
