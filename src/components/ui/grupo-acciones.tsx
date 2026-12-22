@@ -1,17 +1,18 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
-// Los selectores saltan los `span[data-base-ui-focus-guard]` que base-ui mete alrededor de un disparador mientras su menú o
-// popover está abierto: sin eso el botón dejaría de ser «el primero» o «el último» y cambiaría de forma al abrirlo.
-// Van escritos enteros (sin concatenar) para que Tailwind los encuentre al escanear.
+// Con un menú o popover abierto, base-ui mete junto al disparador `span` invisibles: guardas de foco
+// (`data-base-ui-focus-guard`) y el ancla del portal (`aria-owns`). Los selectores los saltan: sin eso el botón dejaría de
+// ser «el primero» o «el último» y cambiaría de forma al abrirlo. Van escritos enteros (sin concatenar) para que Tailwind
+// los encuentre al escanear.
 const BASE =
-  "inline-flex w-fit [&>:not([data-base-ui-focus-guard])]:rounded-none [&>:focus-visible]:relative [&>:focus-visible]:z-10 [&>:active]:scale-none!";
+  "inline-flex w-fit [&>:not([data-base-ui-focus-guard],[aria-owns])]:rounded-none [&>:focus-visible]:relative [&>:focus-visible]:z-10 [&>:active]:scale-none!";
 
 const ORIENTACION = {
   horizontal:
-    "flex-row items-center [&>:not([data-base-ui-focus-guard]):not(:not([data-base-ui-focus-guard])~*)]:rounded-l-full [&>:not([data-base-ui-focus-guard]):not(:has(~:not([data-base-ui-focus-guard])))]:rounded-r-full [&>:not([data-base-ui-focus-guard])~:not([data-base-ui-focus-guard])]:-ml-px",
+    "flex-row items-center [&>:not([data-base-ui-focus-guard],[aria-owns]):not(:not([data-base-ui-focus-guard],[aria-owns])~*)]:rounded-l-full [&>:not([data-base-ui-focus-guard],[aria-owns]):not(:has(~:not([data-base-ui-focus-guard],[aria-owns])))]:rounded-r-full [&>:not([data-base-ui-focus-guard],[aria-owns])~:not([data-base-ui-focus-guard],[aria-owns])]:-ml-px",
   vertical:
-    "flex-col items-stretch [&>:not([data-base-ui-focus-guard]):not(:not([data-base-ui-focus-guard])~*)]:rounded-t-lg [&>:not([data-base-ui-focus-guard]):not(:has(~:not([data-base-ui-focus-guard])))]:rounded-b-lg [&>:not([data-base-ui-focus-guard])~:not([data-base-ui-focus-guard])]:-mt-px",
+    "flex-col items-stretch [&>:not([data-base-ui-focus-guard],[aria-owns]):not(:not([data-base-ui-focus-guard],[aria-owns])~*)]:rounded-t-lg [&>:not([data-base-ui-focus-guard],[aria-owns]):not(:has(~:not([data-base-ui-focus-guard],[aria-owns])))]:rounded-b-lg [&>:not([data-base-ui-focus-guard],[aria-owns])~:not([data-base-ui-focus-guard],[aria-owns])]:-mt-px",
 } as const;
 
 /**

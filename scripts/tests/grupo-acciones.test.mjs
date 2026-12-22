@@ -9,7 +9,8 @@ const { BotonDividido } = await cargarTsx("components/ui/boton-dividido");
 
 const botones = (html) => html.match(/<button[^>]*>/g) ?? [];
 const clases = (html) => html.match(/^<div[^>]*class="([^"]*)"/)[1].replaceAll("&amp;", "&").replaceAll("&gt;", ">").split(" ");
-const GUARDA = "[data-base-ui-focus-guard]";
+// Los `span` invisibles que base-ui añade con un menú abierto (guardas de foco y ancla del portal) no cuentan como botones.
+const GUARDA = "[data-base-ui-focus-guard],[aria-owns]";
 
 test("GrupoAcciones es un grupo con nombre y con el data-slot que espera Button", () => {
   const html = renderToStaticMarkup(h(GrupoAcciones, { etiqueta: "Navegar por meses" }, h("button", null, "Hoy")));
