@@ -27,7 +27,7 @@ test("GrupoAcciones une los bordes y redondea solo los extremos, en cada orienta
     ["vertical", ["flex-col", `${primero}:rounded-t-lg`, `${ultimo}:rounded-b-lg`, `${siguientes}:-mt-px`], ["flex-row", `${siguientes}:-ml-px`]],
   ]) {
     const c = clases(renderToStaticMarkup(h(GrupoAcciones, { orientacion })));
-    for (const clase of [...esperadas, `[&>:not(${GUARDA})]:rounded-none`]) assert.ok(c.includes(clase), `${orientacion}: falta ${clase}`);
+    for (const clase of [...esperadas, `[&>:not(${GUARDA})]:rounded-none`, "[&>:active]:scale-none!"]) assert.ok(c.includes(clase), `${orientacion}: falta ${clase}`);
     for (const clase of ajenas) assert.ok(!c.includes(clase), `${orientacion}: sobra ${clase}`);
   }
 });
@@ -64,9 +64,16 @@ test("BotonDividido: disabled bloquea los dos botones", () => {
   for (const b of bloqueados) assert.match(b, / disabled=""/);
 });
 
-test("BotonDividido pone los ítems de `menu` dentro del contenido del menú", () => {
+test("BotonDividido pone los ítems de `menu` en un menú que abre abajo, alineado a la derecha", () => {
   const menu = h("span", null, "Guardar borrador");
-  const contiene = (nodo) =>
-    Array.isArray(nodo) ? nodo.some(contiene) : nodo === menu || Boolean(nodo?.props && contiene(nodo.props.children));
-  assert.ok(contiene(BotonDividido({ menu, children: "Emitir" })));
+  // El contenido del menú va en un portal y no sale en el render a texto: se recorre el árbol de elementos.
+  const buscar = (nodo) => {
+    if (Array.isArray(nodo)) return nodo.map(buscar).find(Boolean);
+    if (nodo?.props?.children === menu) return nodo;
+    return nodo?.props ? buscar(nodo.props.children) : undefined;
+  };
+  const contenido = buscar(BotonDividido({ menu, children: "Emitir" }));
+  assert.ok(contenido, "los ítems no llegan al menú");
+  assert.equal(contenido.props.side, "bottom");
+  assert.equal(contenido.props.align, "end");
 });

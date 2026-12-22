@@ -214,9 +214,11 @@ export function Galeria() {
         </div>
       </section>
 
-      {/* ── Feedback ─────────────────────────────────────────────── */}
-      <DemoAcciones className={SECCION} style={pasoEntrada(5)} />
+      {/* ── Acciones agrupadas ──────────────────────────────────── */}
+      {/* Paso 5.5: entra entre las dos vecinas sin renumerar el resto. */}
+      <DemoAcciones className={SECCION} style={pasoEntrada(5.5)} />
 
+      {/* ── Feedback ─────────────────────────────────────────────── */}
       <section className={SECCION} style={pasoEntrada(6)}>
         <CabeceraSeccion icon={BellIcon} titulo="Feedback" subtitulo="toast · tooltip · alerta · skeleton · estado vacío · progreso · spinner · banner" conBorde={false} className="px-0 py-0" />
         {bannerVisible ? (
