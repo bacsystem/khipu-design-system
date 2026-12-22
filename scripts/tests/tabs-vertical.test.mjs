@@ -27,6 +27,13 @@ test("vertical: la lista declara aria-orientation y el indicador es lateral", ()
   }
 });
 
+test("vertical: la deshabilitada se atenúa (base-ui no pone `disabled`) y el contador no se parte", () => {
+  const salida = renderToStaticMarkup(h(Tabs, { items: [...items, { id: "x", etiqueta: "Extra", disabled: true }], orientacion: "vertical" }));
+  assert.match(salida, /data-disabled=""/);
+  for (const tab of clases(salida, "tab")) assert.ok(tab.includes("data-disabled:opacity-50") && tab.includes("data-disabled:cursor-not-allowed") && tab.includes("data-disabled:hover:text-muted-foreground!"));
+  assert.match(salida, /<span class="[^"]*ml-auto shrink-0 whitespace-nowrap[^"]*">2</);
+});
+
 test("vertical: estilo=segmentado no cambia nada (la lista es siempre la de línea)", () => {
   assert.equal(pintar({ orientacion: "vertical", estilo: "segmentado" }), pintar({ orientacion: "vertical" }));
 });
@@ -34,7 +41,7 @@ test("vertical: estilo=segmentado no cambia nada (la lista es siempre la de lín
 test("vertical con paneles: dos columnas solo por ancho del contenedor; por debajo, lista arriba", () => {
   const salida = pintar({ orientacion: "vertical" });
   assert.match(salida, /^<div[^>]*class="[^"]*@container\/tabs w-full/);
-  assert.match(salida, /grid-cols-\[minmax\(0,1fr\)\][^"]*@xl\/tabs:grid-cols-\[12rem_minmax\(0,1fr\)\]/);
+  assert.match(salida, /grid-cols-\[minmax\(0,1fr\)\][^"]*@xl\/tabs:grid-cols-\[14rem_minmax\(0,1fr\)\]/);
   const [panel] = clases(salida, "tabpanel");
   for (const clase of ["min-w-0", "pt-4", "@xl/tabs:pt-0", "@xl/tabs:col-start-2", "focus-visible:ring-2"]) assert.ok(panel.includes(clase), clase);
 });

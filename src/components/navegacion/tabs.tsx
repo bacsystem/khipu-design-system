@@ -33,14 +33,15 @@ const INDICADOR_BASE =
 const PESTANAS_LINEA = `flex items-center gap-4 shadow-[inset_0_-1px_0_var(--color-border)] ${DESPLAZABLE_X}`;
 
 // Vertical: la línea de base pasa a la izquierda (sombra interior) y el indicador es una barra lateral que se desliza en alto. La pestaña parte la etiqueta larga en
-// vez de recortarla (`min-h-10` y no la `h-10` fija de la fila), y el contador va al final.
+// vez de recortarla (`min-h-10` y no la `h-10` fija de la fila), y el contador va al final. base-ui deja la pestaña deshabilitada enfocable (`data-disabled` y
+// `aria-disabled`, sin `disabled`), así que las clases `disabled:` de la receta no la alcanzan.
 const LISTA_VERTICAL = "flex flex-col items-stretch shadow-[inset_1px_0_0_var(--color-border)]";
-const PESTANA_VERTICAL = cn(PESTANA_LINEA, "h-auto min-h-10 w-full px-3 py-2 text-left whitespace-normal wrap-anywhere");
+const PESTANA_VERTICAL = cn(PESTANA_LINEA, "h-auto min-h-10 w-full px-3 py-2 text-left whitespace-normal wrap-anywhere data-disabled:cursor-not-allowed data-disabled:opacity-50 data-disabled:hover:text-muted-foreground!");
 const INDICADOR_VERTICAL =
   "absolute -z-10 top-(--active-tab-top) left-0 h-(--active-tab-height) w-0.5 rounded-full bg-foreground ease-salida motion-safe:transition-[top,height] motion-safe:duration-(--duracion-media)";
 // Disposición vertical con paneles. Por el ancho del propio componente y no de la ventana (hay un sidebar al lado): desde 36rem, lista a la izquierda y panel a la
 // derecha; por debajo, la lista (todavía vertical, con las mismas flechas) a todo el ancho y el panel debajo. Las clases del contenedor van en un hijo del Root.
-const REJILLA_VERTICAL = "grid grid-cols-[minmax(0,1fr)] items-start @xl/tabs:grid-cols-[12rem_minmax(0,1fr)] @xl/tabs:gap-x-6";
+const REJILLA_VERTICAL = "grid grid-cols-[minmax(0,1fr)] items-start @xl/tabs:grid-cols-[14rem_minmax(0,1fr)] @xl/tabs:gap-x-6";
 const PANEL_VERTICAL = cn("min-w-0 rounded-md pt-4 @xl/tabs:col-start-2 @xl/tabs:row-start-1 @xl/tabs:pt-0", FOCO);
 
 const INDICADOR = {
@@ -106,7 +107,7 @@ export function Tabs<T extends string>({
       {items.map((t) => (
         <TabsPrimitive.Tab key={t.id} value={t.id} disabled={t.disabled} {...(!conPaneles && controla ? { "aria-controls": controla } : {})} className={vertical ? PESTANA_VERTICAL : estilo === "linea" ? PESTANA_LINEA : SEGMENTO_BASE}>
           {t.etiqueta}
-          {t.contador != null ? <span className={cn(CONTADOR_PESTANA, colorContadorPestana(t.tonoContador, CONTADOR_NEUTRO), vertical && "ml-auto")}>{t.contador}</span> : null}
+          {t.contador != null ? <span className={cn(CONTADOR_PESTANA, colorContadorPestana(t.tonoContador, CONTADOR_NEUTRO), vertical && "ml-auto shrink-0 whitespace-nowrap")}>{t.contador}</span> : null}
         </TabsPrimitive.Tab>
       ))}
       <TabsPrimitive.Indicator className={vertical ? INDICADOR_VERTICAL : INDICADOR[estilo]} />
