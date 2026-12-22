@@ -2,14 +2,16 @@
 
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
-import { CheckIcon } from "@phosphor-icons/react";
+import { CheckIcon, MinusIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { useAtributosCampo } from "@/components/formularios/campo-contexto";
 import { cn } from "@/lib/utils";
 
 /**
  * Checkbox con etiqueta y descripción opcional. `invalido` y `describidoPor` (el id del error; dentro de un `Campo` con el mismo `id` se enlazan solos) para una casilla obligatoria de un formulario (p. ej. aceptar
- * los términos); `name` y `required` para que un `<form>` nativo la envíe y la exija.
+ * los términos); `name` y `required` para que un `<form>` nativo la envíe y la exija, con `value` como lo que envía (sin él, «on»).
+ * `indeterminado` pinta un guion y se anuncia como «parcial» (`aria-checked="mixed"`), sin importar `checked`; lo decide quien la usa
+ * (`GrupoCasillas` lo hace solo con «seleccionar todos»).
  */
 export function Casilla({
   id,
@@ -18,10 +20,12 @@ export function Casilla({
   checked,
   defaultChecked,
   onCheckedChange,
+  indeterminado,
   disabled,
   invalido,
   describidoPor,
   name,
+  value,
   required,
   className,
 }: {
@@ -31,10 +35,12 @@ export function Casilla({
   checked?: boolean;
   defaultChecked?: boolean;
   onCheckedChange?: (v: boolean) => void;
+  indeterminado?: boolean;
   disabled?: boolean;
   invalido?: boolean;
   describidoPor?: string;
   name?: string;
+  value?: string;
   required?: boolean;
   className?: string;
 }) {
@@ -46,15 +52,17 @@ export function Casilla({
         checked={checked}
         defaultChecked={defaultChecked}
         onCheckedChange={onCheckedChange}
+        indeterminate={indeterminado}
         disabled={disabled}
         name={name}
+        value={value}
         required={required}
         aria-invalid={a["aria-invalid"]}
         aria-describedby={a["aria-describedby"]}
-        className="mt-px flex size-[18px] shrink-0 items-center justify-center rounded-[6px] border-[1.5px] border-input bg-card aria-invalid:border-destructive transition-colors duration-(--duracion-rapida) ease-salida outline-none focus-visible:ring-3 focus-visible:ring-acento/55 data-checked:border-primary data-checked:bg-primary"
+        className="mt-px flex size-[18px] shrink-0 items-center justify-center rounded-[6px] border-[1.5px] border-input bg-card aria-invalid:border-destructive transition-colors duration-(--duracion-rapida) ease-salida outline-none focus-visible:ring-3 focus-visible:ring-acento/55 data-checked:border-primary data-checked:bg-primary data-indeterminate:border-primary data-indeterminate:bg-primary"
       >
         <CheckboxPrimitive.Indicator className="text-primary-foreground">
-          <CheckIcon className="size-3" weight="bold" />
+          {indeterminado ? <MinusIcon className="size-3" weight="bold" /> : <CheckIcon className="size-3" weight="bold" />}
         </CheckboxPrimitive.Indicator>
       </CheckboxPrimitive.Root>
       <span className="grid gap-0.5">
