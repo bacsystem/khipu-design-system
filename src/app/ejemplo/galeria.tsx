@@ -44,6 +44,7 @@ import { Paleta } from "@/components/navegacion/paleta";
 import { PanelLateral } from "@/components/navegacion/panel-lateral";
 import { Pasos, TarjetaPaso } from "@/components/navegacion/pasos";
 import { Tabs } from "@/components/navegacion/tabs";
+import { DemoAcciones } from "./demo-acciones";
 import { DemoAvisos } from "./demo-avisos";
 import { DemoEscena } from "./demo-escena";
 import { DemoMenuUsuario } from "./demo-menu-usuario";
@@ -214,6 +215,8 @@ export function Galeria() {
       </section>
 
       {/* ── Feedback ─────────────────────────────────────────────── */}
+      <DemoAcciones className={SECCION} style={pasoEntrada(5)} />
+
       <section className={SECCION} style={pasoEntrada(6)}>
         <CabeceraSeccion icon={BellIcon} titulo="Feedback" subtitulo="toast · tooltip · alerta · skeleton · estado vacío · progreso · spinner · banner" conBorde={false} className="px-0 py-0" />
         {bannerVisible ? (
