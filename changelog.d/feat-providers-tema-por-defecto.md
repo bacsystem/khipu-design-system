@@ -1,2 +1,0 @@
-### Added
-- **`Providers` acepta `temaPorDefecto`** (`"light"` | `"dark"` | `"system"`, por defecto `"system"`, como hasta ahora): el tema de quien todavía no eligió uno, para una app cuya marca se ve en claro. Lo aplica el script de next-themes antes de pintar, sin parpadeo; lo que la persona elige se guarda y le gana siempre. Si usas la CLI, vuelve a copiar `providers` (`khipu add providers --force`).
