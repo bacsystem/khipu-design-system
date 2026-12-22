@@ -351,6 +351,17 @@ Toda receta que combine un `hover:` con un estado deshabilitado **debe** escribi
 ### `BotonAsync` (`patrones/boton-async.tsx`)
 Envoltorio de un `<button>` nativo para acciones que llaman a un backend: `pendiente` cambia el icono por `Spinner`, cambia el texto a `textoPendiente` y deshabilita. Agnóstico de receta — la clase (`BOTON_PRIMARIO`, `ACCION_PRINCIPAL`…) se pasa igual que a un botón normal.
 
+### Grupo de acciones y botón dividido (`ui/grupo-acciones`, `ui/boton-dividido`)
+- **`GrupoAcciones`**: botones de **acción** unidos con bordes compartidos («Anterior | Hoy | Siguiente»). `orientacion="horizontal"` (por defecto, extremos en píldora) o `"vertical"` (extremos con `rounded-t-lg`/`rounded-b-lg`); `etiqueta` nombra el `role="group"`. Si lo que se elige es **una opción** entre varias, es `GrupoBotones`, no esto. Cada botón conserva su parada de Tab (no es una `Toolbar`: sin flechas).
+- Los hijos son los botones, **directos**: un envoltorio entre medias rompe las esquinas. Usa `Button` de `ui/button` (en los rellenos, su borde transparente deja un filo de separación) o una receta con `ring`/borde; dos `BOTON_PRIMARIO` juntos se verían como uno. Al pulsar no se hunden (abriría una rendija entre vecinos).
+- **`BotonDividido`**: acción principal + ▾ que abre un `Menu`. `menu` recibe los `MenuItem`/`MenuLinkItem`/`MenuSeparator` de `ui/menu`; `variant` es la de `Button` y va a los dos; el resto de props (`onClick`, `type`, `form`…) van a la acción principal; `disabled` bloquea los dos (úsalo mientras se envía). El ▾ se nombra con `etiquetaMas` («Más acciones»). El menú abre abajo, alineado a la derecha.
+
+```tsx
+<BotonDividido onClick={emitir} disabled={enviando} menu={<><MenuItem onClick={emitirYEnviar}>Emitir y enviar</MenuItem><MenuItem onClick={guardar}>Guardar borrador</MenuItem></>}>
+  Emitir
+</BotonDividido>
+```
+
 ---
 
 ## 10. Formularios
