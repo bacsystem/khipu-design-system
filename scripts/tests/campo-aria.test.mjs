@@ -27,6 +27,8 @@ const CONTROLES = {
   EntradaFecha: (p) => h(EntradaFecha, { id: "x", ...p }),
   Contrasena: (p) => h(Contrasena, { id: "x", valor: "", onCambio() {}, ...p }),
   Combobox: (p) => h(Combobox, { id: "x", items: opciones, ...p }),
+  SelectCampoMultiple: (p) => h(SelectCampo, { id: "x", opciones, multiple: true, valor: ["a"], ...p }),
+  ComboboxMultiple: (p) => h(Combobox, { id: "x", items: opciones, multiple: true, valor: ["a"], ...p }),
   Casilla: (p) => h(Casilla, { id: "x", etiqueta: "Acepto", ...p }),
   EntradaDecimal: (p) => h(EntradaDecimal, { id: "x", valor: null, onCambio() {}, ...p }),
 };

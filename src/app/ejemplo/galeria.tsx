@@ -160,6 +160,8 @@ export function Galeria() {
   const [rangoMonto, setRangoMonto] = useState<[number, number]>([200, 1500]);
   const [producto, setProducto] = useState("");
   const [operacion, setOperacion] = useState("0101");
+  const [estados, setEstados] = useState<string[]>(["aceptado", "observado", "rechazado"]);
+  const [sucursales, setSucursales] = useState<string[]>(["lima", "arequipa", "cusco", "piura"]);
   const [incoterm, setIncoterm] = useState("");
   const [drawer, setDrawer] = useState(false);
   const [negrita, setNegrita] = useState(false);
@@ -358,6 +360,37 @@ export function Galeria() {
           </Campo>
           <Campo id="g-incoterm" etiqueta="Incoterm" opcional ayuda="Sin elegir muestra el placeholder">
             <SelectCampo id="g-incoterm" valor={incoterm} onCambio={setIncoterm} placeholder="Sin incoterm" mono opciones={["EXW", "FOB", "CIF", "DAP"].map((i) => ({ value: i, label: i }))} />
+          </Campo>
+          <Campo id="g-estados" etiqueta="Estados" ayuda="SelectCampo con multiple">
+            <SelectCampo
+              id="g-estados"
+              multiple
+              valor={estados}
+              onCambio={setEstados}
+              placeholder="Todos los estados"
+              opciones={[
+                { value: "aceptado", label: "Aceptado" },
+                { value: "observado", label: "Observado" },
+                { value: "rechazado", label: "Rechazado" },
+                { value: "anulado", label: "Anulado" },
+              ]}
+            />
+          </Campo>
+          <Campo id="g-sucursales" etiqueta="Sucursales" ayuda="Combobox con multiple: 2 chips y luego «+N»; Retroceso quita el último">
+            <Combobox
+              id="g-sucursales"
+              multiple
+              valor={sucursales}
+              onCambio={setSucursales}
+              placeholder="Elige sucursales…"
+              items={[
+                { value: "lima", label: "Lima Centro" },
+                { value: "arequipa", label: "Arequipa" },
+                { value: "cusco", label: "Cusco" },
+                { value: "piura", label: "Piura" },
+                { value: "trujillo", label: "Trujillo" },
+              ]}
+            />
           </Campo>
           <Campo id="g-fecha" etiqueta="Fecha de emisión">
             <EntradaFecha id="g-fecha" valor={fecha} onCambio={setFecha} />

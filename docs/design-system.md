@@ -746,6 +746,18 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
 Las dos son controladas: para vaciar desde fuera algo a medias (cuando `valor` ya es `""`), remonta con `key`.
 
+### Selección múltiple (`formularios/select-campo`, `formularios/combobox`, `formularios/chip-quitable`)
+
+Para elegir varios de un catálogo local (estados, sucursales, series), con `multiple` en `SelectCampo` o en `Combobox`: `valor` es `string[]` y `onCambio` entrega el arreglo en el orden en que se eligió. Sin `multiple` los dos se comportan como siempre. La lista marca las elegidas con un check y sigue abierta al elegir (en `Combobox`, salvo que se haya escrito para filtrar: entonces base-ui la cierra).
+
+- **Cuál usar:** `SelectCampo` para pocas opciones conocidas; el campo solo resume («3 seleccionados», `textoResumen`). `Combobox` para catálogos en los que conviene escribir para buscar y ver qué va elegido.
+- **Chips:** el campo mide siempre una línea (`h-control`). Pinta los primeros `maxChipsVisibles` (2) y luego «+N» (`textoMas`; `etiquetaMas` es lo que oye un lector de pantalla). No mide cuántos caben, para no mover el layout; las etiquetas largas se cortan con «…».
+- **Teclado:** Retroceso con el buscador vacío quita el último elegido, también si está tras «+N»; ← entra a los chips visibles (Retroceso o Supr quitan el enfocado). Escape cierra la lista; con ella cerrada no toca la selección y la tecla llega al contenedor (por ejemplo, cierra un `Dialog`). En el modo simple es distinto, como siempre: si hay valor, ese Escape lo borra y no sigue.
+- **Textos:** `etiquetaQuitar`, `etiquetaSeleccion`, `textoMas`, `etiquetaMas` y `textoResumen`, con valor por defecto en español.
+- Un valor que no está en `items` (catálogo aún sin cargar) se muestra en el `Combobox` con el propio valor y no se pierde al cambiar la selección.
+- `ChipQuitable` es la pieza del chip, para usarla suelta; el `Chip` de `patrones/pill-estado` es el informativo, que no se quita.
+- Búsqueda remota: no en este modo (#106).
+
 ### Pestañas (`navegacion/tabs`)
 
 `Tabs` tiene dos modos. Con `children` (función `render(id)`) o `paneles` monta un `Panel` por pestaña (solo el activo, con `pt-4`). **Sin ninguno de los dos es una tira sola**: no se monta ningún panel —ni su `pt-4`, así que no queda hueco bajo la tira— y las pestañas no llevan `aria-controls` (no hay panel al que apuntar); `role="tablist"`, `role="tab"` y `aria-selected` se mantienen. Úsala cuando el contenido lo pinta la app fuera del componente (estado propio, barras de herramientas, bloques hermanos): `<Tabs items={…} valor={v} onCambio={setV} />` y debajo `{v === "a" ? … : …}`. Con paneles el marcado no cambia. Los iconos dentro de una pestaña (`linea` y `segmentado`) miden `size-4` y no se encogen (`[&_svg:not([class*='size-'])]:size-4`, la misma regla que `ui/button`): no hace falta `className="size-4"` en cada icono.
