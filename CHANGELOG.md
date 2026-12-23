@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <!-- Los cambios por publicar viven en changelog.d/ (un fragmento por PR); el PR de release los junta aquí con
      `node scripts/changelog.mjs release`. No hay sección [Unreleased]: ver CONTRIBUTING.md. -->
 
+## [0.15.0] - 2026-12-22
+
+### Added
+- **`Colapsable`** (`navegacion/colapsable`): bloque plegable suelto con su propio disparador, para «Más filtros» o «Detalle técnico». Controlado (`abierto` + `onCambio`) o no (`defaultAbierto`), altura animada solo sin «reducir movimiento» y contenido montado al cerrar, así que no pierde lo escrito en sus campos (#123).
+- **`EntradaHora`** (`formularios/entrada-hora`): hora que se teclea o se elige de una lista cada `paso` minutos. Valor `"HH:mm"` (o `"HH:mm:ss"` con `segundos`) en 24 h; `ciclo="12"` la muestra con a. m./p. m. traducibles sin depender del `locale`. Con `min`/`max`, `limpiable`, `nombre`, `textos`, `onInvalido` y el enlace con `Campo`.
+- **`EntradaFechaHora`** (`formularios/entrada-fecha-hora`): `EntradaFecha` + `EntradaHora` con un solo valor `"YYYY-MM-DDTHH:mm"` en hora local, sin zona; `""` mientras falte una parte.
+- **`GrupoAcciones`** (`ui/grupo-acciones`): botones de acción unidos con bordes compartidos, horizontal o `orientacion="vertical"`.
+- **`BotonDividido`** (`ui/boton-dividido`): acción principal más un botón ▾ que abre un `Menu` (`menu`), con `etiquetaMas` traducible y `disabled` para los dos.
+- **`SelectCampo multiple`** (`formularios/select-campo`): `valor` `string[]` y resumen traducible («3 seleccionados», `textoResumen`).
+- **`Combobox multiple`** (`formularios/combobox`): chips quitables en una línea (`maxChipsVisibles`, por defecto 2, y «+N»), Retroceso quita el último, Escape cierra la lista sin vaciar la selección, `invalido`/`describidoPor` y el enlace con `Campo`. El modo simple no cambia. Con la CLI, vuelve a copiar `combobox` (arrastra `chip-quitable` y `lib/seleccion-multiple`).
+- **`ChipQuitable`** (`formularios/chip-quitable`): chip de un valor con su botón para quitarlo.
+
 ## [0.14.0] - 2026-12-22
 
 ### Added

@@ -539,12 +539,12 @@ Generado desde `src/` (`npm run docs:build`; la CI lo comprueba): no se edita a 
 | `components` | `apariencia`, `apariencia-opciones`, `diseno`, `disenos`, `movimiento`, `providers`, `script-diseno` |
 | `components/datos` | `grafico`, `kpi`, `lista-datos`, `tabla-datos`, `tabla-listado`, `timeline`, `trazo-animado` |
 | `components/feedback` | `alerta`, `banner`, `estado-vacio`, `progreso`, `skeleton`, `spinner`, `toast`, `tooltip` |
-| `components/formularios` | `autocomplete`, `buscador`, `calendario`, `campo`, `campo-codigo`, `campo-contexto`, `casilla`, `combobox`, `contrasena`, `deslizador`, `entrada`, `entrada-decimal`, `entrada-fecha`, `entrada-monto`, `entrada-rango-fechas`, `opciones`, `rechazo-decimal`, `select-campo`, `stepper-numerico`, `zona-archivos` |
+| `components/formularios` | `autocomplete`, `buscador`, `calendario`, `campo`, `campo-codigo`, `campo-contexto`, `casilla`, `chip-quitable`, `combobox`, `contrasena`, `deslizador`, `entrada`, `entrada-decimal`, `entrada-fecha`, `entrada-fecha-hora`, `entrada-hora`, `entrada-monto`, `entrada-rango-fechas`, `opciones`, `rechazo-decimal`, `select-campo`, `stepper-numerico`, `zona-archivos` |
 | `components/nav` | `barra-inferior`, `centro-notificaciones`, `logo`, `menu-usuario`, `mobile-nav`, `panel-apariencia`, `rail`, `selector-apariencia`, `selector-contexto`, `selector-diseno`, `shell`, `sidebar`, `sidebar-nav`, `theme-toggle`, `top-bar` |
-| `components/navegacion` | `acordeon`, `dialogo-confirmacion`, `menu-acciones`, `paleta`, `panel-lateral`, `pasos`, `tabs`, `tabs-ruta` |
+| `components/navegacion` | `acordeon`, `colapsable`, `dialogo-confirmacion`, `menu-acciones`, `paleta`, `panel-lateral`, `pasos`, `tabs`, `tabs-ruta` |
 | `components/patrones` | `aviso-responsivo`, `bloque-codigo`, `boton-async`, `boton-copiar`, `boton-google`, `burbuja`, `cabecera-dialogo`, `cabecera-pagina`, `cabecera-seccion`, `chip-flotante`, `codigo-qr`, `confirmacion-en-linea`, `franja-cuenta-regresiva`, `metricas`, `metricas-desplazable`, `numero-animado`, `panel-quitable`, `pie-tabla`, `pill-estado`, `tarjeta-destacada`, `texto-escritura` |
-| `components/ui` | `avatar`, `badge`, `button`, `card`, `dialog`, `drawer`, `grupo-botones`, `hover-card`, `input`, `kbd`, `label`, `menu`, `pagination`, `popover`, `scroll-area`, `select`, `selector-por-pagina`, `separator`, `sheet`, `table`, `toolbar` |
-| `lib` | `calendario`, `charla`, `codigo-verificacion`, `cola-toast`, `columnas-visibles`, `decimal`, `escala-grafico`, `escritura`, `estilos`, `exportar`, `formato`, `google-identidad`, `iconos`, `movimiento`, `navegacion`, `ordenar`, `paginacion`, `rail`, `utils` |
+| `components/ui` | `avatar`, `badge`, `boton-dividido`, `button`, `card`, `dialog`, `drawer`, `grupo-acciones`, `grupo-botones`, `hover-card`, `input`, `kbd`, `label`, `menu`, `pagination`, `popover`, `scroll-area`, `select`, `selector-por-pagina`, `separator`, `sheet`, `table`, `toolbar` |
+| `lib` | `calendario`, `charla`, `codigo-verificacion`, `cola-toast`, `columnas-visibles`, `decimal`, `escala-grafico`, `escritura`, `estilos`, `exportar`, `formato`, `google-identidad`, `hora`, `iconos`, `movimiento`, `navegacion`, `ordenar`, `paginacion`, `rail`, `seleccion-multiple`, `utils` |
 <!-- /generado:componentes -->
 
 ## 20. Kit reutilizable
@@ -768,6 +768,12 @@ Para elegir varios de un catálogo local (estados, sucursales, series), con `mul
 
 **Accesibilidad de la tira sola.** Sin `controla` las pestañas no declaran `aria-controls`. Si el contenido es una región de la app, dale `role="tabpanel"`, un `id` y `aria-labelledby` (o `aria-label`), y pasa ese `id` en `controla`: `<Tabs items={…} valor={v} onCambio={setV} controla="vista" />` + `<div role="tabpanel" id="vista" aria-label="Documentos">…</div>`. `controla` se ignora cuando hay `children` o `paneles`.
 
+**Vertical** (`orientacion="vertical"`; por defecto `"horizontal"`, que no cambia). Para páginas de configuración con pocas secciones de contenido largo (empresa, certificados, series): `<Tabs orientacion="vertical" etiqueta="Configuración" items={…} paneles={…} />`.
+- **Aspecto:** línea de base a la izquierda e indicador lateral de 2 px que se desliza en alto (`ease-salida`, `--duracion-media`; con «reducir movimiento» salta). Cada pestaña mide al menos `h-10`, ocupa el ancho de la lista y parte la etiqueta larga en vez de recortarla; el contador va al final, sin partirse. Una pestaña deshabilitada se atenúa. `estilo` no se aplica: no hay segmentado vertical.
+- **Teclado:** ↑/↓ mueven el foco (con vuelta), Inicio/Fin van a los extremos, Enter o espacio activan, igual que ←/→ en horizontal. Las flechas no se saltan la pestaña deshabilitada: recibe el foco, para que se pueda descubrir, pero no se activa (ni con Enter, ni con espacio, ni con clic). La lista lleva `aria-orientation="vertical"`. Tab sale de la lista al panel, que aquí muestra el anillo de foco.
+- **Ancho:** manda el del propio componente, no el de la ventana (suele convivir con el sidebar). Desde 36rem, lista de 14rem a la izquierda y panel a la derecha. Por debajo (un teléfono de 360 px), la lista queda **arriba** del panel, todavía vertical: así las flechas y `aria-orientation` siguen diciendo lo que se ve y no hay scroll horizontal. Con muchas secciones empuja el contenido hacia abajo: en ese caso, `TabsRuta` o una pantalla por sección. Con paneles el componente es un contenedor de consultas a todo el ancho (`w-full`): dentro de una caja que se ajusta a su contenido (`inline-block`, `position: absolute` sin ancho, `width: fit-content`) mide 0 px y desaparece sin ningún error. Dale un ancho a esa caja (`w-80`, `w-full`).
+- **Tira sola:** solo se pinta la lista; el ancho y la columna de contenido los pone la app.
+
 **Cuál usar.** Si la tira solo filtra la misma lista (no cambia de contenido, solo de criterio), usa `GrupoBotones` (toggle group). Si las pestañas son rutas, usa `TabsRuta` (en desarrollo). `Tabs` es para contenido que cambia por pestaña.
 
 ### Colapsable (`navegacion/colapsable`)
@@ -829,6 +835,17 @@ Props nuevas, todas opcionales: `icono`, `tono` (`ok | aviso | error | neutro | 
 - **CSP de la app:** `script-src https://accounts.google.com/gsi/client`, `frame-src` y `connect-src https://accounts.google.com/gsi/` y `style-src https://accounts.google.com/gsi/style`.
 - **COOP de la app:** si envía `Cross-Origin-Opener-Policy`, que sea `same-origin-allow-popups` en las páginas con el botón. El botón no usa FedCM (`use_fedcm_for_button`), así que Google responde desde una ventana emergente; con `same-origin` la ventana queda en blanco y `onCredencial` nunca se llama.
 - La lógica sin React (`crearCargadorGoogle`, `montarBotonGoogle`, `intentarBotonGoogle`, `anchoBotonGoogle`) vive en `lib/google-identidad`, con tipos locales para no chocar con `@types/google.accounts`.
+
+### Grupos (`formularios/grupo-casillas`, `formularios/grupo-campos`)
+
+- **`Casilla indeterminado`:** fondo de marcada con un guion, `aria-checked="mixed"`, sin importar `checked`. Es el dibujo de la casilla de `TablaDatos`. `value` es lo que envía un `<form>` nativo junto a `name`.
+- **`GrupoCasillas`:** varias casillas bajo una leyenda, con el valor como `string[]` (permisos, roles, columnas a exportar). `valor` + `onCambio` o `defaultValor`; `onCambio` entrega la selección en el orden de `opciones` y conserva los valores que no están en ellas.
+  - **`seleccionarTodos`:** casilla padre (`textoSeleccionarTodos`). Indeterminada con una selección parcial; al pulsarla marca todas las habilitadas o, si ya lo están, las desmarca. Las deshabilitadas no cambian: si una queda sin marcar, el padre sigue en parcial.
+  - **`ayuda` / `error`:** como en `Campo`, se muestra uno de los dos. Con `error` las casillas llevan `aria-invalid` y el mensaje se anuncia.
+  - **`nombre`:** un `<form>` nativo envía `nombre=valor` por cada marcada; la casilla padre no se envía, ni las deshabilitadas (como en HTML). Sin control, `form.reset()` no restaura la selección: remonta con `key`.
+  - No va dentro de un `Campo` (que etiqueta un solo control): la leyenda es su etiqueta.
+- **`GrupoCampos`:** `fieldset` nombrado por su `leyenda`, con `descripcion` y los campos en rejilla (`columnas`, 2 por defecto). El título es el de una cabecera de sección (§11). Dentro de `Formulario` ocupa todo el ancho. No tiene `disabled`: las casillas e interruptores del kit no heredan el de un `fieldset`.
+- **Teclado:** Tab recorre las casillas una a una y Espacio marca o desmarca.
 
 ### Indicador superpuesto y estado del avatar (`ui/indicador-badge`, `ui/avatar`)
 

@@ -17,7 +17,7 @@ import { Skeleton, SkeletonMetricas } from "@/components/feedback/skeleton";
 import { Spinner } from "@/components/feedback/spinner";
 import { toast } from "@/components/feedback/toast";
 import { Tooltip } from "@/components/feedback/tooltip";
-import { AreaTexto, Campo, Entrada } from "@/components/formularios/campo";
+import { AreaTexto, Campo, Entrada, Formulario } from "@/components/formularios/campo";
 import { Autocomplete } from "@/components/formularios/autocomplete";
 import { Buscador } from "@/components/formularios/buscador";
 import { CampoCodigo } from "@/components/formularios/campo-codigo";
@@ -31,6 +31,8 @@ import { EntradaHora } from "@/components/formularios/entrada-hora";
 import { EntradaDecimal } from "@/components/formularios/entrada-decimal";
 import { EntradaMonto } from "@/components/formularios/entrada-monto";
 import { EntradaRangoFechas, type RangoFechas } from "@/components/formularios/entrada-rango-fechas";
+import { GrupoCampos } from "@/components/formularios/grupo-campos";
+import { GrupoCasillas } from "@/components/formularios/grupo-casillas";
 import { GrupoOpciones } from "@/components/formularios/opciones";
 import { SelectCampo } from "@/components/formularios/select-campo";
 import { StepperNumerico } from "@/components/formularios/stepper-numerico";
@@ -145,6 +147,7 @@ export function Galeria() {
   const [cliente, setCliente] = useState<string | null>("20554198211");
   const [bandeja, setBandeja] = useState<"borradores" | "enviados">("borradores");
   const [tipo, setTipo] = useState<"01" | "03">("01");
+  const [permisos, setPermisos] = useState<string[]>(["ver"]);
   const [enviando, setEnviando] = useState(false);
   const [busqueda, setBusqueda] = useState("");
   const [busquedaCampo, setBusquedaCampo] = useState("");
@@ -308,7 +311,7 @@ export function Galeria() {
 
       {/* ── Formularios ─────────────────────────────────────────── */}
       <section className={SECCION} style={pasoEntrada(7)}>
-        <CabeceraSeccion icon={PencilSimpleIcon} titulo="Formularios" subtitulo="campo · combobox · autocomplete · fecha · hora · fecha y hora · monto · decimal · casilla · interruptor · opciones · archivos · buscador · stepper · rango de fechas · contraseña · código · google · deslizador" conBorde={false} className="px-0 py-0" />
+        <CabeceraSeccion icon={PencilSimpleIcon} titulo="Formularios" subtitulo="campo · combobox · autocomplete · fecha · hora · fecha y hora · monto · decimal · casilla · grupo de casillas · grupo de campos · interruptor · opciones · archivos · buscador · stepper · rango de fechas · contraseña · código · google · deslizador" conBorde={false} className="px-0 py-0" />
         <div className="grid gap-3 sm:grid-cols-2">
           <Buscador etiqueta="Buscar documentos" valor={busqueda} onCambio={setBusqueda} placeholder="Buscar por serie o cliente…" />
           <Campo id="g-buscador-campo" etiqueta="Buscar cliente (variante campo)">
@@ -494,6 +497,51 @@ export function Galeria() {
             </Campo>
           </div>
         </div>
+        <Formulario
+          onSubmit={(e) => {
+            e.preventDefault();
+            const datos = new FormData(e.currentTarget);
+            toast.ok("Formulario nativo", [...datos].map(([k, v]) => `${k}=${String(v)}`).join(" · "));
+          }}
+        >
+          <GrupoCampos leyenda="Usuario" descripcion="Grupo de campos: una sección del formulario">
+            <Campo id="g-usuario" etiqueta="Nombre">
+              <Entrada id="g-usuario" name="usuario" defaultValue="Ana Quispe" />
+            </Campo>
+            <Campo id="g-usuario-correo" etiqueta="Correo">
+              <Entrada id="g-usuario-correo" name="correo" type="email" defaultValue="ana@example.com" />
+            </Campo>
+          </GrupoCampos>
+          <GrupoCasillas
+            leyenda="Permisos"
+            nombre="permisos"
+            seleccionarTodos
+            valor={permisos}
+            onCambio={setPermisos}
+            error={permisos.length === 0 ? "Elige al menos un permiso." : undefined}
+            opciones={[
+              { valor: "ver", etiqueta: "Ver documentos" },
+              { valor: "emitir", etiqueta: "Emitir documentos", descripcion: "Facturas y boletas" },
+              { valor: "anular", etiqueta: "Anular documentos" },
+            ]}
+          />
+          <GrupoCasillas
+            leyenda="Columnas a exportar"
+            nombre="columnas"
+            defaultValor={["fecha", "total"]}
+            ayuda="«Fecha» va siempre en la exportación."
+            opciones={[
+              { valor: "fecha", etiqueta: "Fecha", disabled: true },
+              { valor: "cliente", etiqueta: "Cliente" },
+              { valor: "total", etiqueta: "Total" },
+            ]}
+          />
+          <div className="col-span-full">
+            <button type="submit" className={BOTON_SECUNDARIO}>
+              Enviar formulario
+            </button>
+          </div>
+        </Formulario>
       </section>
 
       {/* ── Navegación y estructura ─────────────────────────────── */}
@@ -684,6 +732,22 @@ export function Galeria() {
             { id: "pendientes", etiqueta: "Pendientes", contador: 7, tonoContador: "aviso" },
             { id: "archivadas", etiqueta: "Archivadas", contador: 0 },
           ]}
+        />
+        {/* Vertical: configuración. Estrecha la ventana: la lista pasa arriba del panel. */}
+        <Tabs
+          orientacion="vertical"
+          etiqueta="Configuración de la empresa"
+          items={[
+            { id: "empresa", etiqueta: "Empresa" },
+            { id: "certificado", etiqueta: "Certificado digital", contador: "Vence pronto", tonoContador: "aviso" },
+            { id: "series", etiqueta: "Series", contador: 3 },
+            { id: "usuarios", etiqueta: "Usuarios y permisos", disabled: true },
+          ]}
+          paneles={{
+            empresa: <ListaDatos columnas={2} datos={[{ etiqueta: "Razón social", valor: "ACME PERÚ S.A.C." }, { etiqueta: "RUC", valor: "20123456789", mono: true }]} />,
+            certificado: <p className="text-control text-muted-foreground">Certificado vigente hasta el 30 de setiembre de 2026.</p>,
+            series: <ListaDatos columnas={2} datos={[{ etiqueta: "Facturas", valor: "F001", mono: true }, { etiqueta: "Boletas", valor: "B001", mono: true }]} />,
+          }}
         />
         <Acordeon
           defaultAbiertos={["a"]}
