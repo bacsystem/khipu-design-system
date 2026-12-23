@@ -64,8 +64,8 @@ function PaginationLink({
   )
   const atenuado = deshabilitado && "opacity-50"
   if (props.href != null) {
-    // Un `<a>` sin `href` no tiene rol: se le pone para que siga anunciándose como enlace, ahora deshabilitado.
-    return React.cloneElement(enlace, { ...(deshabilitado && { role: "link" }), className: cn(buttonVariants({ variant, size, className }), atenuado) })
+    // Un `<a>` sin `href` no tiene rol: se le pone para que siga anunciándose como enlace, ahora deshabilitado. El `role` de quien llama manda.
+    return React.cloneElement(enlace, { ...(deshabilitado && { role: props.role ?? "link" }), className: cn(buttonVariants({ variant, size, className }), atenuado) })
   }
   return (
     <Button

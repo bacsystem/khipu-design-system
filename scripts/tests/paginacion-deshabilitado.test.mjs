@@ -39,6 +39,13 @@ test("deshabilitado gana a lo que pase quien llama", () => {
   assert.match(html, /tabindex="-1"/i);
 });
 
+test("deshabilitado conserva el role de quien llama", () => {
+  const html = pintar(PaginationLink, { href: "/p/2", role: "menuitem", deshabilitado: true });
+  assert.match(html, /role="menuitem"/);
+  assert.doesNotMatch(html, /role="link"/);
+  assert.match(html, /aria-disabled="true"/);
+});
+
 test("deshabilitado no ejecuta onClick, ni como enlace ni como botón", () => {
   const onClick = () => {};
   for (const props of [{ href: "/p/2", onClick }, { onClick }]) {
