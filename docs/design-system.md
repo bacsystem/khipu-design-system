@@ -638,7 +638,7 @@ El movimiento confirma una acción, muestra un cambio de estado o introduce cont
 |---|---|
 | `SidebarNav` | El fondo del ítem activo se desliza (`layoutId`); un grupo colapsable anima su altura (`grid-template-rows`, solo `motion-safe:`) y gira su caret |
 | `TablaDatos` | La barra de acciones masivas entra y sale |
-| `NumeroAnimado` | Cuenta desde 0; úsalo como hijo de `Metrica` o `valor` de `Kpi` |
+| `NumeroAnimado` | Cuenta desde 0 al montarse y, al cambiar `valor`, desde el número mostrado; con «reducir movimiento», salta al valor. Úsalo como hijo de `Metrica` o `valor` de `Kpi` |
 | `TextoEscritura` | Escribe y borra palabras en bucle dentro de una frase (ver abajo); con «reducir movimiento» queda la última, quieta |
 | `Sparkline`, `GraficoLineas` (`TrazoAnimado`) | La línea se dibuja; el área tenue aparece con un fundido; la serie `discontinua` se pinta ya completa |
 | `GraficoDona` | Los sectores aparecen escalonados con un fundido (opacidad) |
@@ -876,4 +876,4 @@ Props nuevas, todas opcionales: `icono`, `tono` (`ok | aviso | error | neutro | 
 
 ### Pendientes
 
-Lo pendiente vive en los issues, no en esta lista: el catálogo de v1.0 está en el milestone [«v1.0 — catálogo completo»](https://github.com/bacsystem/khipu-design-system/milestone/1) y el resto en los [issues abiertos](https://github.com/bacsystem/khipu-design-system/issues). Por ejemplo, el nombre repetido `movimiento` en el registro de la CLI es [#135](https://github.com/bacsystem/khipu-design-system/issues/135) y la cuenta de `NumeroAnimado` al cambiar `valor` es [#136](https://github.com/bacsystem/khipu-design-system/issues/136). Las apps que usan el DS adoptan los cambios al subir de versión, con las notas de cada release.
+Lo pendiente vive en los issues, no en esta lista: el catálogo de v1.0 está en el milestone [«v1.0 — catálogo completo»](https://github.com/bacsystem/khipu-design-system/milestone/1) y el resto en los [issues abiertos](https://github.com/bacsystem/khipu-design-system/issues). Por ejemplo, el nombre repetido `movimiento` en el registro de la CLI es [#135](https://github.com/bacsystem/khipu-design-system/issues/135). Las apps que usan el DS adoptan los cambios al subir de versión, con las notas de cada release.
