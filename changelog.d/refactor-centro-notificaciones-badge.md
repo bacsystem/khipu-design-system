@@ -1,0 +1,2 @@
+### Changed
+- **La campana de `CentroNotificaciones` (`nav/centro-notificaciones`) muestra la cifra de sin leer** («99+» por encima de 99) donde antes había un punto: usa `IndicadorBadge`. La API y el nombre accesible del botón no cambian. Desaparece el atributo `data-sin-leer` (si lo seleccionabas, ahora es `[data-slot="indicador-badge-marca"]`). Para tenerlo con la CLI, re-copia `nav/centro-notificaciones`; arrastra `ui/indicador-badge` (#171).

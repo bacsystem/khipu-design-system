@@ -112,13 +112,13 @@ test("etiquetaBotonNotificaciones: «Notificaciones, 3 sin leer» / singular / s
   assert.equal(etiquetaBotonNotificaciones(0, TEXTOS_NOTIFICACIONES_ES), "Notificaciones");
 });
 
-test("el disparador es un botón con aria-label que cuenta las sin leer y un punto solo si hay", () => {
+test("el disparador es un botón con aria-label que cuenta las sin leer y una marca solo si hay", () => {
   const con = html(createElement(CentroNotificaciones, { notificaciones: N }));
   assert.match(con, /<button[^>]*aria-label="Notificaciones, 2 sin leer"/);
-  assert.match(con, /data-sin-leer/);
+  assert.match(con, /data-slot="indicador-badge-marca"/);
   const sin = html(createElement(CentroNotificaciones, { notificaciones: N.map((n) => ({ ...n, leida: true })) }));
   assert.match(sin, /aria-label="Notificaciones"/);
-  assert.ok(!/data-sin-leer/.test(sin));
+  assert.ok(!/indicador-badge-marca/.test(sin));
   const traducido = html(createElement(CentroNotificaciones, { notificaciones: N, textos: { etiquetaBoton: (n) => `Alerts (${n})` } }));
   assert.match(traducido, /aria-label="Alerts \(2\)"/);
   assert.ok(!html(createElement(CentroNotificaciones, { notificaciones: N })).includes("Marcar"), "el panel cerrado no se pinta");
