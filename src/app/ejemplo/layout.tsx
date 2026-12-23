@@ -7,8 +7,6 @@ import { SidebarApp } from "./sidebar-app";
 
 // Migas y pills son datos planos: pueden vivir en el layout de servidor.
 const MIGAS = [
-  { prefijo: "/ejemplo/api-keys", seccion: "Configuración", pagina: "API keys" },
-  { prefijo: "/ejemplo/empresa", seccion: "Configuración", pagina: "Empresa" },
   { prefijo: "/ejemplo/series", seccion: "Operación", pagina: "Series" },
   { prefijo: "/ejemplo", seccion: "Operación", pagina: "Documentos" },
 ];
