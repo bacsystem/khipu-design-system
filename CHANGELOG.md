@@ -8,6 +8,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <!-- Los cambios por publicar viven en changelog.d/ (un fragmento por PR); el PR de release los junta aquí con
      `node scripts/changelog.mjs release`. No hay sección [Unreleased]: ver CONTRIBUTING.md. -->
 
+## [0.16.0] - 2026-12-23
+
+### Added
+- **`Casilla indeterminado`** (`formularios/casilla`): guion y `aria-checked="mixed"`, el mismo dibujo que la casilla de `TablaDatos`. También `value`, lo que envía un `<form>` nativo. Sin las props nuevas no cambia.
+- **`GrupoCasillas`** (`formularios/grupo-casillas`): leyenda, valor `string[]`, `seleccionarTodos` (padre indeterminado con selección parcial), `ayuda`/`error` y envío nativo con `nombre`.
+- **`GrupoCampos`** (`formularios/grupo-campos`): `fieldset` + `legend` con el estilo de sección, para dividir un `Formulario` largo.
+- **`GrupoEntrada`** (`formularios/grupo-entrada`): una `Entrada` con `prefijo`, `sufijo`, `accionInicio` y `accionFin` (botón o `SelectCampo`) en una sola caja de `h-control`, con un solo anillo de foco y enlazada con `Campo`. Con `useGrupoEntrada` y las recetas `GRUPO_CAMPO`/`CAMPO_EN_GRUPO`.
+- **Si usas la CLI y ya tienes `entrada` o `lib/estilos`:** `khipu add grupo-entrada` no los sobrescribe (sin `--force` saltan los archivos que ya existen): sin el `lib/estilos` nuevo no compila (falta `GRUPO_CAMPO`) y con la `entrada` anterior se ve un borde doble. Vuelve a copiarlos con `node cli/khipu.mjs add entrada lib/estilos --force`; `--force` pisa también sus dependencias (`lib/utils`, `campo-contexto`), con tus cambios locales. Fuera del grupo no cambian.
+- **`IndicadorBadge`** (`ui/indicador-badge`): contador («99+», `max` configurable) o punto superpuesto en un icono, botón o avatar, con cinco tonos y la cifra en el nombre accesible (`etiqueta(cuenta)`, traducible). `0`, negativos y valores no numéricos no pintan nada.
+- `Avatar` acepta `estado` (`en-linea`, `ausente`, `ocupado`): un punto con forma propia y su texto accesible, traducible con `textosEstado`. Sin `estado` no cambia; para tenerlo con la CLI, re-copia `ui/avatar`.
+- **`Tabs orientacion="vertical"`** (`navegacion/tabs`): pestañas laterales para páginas de configuración, con indicador a la izquierda, `aria-orientation="vertical"` y navegación con ↑/↓ e Inicio/Fin. Con el componente a menos de 36rem de ancho la lista queda arriba del panel, sin scroll horizontal. Sin la prop, `Tabs` pinta el mismo HTML que antes (#126).
+- `CentroNotificaciones mostrarCuenta` (`nav/centro-notificaciones`): muestra la cifra de sin leer («99+» por encima de 99) sobre la campana en lugar del punto, con `IndicadorBadge`. Sin la prop, la campana no cambia; el nombre accesible es el mismo en los dos casos. Para tenerlo con la CLI, re-copia `nav/centro-notificaciones`; arrastra `ui/indicador-badge` (#171).
+
+### Fixed
+- `Acordeon` (`navegacion/acordeon`): la altura y el caret se animan solo con `motion-safe:` y con la curva `ease-salida`, y el disparador muestra el anillo `FOCO`, como `Colapsable`. Re-copia `navegacion/acordeon` si usas la CLI (#163).
+- En una celda de rejilla más alta que el control (p. ej. junto a un campo con ayuda de dos líneas), la ✕ de `EntradaFecha` y el caret de `Combobox` quedaban descentrados. La caja del control ya no se estira; en `Autocomplete`, `Buscador`, `Contrasena`, `EntradaDecimal` y `EntradaMonto` el control deja además de bajar al centro de la celda y queda a la altura de una `Entrada`; en `EntradaFechaHora` el aviso ya no se separa del control. **Cambia también en una fila `flex` sin `items-center`** (estirada por defecto): `Autocomplete`, `Buscador`, `Contrasena`, `EntradaDecimal` y `EntradaMonto` pasan de quedar centrados a alinearse arriba; para centrarlos, pon `items-center` en la fila. Con la CLI, vuelve a copiar `autocomplete`, `buscador`, `combobox`, `contrasena`, `entrada-decimal`, `entrada-fecha`, `entrada-fecha-hora` y `entrada-monto`.
+- `Calendario` y `EntradaFecha`: un clic en un día del mes vecino visible lo elige (antes solo cambiaba de mes y hacía falta un segundo clic). Con la CLI, vuelve a copiar `calendario`.
+- `ChipFlotante` (`patrones/chip-flotante`) con `pulso` y «reducir movimiento» daba un error de hidratación y el chip se quedaba encogido (escala 0,7). Ahora el servidor y el cliente pintan lo mismo y el chip salta a su tamaño final. Para tenerlo con la CLI, re-copia `patrones/chip-flotante` (#183).
+- **`styles.css`**: la regla que detiene `shimmer` con «reducir movimiento» va ahora también dentro de `@utility shimmer` (shadcn 4.24.1), así que la heredan sus variantes (`hover:shimmer`, `md:shimmer`…). La clase `shimmer` sin variante ya se detenía.
+- `PaginationEllipsis` (`ui/pagination`) dejaba «Más páginas» dentro de un nodo `aria-hidden`: el lector de pantalla no lo anunciaba. Ahora solo el icono es decorativo y el texto se cambia con `etiqueta`. Para tenerlo con la CLI, re-copia `ui/pagination`.
+- `PaginationLink` con `href` (y `PaginationPrevious`/`PaginationNext`) se anunciaba como botón: ahora es un enlace. Como cualquier enlace, se activa con Enter y ya no con Espacio. Sin `href` sigue siendo un botón. Para tenerlo con la CLI, re-copia `ui/pagination`.
+- `PieTabla` (`patrones/pie-tabla`): el «…» entre los números de página no decía nada útil al lector de pantalla. Ahora es decorativo y se anuncia «Más páginas», traducible con `textos.masPaginas`. Para tenerlo con la CLI, re-copia `patrones/pie-tabla` (#178).
+- Con «reducir movimiento», `Sparkline`, `GraficoLineas` (trazo y área) y `GraficoDona` daban un error de hidratación: el servidor y el primer render del cliente no pintaban los mismos atributos. Ahora coinciden y la preferencia solo quita la animación. Para tenerlo con la CLI, re-copia `datos/trazo-animado` y `datos/grafico`.
+- `Tabs` horizontal (`navegacion/tabs`): la pestaña `disabled` no se veía deshabilitada (ahora se atenúa, con cursor `not-allowed` y sin hover) y el panel no mostraba el foco al llegar con Tab (ahora lleva el anillo). Re-copia `navegacion/tabs` si usas la CLI (#169).
+
 ## [0.15.0] - 2026-12-22
 
 ### Added

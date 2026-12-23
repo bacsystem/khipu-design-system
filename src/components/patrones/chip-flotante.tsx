@@ -2,6 +2,7 @@
 
 import { m, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
+import { useNaceQuieto } from "@/components/datos/nace-quieto";
 import { MovimientoLocal } from "@/components/movimiento";
 import { PESO_ICONO, type IconoComponente } from "@/lib/iconos";
 import { CURVA_SALIDA, DURACION, FLOTACION } from "@/lib/movimiento";
@@ -42,6 +43,7 @@ export function ChipFlotante({
   className?: string;
 }) {
   const reducir = useReducedMotion();
+  const quieto = useNaceQuieto(reducir);
   const tono = TONOS[destacado ? "destacado" : "normal"];
   return (
     <MovimientoLocal>
@@ -53,10 +55,11 @@ export function ChipFlotante({
       >
         <m.span
           // Remontar con cada pulso repite el latido; sin pulso no late. `initial` no puede depender de «reducir movimiento»: el servidor no conoce la preferencia
-          // y el HTML no coincidiría al hidratar. Con ella solo se acorta la `transition`, y el chip salta a su tamaño final.
+          // y el HTML no coincidiría al hidratar. Al hidratar solo se acorta la `transition`, y el chip salta a su tamaño
+          // final; montado ya en el cliente (`quieto`) nace en él, sin un fotograma a 0,7.
           key={pulso ?? "quieto"}
           className={cn(BASE, tono.chip)}
-          initial={pulso ? { scale: LATIDO[0] } : false}
+          initial={pulso && !quieto ? { scale: LATIDO[0] } : false}
           animate={pulso ? { scale: LATIDO.slice(1) } : undefined}
           transition={reducir ? { duration: 0 } : { duration: DURACION.trazo, ease: CURVA_SALIDA }}
         >
