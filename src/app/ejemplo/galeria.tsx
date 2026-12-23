@@ -66,12 +66,13 @@ import { Button } from "@/components/ui/button";
 import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { GrupoBotones } from "@/components/ui/grupo-botones";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
+import { IndicadorBadge } from "@/components/ui/indicador-badge";
 import { Kbd } from "@/components/ui/kbd";
 import { Popover, PopoverContent, PopoverHeader, PopoverTrigger } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator } from "@/components/ui/toolbar";
-import { ACCION_MASIVA, ACCION_MASIVA_PELIGRO, ACCION_PRINCIPAL, ACCION_SECUNDARIA, BOTON_PRIMARIO, BOTON_SECUNDARIO, ENTRADA, ETIQUETA_CAMPO, pasoEntrada, TARJETA, TITULO_DISPLAY, TITULO_DISPLAY_SECCION } from "@/lib/estilos";
+import { ACCION_MASIVA, ACCION_MASIVA_PELIGRO, ACCION_PRINCIPAL, ACCION_SECUNDARIA, BOTON_PRIMARIO, BOTON_SECUNDARIO, ENTRADA, ETIQUETA_CAMPO, FOCO, pasoEntrada, TARJETA, TITULO_DISPLAY, TITULO_DISPLAY_SECCION } from "@/lib/estilos";
 import { formatearMonto } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 
@@ -631,6 +632,35 @@ export function Galeria() {
           </p>
           <DemoMenuUsuario />
         </div>
+        <div className="grid gap-2">
+          <p className="text-control text-muted-foreground">
+            <strong className="font-semibold text-foreground">IndicadorBadge</strong>: contador («99+» desde 100) o punto sobre un botón, un ítem del rail o un avatar; la cifra va en el nombre accesible. <strong className="font-semibold text-foreground">Avatar</strong> con <code className="font-mono">estado</code>.
+          </p>
+          <div className="flex flex-wrap items-center gap-6 py-1">
+            <IndicadorBadge cuenta={3} etiqueta={(n) => `${n} sin leer`}>
+              <Button variant="outline" size="icon" aria-label="Notificaciones" onClick={() => toast.info("Tienes 3 notificaciones sin leer")}>
+                <BellIcon />
+              </Button>
+            </IndicadorBadge>
+            <IndicadorBadge cuenta={128} tono="info" etiqueta={(n) => `${n} documentos en la bandeja`}>
+              <Button variant="outline" size="icon" aria-label="Bandeja" onClick={() => toast.info("128 documentos en la bandeja")}>
+                <TrayIcon />
+              </Button>
+            </IndicadorBadge>
+            <IndicadorBadge punto tono="aviso" etiqueta={() => "con documentos observados"}>
+              <a href="#documentos" aria-label="Documentos" className={cn("flex size-control items-center justify-center rounded-full bg-secondary text-foreground", FOCO)}>
+                <FileTextIcon className="size-4" />
+              </a>
+            </IndicadorBadge>
+            <IndicadorBadge cuenta={5} tono="neutro" etiqueta={(n) => `${n} tareas asignadas`}>
+              <Avatar nombre="Rosa Quispe" />
+            </IndicadorBadge>
+            <Avatar nombre="Ana Torres" tamano="lg" estado="en-linea" />
+            <Avatar nombre="Miguel Valencia" tamano="lg" tono="accent" estado="ausente" />
+            <Avatar nombre="Luis Pérez" tamano="lg" tono="primary" estado="ocupado" />
+            <Avatar nombre="Rosa Quispe" tamano="xs" estado="en-linea" />
+          </div>
+        </div>
         <div className="flex flex-wrap items-center gap-5">
           <div className="flex items-center gap-2">
             <HoverCard>
@@ -762,7 +792,7 @@ export function Galeria() {
             { id: "aprobadas", etiqueta: "Aprobadas", contador: "Aprobada", tonoContador: "ok" },
             { id: "resueltas", etiqueta: "Resueltas", contador: "1 resuelto", tonoContador: "ok" },
             { id: "revision", etiqueta: "En revisión", contador: 3, tonoContador: "info" },
-            { id: "pendientes", etiqueta: "Pendientes", contador: 7, tonoContador: "aviso" },
+            { id: "pendientes", etiqueta: "Pendientes", contador: 7, tonoContador: "aviso", disabled: true },
             { id: "archivadas", etiqueta: "Archivadas", contador: 0 },
           ]}
         />
