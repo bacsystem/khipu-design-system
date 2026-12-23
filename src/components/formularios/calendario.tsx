@@ -67,16 +67,18 @@ export function Calendario({
   }
 
   function teclado(e: KeyboardEvent<HTMLTableElement>) {
-    const diaSemana = ((desdeIso(foco)?.getDay() ?? 1) + 6) % 7;
+    // Las flechas parten del día que tiene el foco: uno del mes vecino puede tenerlo sin ser `foco`.
+    const origen = (e.target as Partial<HTMLElement>).dataset?.iso ?? foco;
+    const diaSemana = ((desdeIso(origen)?.getDay() ?? 1) + 6) % 7;
     const destino: Record<string, () => string> = {
-      ArrowLeft: () => sumarDias(foco, -1),
-      ArrowRight: () => sumarDias(foco, 1),
-      ArrowUp: () => sumarDias(foco, -7),
-      ArrowDown: () => sumarDias(foco, 7),
-      PageUp: () => sumarMeses(foco, e.shiftKey ? -12 : -1),
-      PageDown: () => sumarMeses(foco, e.shiftKey ? 12 : 1),
-      Home: () => sumarDias(foco, -diaSemana),
-      End: () => sumarDias(foco, 6 - diaSemana),
+      ArrowLeft: () => sumarDias(origen, -1),
+      ArrowRight: () => sumarDias(origen, 1),
+      ArrowUp: () => sumarDias(origen, -7),
+      ArrowDown: () => sumarDias(origen, 7),
+      PageUp: () => sumarMeses(origen, e.shiftKey ? -12 : -1),
+      PageDown: () => sumarMeses(origen, e.shiftKey ? 12 : 1),
+      Home: () => sumarDias(origen, -diaSemana),
+      End: () => sumarDias(origen, 6 - diaSemana),
     };
     const calcular = destino[e.key];
     if (!calcular) return;
@@ -126,8 +128,15 @@ export function Calendario({
                       disabled={!habilitado}
                       aria-current={esHoy ? "date" : undefined}
                       aria-label={formatearFecha(d.iso, idioma)}
-                      onClick={() => onElegir(d.iso)}
-                      onFocus={() => setFoco(d.iso)}
+                      onClick={() => {
+                        // Uno del mes vecino: se muestra su mes. El botón (y su foco) se conserva: su semana está en las dos grillas.
+                        if (!d.delMes) setFoco(d.iso);
+                        onElegir(d.iso);
+                      }}
+                      // Chrome enfoca en el mousedown: cambiar de mes aquí movería la celda y el clic caería en otro día.
+                      onFocus={() => {
+                        if (d.delMes) setFoco(d.iso);
+                      }}
                       className={cn(
                         "mx-auto grid size-9 place-items-center rounded-full text-control tabular-nums transition-colors duration-(--duracion-rapida) ease-salida outline-none focus-visible:ring-2 focus-visible:ring-acento-texto dark:focus-visible:ring-acento",
                         d.delMes ? "text-foreground" : "text-texto-terciario",
