@@ -82,7 +82,7 @@ export function EntradaMonto({
   const mostrado = r.textoRechazado ?? (editando ? texto : conMiles);
 
   return (
-    <div className={cn("grid gap-1.5", className)}>
+    <div className={cn("grid content-start gap-1.5", className)}>
       <div className="relative flex items-center">
         <span className="pointer-events-none absolute left-3 font-mono text-control text-muted-foreground">{SIMBOLOS[moneda] ?? moneda}</span>
         <input

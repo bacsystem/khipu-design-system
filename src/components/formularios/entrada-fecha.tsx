@@ -77,7 +77,7 @@ export function EntradaFecha({
   const conLimpiar = limpiable && conValor && !disabled;
 
   return (
-    <div className={cn("relative inline-flex min-w-0", className)}>
+    <div className={cn("relative inline-flex h-fit min-w-0", className)}>
       {nombre ? <input type="hidden" name={nombre} value={valor ?? ""} /> : null}
       <Popover open={abierto} onOpenChange={setAbierto}>
         <PopoverTrigger

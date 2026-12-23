@@ -31,7 +31,7 @@ export function Autocomplete({
 }) {
   return (
     <AutocompletePrimitive.Root items={items} value={valor} onValueChange={(v) => onCambio?.(v)} disabled={disabled}>
-      <div className="relative flex items-center">
+      <div className="relative flex h-fit items-center">
         <AutocompletePrimitive.Input id={id} placeholder={placeholder} className={cn(CAMPO, "pr-9", className)} />
         <AutocompletePrimitive.Clear aria-label="Limpiar" className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-muted-foreground/70 hover:text-foreground">
           <XIcon weight="bold" className="size-4" />

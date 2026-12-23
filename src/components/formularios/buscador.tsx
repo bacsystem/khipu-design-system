@@ -37,7 +37,7 @@ export function Buscador({
   className?: string;
 } & Omit<InputHTMLAttributes<HTMLInputElement>, "id" | "value" | "onChange" | "placeholder" | "className" | "type">) {
   return (
-    <div className="relative flex items-center">
+    <div className="relative flex h-fit items-center">
       <MagnifyingGlassIcon weight="bold" className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground/70" />
       <input
         id={id}
