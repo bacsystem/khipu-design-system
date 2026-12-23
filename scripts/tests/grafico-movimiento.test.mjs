@@ -7,7 +7,7 @@ import React, { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { cargarTsx } from "./cargar-tsx.mjs";
 
-const { GraficoBarras, GraficoDona, GraficoLineas } = await cargarTsx("components/datos/grafico");
+const { GraficoAnillos, GraficoBarras, GraficoDona, GraficoLineas } = await cargarTsx("components/datos/grafico");
 const { Sparkline } = await cargarTsx("components/datos/kpi");
 const { TrazoAnimado } = await cargarTsx("components/datos/trazo-animado");
 
@@ -24,11 +24,14 @@ function conPreferencia(reducir, hacer) {
 
 const series = [{ nombre: "S", valores: [1, 2] }];
 const partes = [{ nombre: "A", valor: 1 }, { nombre: "B", valor: 2 }];
+// Dos anillos con el mismo valor: el estado final de ambos es el mismo.
+const anillos = [{ nombre: "A", valor: 60 }, { nombre: "B", valor: 60 }];
 const CASOS = {
   Sparkline: [h(Sparkline, { datos: [1, 3, 2] }), 'stroke-dasharray="0 1"'],
   "GraficoLineas con área": [h(GraficoLineas, { categorias: ["a", "b"], series, area: true }), "opacity:0"],
   GraficoBarras: [h(GraficoBarras, { categorias: ["a", "b"], series }), "scaleY(0)"],
   GraficoDona: [h(GraficoDona, { partes }), "opacity:0"],
+  GraficoAnillos: [h(GraficoAnillos, { series: anillos }), 'stroke-dasharray="0 1"'],
 };
 
 for (const [nombre, [elemento, inicial]] of Object.entries(CASOS)) {
@@ -80,18 +83,19 @@ function montadoEnCliente(Componente, props, reducir) {
   });
 }
 
-/** Las props de cada elemento animado (trazo, área y sectores de la dona) según cómo se monte. */
+/** Las props de cada elemento animado (trazo, área, sectores de la dona y anillos) según cómo se monte. */
 function animados(montar, reducir) {
   const [area] = buscar(montar(GraficoLineas, { categorias: ["a", "b"], series, area: true }, reducir), (n) => n.type?.name === "AreaAnimada");
   return {
     trazo: buscar(montar(TrazoAnimado, { d: "M0,0", stroke: "red", retraso: 0.5 }, reducir), (n) => n.props.d).map((n) => n.props),
     area: [montar(area.type, { ...area.props, retraso: 0.5 }, reducir).props],
     dona: buscar(montar(GraficoDona, { partes }, reducir), (n) => n.props["data-parte"]).map((n) => n.props),
+    anillo: buscar(montar(GraficoAnillos, { series: anillos }, reducir), (n) => n.props.animate).map((n) => n.props),
   };
 }
 
-const FINAL = { trazo: { pathLength: 1 }, area: { opacity: 0.14 }, dona: { opacity: 1 } };
-const INICIAL = { trazo: { pathLength: 0 }, area: { opacity: 0 }, dona: { opacity: 0 } };
+const FINAL = { trazo: { pathLength: 1 }, area: { opacity: 0.14 }, dona: { opacity: 1 }, anillo: { pathLength: 0.6 } };
+const INICIAL = { trazo: { pathLength: 0 }, area: { opacity: 0 }, dona: { opacity: 0 }, anillo: { pathLength: 0 } };
 
 test("al hidratar con «reducir movimiento»: mismo `initial` que el servidor y sin animar ni esperar hasta el estado final", () => {
   for (const [nombre, elementos] of Object.entries(animados(arbol, true))) {
@@ -122,7 +126,8 @@ test("sin la preferencia se anima desde el estado inicial, se monte como se mont
       for (const p of elementos) {
         assert.deepEqual(p.initial, INICIAL[nombre], nombre);
         assert.deepEqual(p.animate, FINAL[nombre], nombre);
-        assert.ok(p.transition.duration > 0, nombre);
+        // Un resorte no declara `duration`: anima igual.
+        assert.ok(p.transition.type === "spring" || p.transition.duration > 0, nombre);
       }
     }
   }
