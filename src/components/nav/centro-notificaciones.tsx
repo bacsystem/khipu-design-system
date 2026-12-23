@@ -89,6 +89,8 @@ const TODAS = "__todas";
 
 /** Desde aquí la campana dice «99+» (con `mostrarCuenta`). */
 const TOPE_CUENTA = 99;
+/** Desde aquí la cifra (dos o más caracteres) va más adentro. */
+const CUENTA_ANCHA = 10;
 
 /** Devuelve el foco, tras confirmarse el cambio de estado, a un elemento que sigue montado (el que tenía el foco puede desaparecer al marcar como leída). */
 const enfocar = (el: Element | null | undefined) => {
@@ -286,7 +288,7 @@ export function PanelNotificaciones(props: Omit<Parameters<typeof ContenidoNotif
  * callbacks `onLeer(id)` (al abrir una sin leer o usar una de sus acciones) y `onLeerTodas()` para que la app actualice su estado o llame a su API; el kit no recuerda nada.
  *
  * - **Disparador:** botón de `size-control` con `aria-label` «Notificaciones, 3 sin leer» (traducible en `textos.etiquetaBoton`) y un punto si hay sin leer. Con `mostrarCuenta`, en lugar del punto va
- *   la cifra sobre la campana (`IndicadorBadge`, «99+» por encima de 99): es solo visual, porque el `aria-label` ya la dice. «99+» va 6 px más adentro para no salirse de una barra con poco margen.
+ *   la cifra sobre la campana (`IndicadorBadge`, «99+» por encima de 99): es solo visual, porque el `aria-label` ya la dice. Desde dos cifras va 6 px más adentro para no salirse de una barra con poco margen.
  * - **Panel:** diálogo nombrado por su título, 360 px (ancho completo bajo `md`). Cada notificación es un enlace (con `href`), un botón (sin `href` y sin leer)
  *   o texto; las sin leer llevan punto y «Sin leer» para el lector de pantalla. Vacío → `EstadoVacio`. Con más de 4 la lista se acota y se desplaza.
  * - `Notificacion.acciones`: botones o enlaces bajo la notificación («Ver comprobante», «Descargar CDR»); sin `href` llaman a `onClick`.
@@ -323,9 +325,10 @@ export function CentroNotificaciones({
   const textos = { ...TEXTOS_NOTIFICACIONES_ES, ...textosParciales };
   const [abierto, setAbierto] = useState(false);
   const sinLeer = notificaciones.filter((n) => !n.leida).length;
-  // «99+» mide el doble que una cifra: centrada en la esquina sobresaldría 15 px, más que los 12 de margen del `TopBar` en un teléfono (scroll horizontal). Solo
-  // entonces el envoltorio se estrecha 6 px por la derecha, y `pl-1.5` deja la campana donde estaba.
-  const cajaCuenta = sinLeer > TOPE_CUENTA ? "mr-1.5 h-full w-[calc(100%-0.375rem)] pl-1.5" : "size-full";
+  // Centrada en la esquina, una marca ancha («99+» mide el doble que una cifra) sobresale más que los 12 px de margen del `TopBar` en un teléfono y da scroll
+  // horizontal; con dos cifras queda al límite, y la app puede cambiar de fuente. Desde dos cifras el envoltorio se estrecha 6 px por la derecha, y `pl-1.5` deja
+  // la campana donde estaba.
+  const cajaCuenta = sinLeer >= CUENTA_ANCHA ? "mr-1.5 h-full w-[calc(100%-0.375rem)] pl-1.5" : "size-full";
   const campana = <BellIcon weight={PESO_ICONO_FUNCIONAL} aria-hidden className="size-4" />;
 
   return (
