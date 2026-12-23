@@ -836,6 +836,17 @@ Props nuevas, todas opcionales: `icono`, `tono` (`ok | aviso | error | neutro | 
 - **COOP de la app:** si envía `Cross-Origin-Opener-Policy`, que sea `same-origin-allow-popups` en las páginas con el botón. El botón no usa FedCM (`use_fedcm_for_button`), así que Google responde desde una ventana emergente; con `same-origin` la ventana queda en blanco y `onCredencial` nunca se llama.
 - La lógica sin React (`crearCargadorGoogle`, `montarBotonGoogle`, `intentarBotonGoogle`, `anchoBotonGoogle`) vive en `lib/google-identidad`, con tipos locales para no chocar con `@types/google.accounts`.
 
+### Grupos (`formularios/grupo-casillas`, `formularios/grupo-campos`)
+
+- **`Casilla indeterminado`:** fondo de marcada con un guion, `aria-checked="mixed"`, sin importar `checked`. Es el dibujo de la casilla de `TablaDatos`. `value` es lo que envía un `<form>` nativo junto a `name`.
+- **`GrupoCasillas`:** varias casillas bajo una leyenda, con el valor como `string[]` (permisos, roles, columnas a exportar). `valor` + `onCambio` o `defaultValor`; `onCambio` entrega la selección en el orden de `opciones` y conserva los valores que no están en ellas.
+  - **`seleccionarTodos`:** casilla padre (`textoSeleccionarTodos`). Indeterminada con una selección parcial; al pulsarla marca todas las habilitadas o, si ya lo están, las desmarca. Las deshabilitadas no cambian: si una queda sin marcar, el padre sigue en parcial.
+  - **`ayuda` / `error`:** como en `Campo`, se muestra uno de los dos. Con `error` las casillas llevan `aria-invalid` y el mensaje se anuncia.
+  - **`nombre`:** un `<form>` nativo envía `nombre=valor` por cada marcada; la casilla padre no se envía, ni las deshabilitadas (como en HTML). Sin control, `form.reset()` no restaura la selección: remonta con `key`.
+  - No va dentro de un `Campo` (que etiqueta un solo control): la leyenda es su etiqueta.
+- **`GrupoCampos`:** `fieldset` nombrado por su `leyenda`, con `descripcion` y los campos en rejilla (`columnas`, 2 por defecto). El título es el de una cabecera de sección (§11). Dentro de `Formulario` ocupa todo el ancho. No tiene `disabled`: las casillas e interruptores del kit no heredan el de un `fieldset`.
+- **Teclado:** Tab recorre las casillas una a una y Espacio marca o desmarca.
+
 ### Pendientes
 
 Lo pendiente vive en los issues, no en esta lista: el catálogo de v1.0 está en el milestone [«v1.0 — catálogo completo»](https://github.com/bacsystem/khipu-design-system/milestone/1) y el resto en los [issues abiertos](https://github.com/bacsystem/khipu-design-system/issues). Por ejemplo, el nombre repetido `movimiento` en el registro de la CLI es [#135](https://github.com/bacsystem/khipu-design-system/issues/135) y la cuenta de `NumeroAnimado` al cambiar `valor` es [#136](https://github.com/bacsystem/khipu-design-system/issues/136). Las apps que usan el DS adoptan los cambios al subir de versión, con las notas de cada release.
