@@ -34,8 +34,11 @@ function SelectTrigger({
   children,
   ...props
 }: SelectPrimitive.Trigger.Props & {
-  /** Los tres miden h-control (altura única de control): `campo` solo agrega el padding de `CAMPO`; `sm` y `default` se conservan por compatibilidad. */
-  size?: "sm" | "default" | "campo"
+  /**
+   * `default`, `sm` y `campo` miden h-control (altura única de control): `campo` solo agrega el padding de `CAMPO`; `sm` y `default` se conservan por compatibilidad.
+   * `grupo` es el compacto sin borde que va **dentro** de otro control (`GrupoEntrada`), nunca suelto en una fila.
+   */
+  size?: "sm" | "default" | "campo" | "grupo"
 }) {
   return (
     <SelectPrimitive.Trigger
@@ -43,6 +46,8 @@ function SelectTrigger({
       data-size={size}
       className={cn(
         `flex w-fit items-center justify-between gap-1.5 rounded-lg border border-input bg-card py-2 pr-2 pl-3 text-control whitespace-nowrap transition-colors outline-none select-none ${FOCO_CAMPO_VISIBLE} disabled:cursor-not-allowed disabled:opacity-50 ${ERROR_CAMPO} data-placeholder:text-muted-foreground h-control data-[size=campo]:pl-3 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:aria-invalid:border-destructive/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4`,
+        // Por variante `data-` (gana por especificidad) y solo con este tamaño, para que los demás no cambien.
+        size === "grupo" && "data-[size=grupo]:h-7 data-[size=grupo]:border-transparent data-[size=grupo]:bg-transparent data-[size=grupo]:pl-2",
         className
       )}
       {...props}

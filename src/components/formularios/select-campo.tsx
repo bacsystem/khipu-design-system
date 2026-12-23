@@ -1,6 +1,7 @@
 "use client";
 
 import { useAtributosCampo } from "@/components/formularios/campo-contexto";
+import { useGrupoEntrada } from "@/components/formularios/grupo-entrada-contexto";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import type { ReactElement, ReactNode } from "react";
@@ -57,6 +58,7 @@ const resumenPorDefecto = (cantidad: number) => `${cantidad} ${cantidad === 1 ? 
  * - Con `multiple`, `valor` y `onCambio` hablan en `string[]`, la lista no se cierra al elegir y el campo resume cuántas van («3 seleccionados», `textoResumen`).
  * - `id` va en el disparador: un `<label htmlFor>` (el de `Campo`) lo nombra y lo enfoca.
  * - `nombre` y `required`: el input oculto de base-ui, para un `<form>` nativo (con `multiple`, uno por valor elegido).
+ * - En `accionInicio`/`accionFin` de un `GrupoEntrada` se compacta; ahí necesita su propio `id` y `etiqueta`.
  * - Para catálogos largos donde conviene escribir para buscar (países, clientes), usa `Combobox`.
  */
 export function SelectCampo(props: PropsMultiple): ReactElement;
@@ -64,6 +66,7 @@ export function SelectCampo(props: PropsSimple): ReactElement;
 export function SelectCampo(props: PropsSimple | PropsMultiple) {
   const { id, opciones, placeholder, invalido, describidoPor, disabled, nombre, required, mono, etiqueta, className } = props;
   const a = useAtributosCampo({ id, invalido, describidoPor });
+  const enAccion = useGrupoEntrada()?.parte === "accion";
   const conVacio = opciones.some((o) => o.value === "");
   const grupos: { grupo: string | undefined; opciones: OpcionSelect[] }[] = [];
   for (const o of opciones) {
@@ -82,11 +85,11 @@ export function SelectCampo(props: PropsSimple | PropsMultiple) {
     <>
       <SelectTrigger
         id={id}
-        size="campo"
+        size={enAccion ? "grupo" : "campo"}
         aria-label={etiqueta}
         aria-invalid={a["aria-invalid"]}
         aria-describedby={a["aria-describedby"]}
-        className={cn("w-full min-w-0", mono && "font-mono", className)}
+        className={cn(enAccion ? "w-auto min-w-0" : "w-full min-w-0", mono && "font-mono", className)}
       >
         {valorVisible}
       </SelectTrigger>

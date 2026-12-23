@@ -1,6 +1,6 @@
 "use client";
 
-import { BellIcon, DownloadSimpleIcon, EyeIcon, FileTextIcon, ListNumbersIcon, PackageIcon, PaletteIcon, PaperPlaneTiltIcon, PencilSimpleIcon, ProhibitIcon, RocketLaunchIcon, ShieldCheckIcon, SparkleIcon, TextBIcon, TextItalicIcon, TextUnderlineIcon, TrashIcon, TrayIcon } from "@phosphor-icons/react";
+import { BellIcon, DownloadSimpleIcon, EyeIcon, FileTextIcon, GlobeIcon, ListNumbersIcon, PackageIcon, PaletteIcon, PaperPlaneTiltIcon, PencilSimpleIcon, ProhibitIcon, RocketLaunchIcon, ShieldCheckIcon, SparkleIcon, TextBIcon, TextItalicIcon, TextUnderlineIcon, TrashIcon, TrayIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { TablaDatos, type Columna } from "@/components/datos/tabla-datos";
 import { TablaListado, type ColumnaListado } from "@/components/datos/tabla-listado";
@@ -33,6 +33,7 @@ import { EntradaMonto } from "@/components/formularios/entrada-monto";
 import { EntradaRangoFechas, type RangoFechas } from "@/components/formularios/entrada-rango-fechas";
 import { GrupoCampos } from "@/components/formularios/grupo-campos";
 import { GrupoCasillas } from "@/components/formularios/grupo-casillas";
+import { GrupoEntrada } from "@/components/formularios/grupo-entrada";
 import { GrupoOpciones } from "@/components/formularios/opciones";
 import { SelectCampo } from "@/components/formularios/select-campo";
 import { StepperNumerico } from "@/components/formularios/stepper-numerico";
@@ -123,6 +124,67 @@ function guardarBorrador() {
 }
 
 const SECCION = cn(TARJETA, ENTRADA, "grid gap-4 px-5 py-4");
+
+/** Casos de `GrupoEntrada`; los dos interruptores ponen todos en error o deshabilitados. */
+function EjemploGrupoEntrada() {
+  const [conError, setConError] = useState(false);
+  const [sinEditar, setSinEditar] = useState(false);
+  const [pais, setPais] = useState("+51");
+  const error = (mensaje: string) => (conError ? mensaje : undefined);
+  return (
+    <div className="grid gap-4">
+      <div className="flex flex-wrap gap-6">
+        <Interruptor id="g-grupo-error" etiqueta="Grupos con error" checked={conError} onCheckedChange={setConError} />
+        <Interruptor id="g-grupo-off" etiqueta="Grupos deshabilitados" checked={sinEditar} onCheckedChange={setSinEditar} />
+      </div>
+      <div className="grid gap-4 md:grid-cols-2">
+        <Campo id="g-grupo-ruc" etiqueta="RUC" ayuda="11 dígitos" error={error("El RUC no existe.")}>
+          <GrupoEntrada
+            accionFin={
+              <Button size="xs" variant="ghost" disabled={sinEditar} onClick={() => toast.ok("Búsqueda de ejemplo", "Aquí se consultaría el padrón.")}>
+                Buscar en SUNAT
+              </Button>
+            }
+          >
+            <Entrada id="g-grupo-ruc" mono inputMode="numeric" maxLength={11} defaultValue="20123456789" disabled={sinEditar} />
+          </GrupoEntrada>
+        </Campo>
+        <Campo id="g-grupo-web" etiqueta="Sitio web" ayuda="Sin el protocolo" error={error("Ese sitio no responde.")}>
+          <GrupoEntrada prefijo="https://" sufijo={<GlobeIcon className="size-4" />}>
+            <Entrada id="g-grupo-web" placeholder="acme.example" disabled={sinEditar} />
+          </GrupoEntrada>
+        </Campo>
+        <Campo id="g-grupo-serie" etiqueta="Número de serie" ayuda="La serie ya trae su prefijo" error={error("Ese número ya existe.")}>
+          <GrupoEntrada prefijo="F001-">
+            <Entrada id="g-grupo-serie" mono placeholder="00000136" disabled={sinEditar} />
+          </GrupoEntrada>
+        </Campo>
+        <Campo id="g-grupo-telefono" etiqueta="Teléfono" ayuda="Con el código de país" error={error("Faltan dígitos.")}>
+          <GrupoEntrada
+            accionInicio={
+              <SelectCampo
+                id="g-grupo-pais"
+                etiqueta="Código de país"
+                mono
+                disabled={sinEditar}
+                opciones={[
+                  { value: "+51", label: "+51" },
+                  { value: "+56", label: "+56" },
+                  { value: "+57", label: "+57" },
+                ]}
+                valor={pais}
+                onCambio={setPais}
+              />
+            }
+          >
+            <Entrada id="g-grupo-telefono" inputMode="tel" placeholder="900 000 000" disabled={sinEditar} />
+          </GrupoEntrada>
+        </Campo>
+      </div>
+    </div>
+  );
+}
+
 export function Galeria() {
   const [confirmar, setConfirmar] = useState(false);
   const [panel, setPanel] = useState(false);
@@ -310,7 +372,7 @@ export function Galeria() {
 
       {/* ── Formularios ─────────────────────────────────────────── */}
       <section className={SECCION} style={pasoEntrada(7)}>
-        <CabeceraSeccion icon={PencilSimpleIcon} titulo="Formularios" subtitulo="campo · combobox · autocomplete · fecha · hora · fecha y hora · monto · decimal · casilla · grupo de casillas · grupo de campos · interruptor · opciones · archivos · buscador · stepper · rango de fechas · contraseña · código · google · deslizador" conBorde={false} className="px-0 py-0" />
+        <CabeceraSeccion icon={PencilSimpleIcon} titulo="Formularios" subtitulo="campo · combobox · autocomplete · fecha · hora · fecha y hora · monto · decimal · casilla · grupo de casillas · grupo de campos · grupo de entrada · interruptor · opciones · archivos · buscador · stepper · rango de fechas · contraseña · código · google · deslizador" conBorde={false} className="px-0 py-0" />
         <div className="grid gap-3 sm:grid-cols-2">
           <Buscador etiqueta="Buscar documentos" valor={busqueda} onCambio={setBusqueda} placeholder="Buscar por serie o cliente…" />
           <Campo id="g-buscador-campo" etiqueta="Buscar cliente (variante campo)">
@@ -541,6 +603,7 @@ export function Galeria() {
             </button>
           </div>
         </Formulario>
+        <EjemploGrupoEntrada />
       </section>
 
       {/* ── Navegación y estructura ─────────────────────────────── */}

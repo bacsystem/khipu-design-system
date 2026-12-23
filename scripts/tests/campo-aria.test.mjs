@@ -17,11 +17,13 @@ const { Contrasena } = await cargarTsx("components/formularios/contrasena");
 const { Combobox } = await cargarTsx("components/formularios/combobox");
 const { Casilla } = await cargarTsx("components/formularios/casilla");
 const { EntradaDecimal } = await cargarTsx("components/formularios/entrada-decimal");
+const { GrupoEntrada } = await cargarTsx("components/formularios/grupo-entrada");
 
 const opciones = [{ value: "a", label: "A" }];
 // Cada control con el `id` y las props que pida el caso; todos reciben `x` como id.
 const CONTROLES = {
   Entrada: (p) => h(Entrada, { id: "x", ...p }),
+  EntradaEnGrupo: (p) => h(GrupoEntrada, null, h(Entrada, { id: "x", ...p })),
   AreaTexto: (p) => h(AreaTexto, { id: "x", ...p }),
   SelectCampo: (p) => h(SelectCampo, { id: "x", opciones, valor: "a", ...p }),
   EntradaFecha: (p) => h(EntradaFecha, { id: "x", ...p }),
