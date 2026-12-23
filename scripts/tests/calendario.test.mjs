@@ -163,3 +163,10 @@ test("Calendario: en un límite que es del mes vecino, la tecla no cambia de mes
   const arbol = pulsar("ArrowRight", "2026-10-02", { max: "2026-10-02" });
   assert.equal(grilla(arbol).props["aria-label"], "Setiembre 2026");
 });
+
+// Sin límites también: si la tecla lleva al mismo día que ya tiene el foco, la vista no salta a su mes (como en la grilla WAI-ARIA).
+test("Calendario: Inicio y Fin sobre el mismo día, aunque sea del mes vecino, no cambian el mes mostrado", () => {
+  for (const [tecla, iso] of [["Home", "2026-10-05"], ["End", "2026-10-04"]]) {
+    assert.equal(grilla(pulsar(tecla, iso, {})).props["aria-label"], "Setiembre 2026", tecla);
+  }
+});
