@@ -1,0 +1,2 @@
+### Fixed
+- `EntradaFecha` se salía de una celda estrecha (166 px en una de 160): ahora ocupa el ancho de su contenedor, como `Entrada`. En un contenedor de bloque pasa de medir su texto a ocupar todo el ancho; en una fila `flex` no cambia, y con `enBarra` sigue midiendo su texto, sin pasar del contenedor. Para un ancho fijo, `className="w-40"`. Para volver a copiarlo: `npx github:bacsystem/khipu-design-system add entrada-fecha --force`.
