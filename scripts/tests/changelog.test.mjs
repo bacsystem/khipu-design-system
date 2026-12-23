@@ -4,7 +4,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, write
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { ensamblar, insertarSeccion, necesitaFragmento, parsearFragmento, soloCambiaVersion, validarChangelog } from "../changelog.mjs";
+import { contarVinetas, ensamblar, insertarSeccion, necesitaFragmento, parsearFragmento, revisarSeccionDeRelease, soloCambiaVersion, validarChangelog } from "../changelog.mjs";
 
 const raiz = new URL("../../", import.meta.url).pathname;
 
@@ -145,4 +145,54 @@ test("release-plan.sh: con fragmentos sobrantes falla antes de crear nada; READM
 
 test("el repo no tiene [Unreleased] y sus fragmentos son válidos", () => {
   validarChangelog(readFileSync(join(raiz, "CHANGELOG.md"), "utf8"));
+});
+
+test("contarVinetas: solo las de primer nivel y fuera de bloques de código", () => {
+  assert.equal(contarVinetas("### Added\n- uno\n  - anidada\n- dos\n```md\n- no cuenta\n```\n"), 2);
+});
+
+test("revisarSeccionDeRelease: falla si falta una viñeta, aunque sobren en otra versión (#201)", () => {
+  const textos = ["### Added\n- a\n- b\n", "### Fixed\n- c\n"];
+  const seccion = (...v) => `# C\n\n## [0.2.0] - 2026-01-02\n\n${v.join("\n")}\n\n## [0.1.0] - 2026-01-01\n\n- vieja\n- otra\n`;
+  assert.equal(revisarSeccionDeRelease(seccion("- a", "- b", "- c"), "0.2.0", textos).ok, true);
+  assert.equal(revisarSeccionDeRelease(seccion("- a retocada", "- b", "- c", "- nota a mano"), "0.2.0", textos).ok, true);
+  assert.match(revisarSeccionDeRelease(seccion("- a", "- c"), "0.2.0", textos).motivo, /tiene 2 viñeta\(s\).*suman 3/);
+  assert.match(revisarSeccionDeRelease(seccion("- a"), "0.3.0", textos).motivo, /no tiene la sección/);
+});
+
+test("pr-check en un repo real: el release completo pasa, sin una viñeta falla y un PR sin versión nueva no se mira (#201)", () => {
+  const dir = mkdtempSync(join(tmpdir(), "khipu-cl-"));
+  try {
+    const git = (...args) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", ...args], { cwd: dir, encoding: "utf8" });
+    const escribir = (ruta, texto) => writeFileSync(join(dir, ruta), texto);
+    const commit = () => { git("add", "-A"); git("commit", "-q", "-m", "c"); return git("rev-parse", "HEAD").trim(); };
+    const prCheck = (base) => spawnSync("node", [join(dir, "scripts/changelog.mjs"), "pr-check", "--base", base], { cwd: dir, encoding: "utf8" });
+    mkdirSync(join(dir, "scripts"));
+    mkdirSync(join(dir, "changelog.d"));
+    cpSync(join(raiz, "scripts/changelog.mjs"), join(dir, "scripts/changelog.mjs"));
+    escribir("package.json", '{"version":"0.1.0"}');
+    escribir("CHANGELOG.md", "# C\n\n## [0.1.0] - 2026-01-01\n\n- vieja\n");
+    escribir("changelog.d/README.md", "- no es un fragmento\n");
+    escribir("changelog.d/a.md", "### Added\n- uno\n- dos\n");
+    git("init", "-q");
+    const base = commit();
+
+    rmSync(join(dir, "changelog.d/a.md"));
+    const sinVersion = commit();
+    assert.equal(prCheck(base).status, 0, "sin cambio de versión no es un release");
+
+    escribir("package.json", '{"version":"0.2.0"}');
+    escribir("CHANGELOG.md", "# C\n\n## [0.2.0] - 2026-01-02\n\n### Added\n- uno\n- dos\n\n## [0.1.0] - 2026-01-01\n\n- vieja\n");
+    commit();
+    assert.equal(prCheck(base).status, 0, prCheck(base).stderr);
+    assert.equal(prCheck(sinVersion).status, 0, "sin fragmentos borrados no hay nada que contar");
+
+    escribir("CHANGELOG.md", "# C\n\n## [0.2.0] - 2026-01-02\n\n### Added\n- uno\n\n## [0.1.0] - 2026-01-01\n\n- vieja\n");
+    commit();
+    const falta = prCheck(base);
+    assert.equal(falta.status, 1);
+    assert.match(falta.stderr, /falta alguna/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
