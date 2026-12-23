@@ -3,7 +3,7 @@
 import { m, useReducedMotion } from "motion/react";
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { MovimientoLocal } from "@/components/movimiento";
-import { TrazoAnimado } from "@/components/datos/trazo-animado";
+import { TrazoAnimado, useNaceQuieto } from "@/components/datos/trazo-animado";
 import { agruparPartes, escalaEje, filasDeCategoria, ORDEN_COMPOSICION } from "@/lib/escala-grafico";
 import { TARJETA } from "@/lib/estilos";
 import { RESORTE_SUAVE } from "@/lib/movimiento";
@@ -282,14 +282,14 @@ export function GraficoBarras({
 /** Relleno tenue bajo una línea (`area`): aparece con un fundido (opacidad); con «reducir movimiento», sin fundido. */
 function AreaAnimada({ d, color, retraso }: { d: string; color: string; retraso: number }) {
   const reducir = useReducedMotion();
+  const quieto = useNaceQuieto(reducir);
   return (
     <m.path
       data-area=""
       d={d}
       fill={color}
       stroke="none"
-      // `initial` no depende de `reducir`: el servidor no conoce la preferencia (#161).
-      initial={{ opacity: 0 }}
+      initial={quieto ? false : { opacity: 0 }}
       animate={{ opacity: 0.14 }}
       transition={reducir ? { duration: 0 } : { duration: 0.4, delay: retraso }}
     />
@@ -459,6 +459,7 @@ export function GraficoDona({
 }) {
   const id = useId();
   const reducir = useReducedMotion();
+  const quieto = useNaceQuieto(reducir);
   const dato = agruparPartes(partes, 5, textos?.otros ?? "Otros");
   const total = dato.reduce((suma, p) => suma + p.valor, 0);
   const pct = (v: number) => `${total > 0 ? ((v / total) * 100).toFixed(1) : "0.0"}%`;
@@ -495,7 +496,7 @@ export function GraficoDona({
                     const relleno = COLORES_COMP[p.i % COLORES_COMP.length];
                     const borde = TRAZOS_COMP[p.i % TRAZOS_COMP.length];
                     return (
-                      <m.g key={p.i} data-parte={p.nombre} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={reducir ? { duration: 0 } : { duration: 0.35, delay: p.i * 0.06 }}>
+                      <m.g key={p.i} data-parte={p.nombre} initial={quieto ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={reducir ? { duration: 0 } : { duration: 0.35, delay: p.i * 0.06 }}>
                         <title>{texto(p)}</title>
                         {llena ? (
                           <>

@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { hasReducedMotionListener, prefersReducedMotion } from "motion-dom";
-import { createElement as h } from "react";
+import { useReducedMotion } from "motion/react";
+import React, { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { cargarTsx } from "./cargar-tsx.mjs";
 
@@ -14,6 +15,10 @@ const { TrazoAnimado } = await cargarTsx("components/datos/trazo-animado");
 function conPreferencia(reducir, hacer) {
   hasReducedMotionListener.current = true;
   prefersReducedMotion.current = reducir;
+  // `motion-dom` llega con `motion`: si fuera otra copia que la de `motion/react`, simularla no tendría efecto y las pruebas pasarían en vacío.
+  let visto;
+  renderToStaticMarkup(h(() => ((visto = useReducedMotion()), null)));
+  assert.equal(visto, reducir, "la preferencia simulada no llega a motion/react");
   return hacer();
 }
 
@@ -52,18 +57,73 @@ function buscar(nodo, cumple) {
   return [...(cumple(nodo) ? [nodo] : []), ...buscar(nodo.props.children, cumple)];
 }
 
-test("con «reducir movimiento» el trazo, el área y la dona llegan a su estado final sin animar ni esperar", () => {
-  const area = (reducir) => {
-    const [elemento] = buscar(arbol(GraficoLineas, { categorias: ["a", "b"], series, area: true }, reducir), (n) => n.type?.name === "AreaAnimada");
-    return [arbol(elemento.type, { ...elemento.props, retraso: 0.5 }, reducir).props.transition];
-  };
-  const trazo = (reducir) => buscar(arbol(TrazoAnimado, { d: "M0,0", stroke: "red", retraso: 0.5 }, reducir), (n) => n.props.d).map((n) => n.props.transition);
-  const dona = (reducir) => buscar(arbol(GraficoDona, { partes }, reducir), (n) => n.props["data-parte"]).map((n) => n.props.transition);
+/**
+ * El árbol de un montaje en el cliente (no una hidratación): sin DOM no hay renderer de cliente, así que se llama al componente con los
+ * hooks resueltos como React lo hace al montar; en particular `useSyncExternalStore` lee el snapshot del cliente y no el del servidor.
+ */
+function montadoEnCliente(Componente, props, reducir) {
+  const internos = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+  return conPreferencia(reducir, () => {
+    const anterior = internos.H;
+    internos.H = {
+      useState: (v) => [typeof v === "function" ? v() : v, () => {}],
+      useSyncExternalStore: (_, enCliente) => enCliente(),
+      useId: () => "id",
+      useRef: (v) => ({ current: v }),
+      useEffect: () => {},
+    };
+    try {
+      return Componente(props);
+    } finally {
+      internos.H = anterior;
+    }
+  });
+}
 
-  for (const [nombre, transiciones] of Object.entries({ area, trazo, dona })) {
-    const quietas = transiciones(true);
-    assert.ok(quietas.length > 0, nombre);
-    for (const t of quietas) assert.deepEqual(t, { duration: 0 }, nombre);
-    for (const t of transiciones(false)) assert.ok(t.duration > 0, nombre);
+/** Las props de cada elemento animado (trazo, área y sectores de la dona) según cómo se monte. */
+function animados(montar, reducir) {
+  const [area] = buscar(montar(GraficoLineas, { categorias: ["a", "b"], series, area: true }, reducir), (n) => n.type?.name === "AreaAnimada");
+  return {
+    trazo: buscar(montar(TrazoAnimado, { d: "M0,0", stroke: "red", retraso: 0.5 }, reducir), (n) => n.props.d).map((n) => n.props),
+    area: [montar(area.type, { ...area.props, retraso: 0.5 }, reducir).props],
+    dona: buscar(montar(GraficoDona, { partes }, reducir), (n) => n.props["data-parte"]).map((n) => n.props),
+  };
+}
+
+const FINAL = { trazo: { pathLength: 1 }, area: { opacity: 0.14 }, dona: { opacity: 1 } };
+const INICIAL = { trazo: { pathLength: 0 }, area: { opacity: 0 }, dona: { opacity: 0 } };
+
+test("al hidratar con «reducir movimiento»: mismo `initial` que el servidor y sin animar ni esperar hasta el estado final", () => {
+  for (const [nombre, elementos] of Object.entries(animados(arbol, true))) {
+    assert.ok(elementos.length > 0, nombre);
+    for (const p of elementos) {
+      assert.deepEqual(p.initial, INICIAL[nombre], nombre);
+      assert.deepEqual(p.animate, FINAL[nombre], nombre);
+      assert.deepEqual(p.transition, { duration: 0 }, nombre);
+    }
+  }
+});
+
+test("un montaje de cliente con «reducir movimiento» nace en el estado final: ningún fotograma vacío", () => {
+  for (const [nombre, elementos] of Object.entries(animados(montadoEnCliente, true))) {
+    assert.ok(elementos.length > 0, nombre);
+    for (const p of elementos) {
+      assert.equal(p.initial, false, nombre);
+      assert.deepEqual(p.animate, FINAL[nombre], nombre);
+      assert.deepEqual(p.transition, { duration: 0 }, nombre);
+    }
+  }
+});
+
+test("sin la preferencia se anima desde el estado inicial, se monte como se monte", () => {
+  for (const montar of [arbol, montadoEnCliente]) {
+    for (const [nombre, elementos] of Object.entries(animados(montar, false))) {
+      assert.ok(elementos.length > 0, nombre);
+      for (const p of elementos) {
+        assert.deepEqual(p.initial, INICIAL[nombre], nombre);
+        assert.deepEqual(p.animate, FINAL[nombre], nombre);
+        assert.ok(p.transition.duration > 0, nombre);
+      }
+    }
   }
 });
