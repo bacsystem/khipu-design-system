@@ -163,7 +163,7 @@ export function Combobox(props: PropsSimple | PropsMultiple) {
   const { valor, onCambio } = props;
   return (
     <ComboboxPrimitive.Root {...comunes} value={items.find((i) => i.value === valor) ?? null} onValueChange={(v: ItemCombobox | null) => onCambio?.(v?.value ?? null)}>
-      <div className="relative">
+      <div className="relative h-fit">
         <ComboboxPrimitive.Input {...entrada} placeholder={placeholder} className={cn(CAMPO, "pr-9", className)} />
         {abrir}
       </div>

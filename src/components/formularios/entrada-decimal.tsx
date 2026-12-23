@@ -87,7 +87,7 @@ export function EntradaDecimal({
   };
 
   return (
-    <div className={cn("grid gap-1.5", className)}>
+    <div className={cn("grid content-start gap-1.5", className)}>
       <div className="relative flex items-center">
         <input
           id={id}

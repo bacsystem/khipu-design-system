@@ -87,7 +87,7 @@ export function EntradaFechaHora({
   }
 
   return (
-    <div className={cn("grid min-w-0 gap-1.5", className)}>
+    <div className={cn("grid min-w-0 content-start gap-1.5", className)}>
       {nombre ? <input type="hidden" name={nombre} value={enviado} disabled={disabled} /> : null}
       <div className="flex flex-wrap items-start gap-2">
         <EntradaFecha
