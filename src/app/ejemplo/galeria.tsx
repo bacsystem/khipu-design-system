@@ -620,9 +620,10 @@ export function Galeria() {
           <DemoTabsRuta />
           <div className="flex flex-wrap items-center gap-3">
             <DemoNotificaciones />
+            <DemoNotificaciones mostrarCuenta />
             <DemoNotificaciones vacio />
             <span className="text-control text-muted-foreground">
-              <strong className="font-semibold text-foreground">CentroNotificaciones</strong>: con notificaciones (3 sin leer) y vacío. Abrir una la marca como leída (<code className="font-mono">onLeer</code>); Esc cierra.
+              <strong className="font-semibold text-foreground">CentroNotificaciones</strong>: con 3 sin leer (punto, y la cifra con <code className="font-mono">mostrarCuenta</code>) y vacío. Abrir una la marca como leída (<code className="font-mono">onLeer</code>); Esc cierra.
             </span>
           </div>
         </div>
