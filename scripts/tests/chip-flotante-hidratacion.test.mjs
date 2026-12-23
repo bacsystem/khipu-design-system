@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { hasReducedMotionListener, prefersReducedMotion } from "motion-dom";
-import { createElement as h } from "react";
+import React, { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { cargarTsx } from "./cargar-tsx.mjs";
 
@@ -53,4 +53,36 @@ test("sin `pulso` no late", () => {
     assert.equal(quieto.initial, false);
     assert.equal(quieto.animate, undefined);
   }
+});
+
+/**
+ * Las props del latido en un montaje de cliente (no una hidratación): sin DOM no hay renderer de cliente, así que se llama al componente
+ * con los hooks resueltos como React lo hace al montar; en particular `useSyncExternalStore` lee el snapshot del cliente.
+ */
+function latidoMontadoEnCliente(props, reducir) {
+  const internos = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+  return conPreferencia(reducir, () => {
+    const anterior = internos.H;
+    internos.H = { useState: (v) => [typeof v === "function" ? v() : v, () => {}], useSyncExternalStore: (_, enCliente) => enCliente(), useEffect: () => {} };
+    try {
+      return ChipFlotante(props).props.children.props.children.props;
+    } finally {
+      internos.H = anterior;
+    }
+  });
+}
+
+test("un montaje de cliente con «reducir movimiento» nace en su tamaño final: ningún fotograma a 0,7", () => {
+  const quieto = latidoMontadoEnCliente(PROPS, true);
+  assert.equal(quieto.initial, false);
+  assert.deepEqual(quieto.animate, { scale: [1.12, 1] });
+  assert.deepEqual(quieto.transition, { duration: 0 });
+});
+
+test("un montaje de cliente sin la preferencia late desde 0,7", () => {
+  assert.deepEqual(latidoMontadoEnCliente(PROPS, false).initial, { scale: 0.7 });
+});
+
+test("al hidratar con «reducir movimiento», `initial` es el mismo del servidor", () => {
+  assert.deepEqual(latido(PROPS, true).initial, latido(PROPS, null).initial);
 });

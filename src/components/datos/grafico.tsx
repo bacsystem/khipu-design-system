@@ -3,7 +3,8 @@
 import { m, useReducedMotion } from "motion/react";
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { MovimientoLocal } from "@/components/movimiento";
-import { TrazoAnimado, useNaceQuieto } from "@/components/datos/trazo-animado";
+import { useNaceQuieto } from "@/components/datos/nace-quieto";
+import { TrazoAnimado } from "@/components/datos/trazo-animado";
 import { agruparPartes, escalaEje, filasDeCategoria, ORDEN_COMPOSICION } from "@/lib/escala-grafico";
 import { TARJETA } from "@/lib/estilos";
 import { RESORTE_SUAVE } from "@/lib/movimiento";
