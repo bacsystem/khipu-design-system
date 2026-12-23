@@ -98,3 +98,23 @@ test("Calendario: sin un día bajo el foco, las flechas parten del día del tabu
   const arbol = tras((a) => grilla(a).props.onKeyDown({ key: "ArrowRight", target: {}, preventDefault() {} }));
   assert.equal(dia(arbol, "2026-09-16").props.tabIndex, 0);
 });
+
+// 2026-10-01 es jueves y del mes vecino; el `valor`, 2026-09-15, martes: partir de `foco` daría otro día en todas las teclas.
+for (const [tecla, destino, mes, shiftKey] of [
+  ["ArrowLeft", "2026-09-30", "Setiembre 2026"],
+  ["ArrowRight", "2026-10-02", "Octubre 2026"],
+  ["ArrowUp", "2026-09-24", "Setiembre 2026"],
+  ["ArrowDown", "2026-10-08", "Octubre 2026"],
+  ["Home", "2026-09-28", "Setiembre 2026"],
+  ["End", "2026-10-04", "Octubre 2026"],
+  ["PageUp", "2026-09-01", "Setiembre 2026"],
+  ["PageDown", "2026-11-01", "Noviembre 2026"],
+  ["PageUp", "2025-10-01", "Octubre 2025", true],
+  ["PageDown", "2027-10-01", "Octubre 2027", true],
+]) {
+  test(`Calendario: ${shiftKey ? "Shift+" : ""}${tecla} desde un día del mes vecino va a ${destino}`, () => {
+    const arbol = tras((a) => grilla(a).props.onKeyDown({ key: tecla, shiftKey, target: { dataset: { iso: "2026-10-01" } }, preventDefault() {} }));
+    assert.equal(grilla(arbol).props["aria-label"], mes);
+    assert.equal(dia(arbol, destino).props.tabIndex, 0);
+  });
+}

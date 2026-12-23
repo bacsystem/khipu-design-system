@@ -129,8 +129,8 @@ export function Calendario({
                       aria-current={esHoy ? "date" : undefined}
                       aria-label={formatearFecha(d.iso, idioma)}
                       onClick={() => {
-                        // Uno del mes vecino: se muestra su mes (la celda cambia de fila, así que el foco se repone).
-                        if (!d.delMes) mover(d.iso);
+                        // Uno del mes vecino: se muestra su mes. El botón (y su foco) se conserva: su semana está en las dos grillas.
+                        if (!d.delMes) setFoco(d.iso);
                         onElegir(d.iso);
                       }}
                       // Chrome enfoca en el mousedown: cambiar de mes aquí movería la celda y el clic caería en otro día.
