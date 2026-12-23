@@ -182,6 +182,12 @@ test("pr-check en un repo real: el release completo pasa, sin una viñeta falla 
     assert.equal(prCheck(base).status, 0, "sin cambio de versión no es un release");
 
     escribir("package.json", '{"version":"0.2.0"}');
+    assert.equal(commit() && prCheck(sinVersion).status, 0, "sube la versión sin borrar fragmentos: no hay sección que exigir");
+
+    // El release además trae un fragmento nuevo casi igual al borrado (sin --no-renames git lo daría por renombrado y no
+    // contaría) y borra el README, que tiene una viñeta y no es un fragmento.
+    escribir("changelog.d/b.md", "### Added\n- uno\n- dos\n- tres\n");
+    rmSync(join(dir, "changelog.d/README.md"));
     escribir("CHANGELOG.md", "# C\n\n## [0.2.0] - 2026-01-02\n\n### Added\n- uno\n- dos\n\n## [0.1.0] - 2026-01-01\n\n- vieja\n");
     commit();
     assert.equal(prCheck(base).status, 0, prCheck(base).stderr);
