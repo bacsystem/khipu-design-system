@@ -655,6 +655,22 @@ export function Galeria() {
             { id: "archivadas", etiqueta: "Archivadas", contador: 0 },
           ]}
         />
+        {/* Vertical: configuración. Estrecha la ventana: la lista pasa arriba del panel. */}
+        <Tabs
+          orientacion="vertical"
+          etiqueta="Configuración de la empresa"
+          items={[
+            { id: "empresa", etiqueta: "Empresa" },
+            { id: "certificado", etiqueta: "Certificado digital", contador: "Vence pronto", tonoContador: "aviso" },
+            { id: "series", etiqueta: "Series", contador: 3 },
+            { id: "usuarios", etiqueta: "Usuarios y permisos", disabled: true },
+          ]}
+          paneles={{
+            empresa: <ListaDatos columnas={2} datos={[{ etiqueta: "Razón social", valor: "ACME PERÚ S.A.C." }, { etiqueta: "RUC", valor: "20123456789", mono: true }]} />,
+            certificado: <p className="text-control text-muted-foreground">Certificado vigente hasta el 30 de setiembre de 2026.</p>,
+            series: <ListaDatos columnas={2} datos={[{ etiqueta: "Facturas", valor: "F001", mono: true }, { etiqueta: "Boletas", valor: "B001", mono: true }]} />,
+          }}
+        />
         <Acordeon
           defaultAbiertos={["a"]}
           items={[
