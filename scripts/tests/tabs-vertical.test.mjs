@@ -30,7 +30,7 @@ test("vertical: la lista declara aria-orientation y el indicador es lateral", ()
 test("vertical: la deshabilitada se atenúa (base-ui no pone `disabled`) y el contador no se parte", () => {
   const salida = renderToStaticMarkup(h(Tabs, { items: [...items, { id: "x", etiqueta: "Extra", disabled: true }], orientacion: "vertical" }));
   assert.match(salida, /data-disabled=""/);
-  for (const tab of clases(salida, "tab")) assert.ok(tab.includes("data-disabled:opacity-50") && tab.includes("data-disabled:cursor-not-allowed") && tab.includes("data-disabled:hover:text-muted-foreground!"));
+  for (const tab of clases(salida, "tab")) assert.ok(tab.includes("data-disabled:opacity-50") && tab.includes("data-disabled:cursor-not-allowed") && tab.includes("data-disabled:not-data-active:hover:text-muted-foreground!"));
   assert.match(salida, /<span class="[^"]*ml-auto shrink-0 whitespace-nowrap[^"]*">2</);
 });
 

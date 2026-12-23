@@ -20,8 +20,14 @@ export type TabItem<T extends string> = {
 
 const CONTADOR_NEUTRO = "in-data-active:bg-acento in-data-active:text-acento-texto";
 
-// La base (h-10 fijo, foco hacia dentro) es la receta compartida con `TabsRuta`; aquí solo se añade el estado activo de base-ui.
-const PESTANA_LINEA = `${PESTANA_LINEA_BASE} data-active:text-foreground`;
+// base-ui deja la pestaña deshabilitada enfocable (`data-disabled` y `aria-disabled`, sin `disabled`), así que las clases `disabled:` de las recetas no la alcanzan.
+// El `!` gana a su `not-disabled:hover:`, que sí se le aplica; `not-data-active:` deja el color a la que además es la activa.
+const DESHABILITADA = "data-disabled:cursor-not-allowed data-disabled:opacity-50 data-disabled:not-data-active:hover:text-muted-foreground!";
+
+// La base (h-10 fijo, foco hacia dentro) es la receta compartida con `TabsRuta`; aquí solo se añaden los estados de base-ui.
+const PESTANA_LINEA = `${PESTANA_LINEA_BASE} data-active:text-foreground ${DESHABILITADA}`;
+const PESTANA_SEGMENTO = `${SEGMENTO_BASE} ${DESHABILITADA}`;
+const PANEL_HORIZONTAL = cn("rounded-md pt-4", FOCO);
 
 // base-ui posiciona el indicador con --active-tab-left/top/width/height; la transición CSS lo desliza entre pestañas.
 // `-z-10` dentro de una lista `isolate`: queda sobre el fondo de la lista y debajo del texto de las pestañas.
@@ -33,10 +39,9 @@ const INDICADOR_BASE =
 const PESTANAS_LINEA = `flex items-center gap-4 shadow-[inset_0_-1px_0_var(--color-border)] ${DESPLAZABLE_X}`;
 
 // Vertical: la línea de base pasa a la izquierda (sombra interior) y el indicador es una barra lateral que se desliza en alto. La pestaña parte la etiqueta larga en
-// vez de recortarla (`min-h-10` y no la `h-10` fija de la fila), y el contador va al final. base-ui deja la pestaña deshabilitada enfocable (`data-disabled` y
-// `aria-disabled`, sin `disabled`), así que las clases `disabled:` de la receta no la alcanzan.
+// vez de recortarla (`min-h-10` y no la `h-10` fija de la fila), y el contador va al final.
 const LISTA_VERTICAL = "flex flex-col items-stretch shadow-[inset_1px_0_0_var(--color-border)]";
-const PESTANA_VERTICAL = cn(PESTANA_LINEA, "h-auto min-h-10 w-full px-3 py-2 text-left whitespace-normal wrap-anywhere data-disabled:cursor-not-allowed data-disabled:opacity-50 data-disabled:hover:text-muted-foreground!");
+const PESTANA_VERTICAL = cn(PESTANA_LINEA, "h-auto min-h-10 w-full px-3 py-2 text-left whitespace-normal wrap-anywhere");
 const INDICADOR_VERTICAL =
   "absolute -z-10 top-(--active-tab-top) left-0 h-(--active-tab-height) w-0.5 rounded-full bg-foreground ease-salida motion-safe:transition-[top,height] motion-safe:duration-(--duracion-media)";
 // Disposición vertical con paneles. Por el ancho del propio componente y no de la ventana (hay un sidebar al lado): desde 36rem, lista a la izquierda y panel a la
@@ -57,9 +62,10 @@ const INDICADOR = {
  * fuera del componente según `valor`/`onCambio`; si esa región tiene `id`, pásalo en `controla` para que cada pestaña lo declare en `aria-controls`. Los iconos dentro de una pestaña miden `size-4` salvo que lleven su `size-*`.
  * - `etiqueta`: nombre accesible de la lista de pestañas (`aria-label` del `tablist`, p. ej. «Estado de las cotizaciones»); sin ella la lista no tiene nombre.
  * - `items[].contador` (número o texto) y `tonoContador`: igual que en `TabsRuta`.
+ * - Una pestaña `disabled` se ve atenuada; recibe el foco con las flechas, para que se pueda descubrir, pero no se activa. El panel muestra el anillo de foco.
  * - `orientacion="vertical"` (páginas de configuración): lista a la izquierda con indicador lateral, `aria-orientation="vertical"` y ↑/↓ (Inicio/Fin, Enter o
  *   espacio para activar). `estilo` no se aplica: siempre es la lista de línea. Con el componente a menos de 36rem de ancho, la lista queda arriba del panel,
- *   también vertical. La pestaña deshabilitada recibe el foco con las flechas, para que se pueda descubrir, pero no se activa. El Root ocupa el ancho disponible
+ *   también vertical. El Root ocupa el ancho disponible
  *   (`w-full`, es un contenedor de consultas): dentro de una caja que se ajusta a su contenido (`inline-block`, `position: absolute` sin ancho, `width: fit-content`)
  *   mide 0 px y desaparece sin ningún error; dale un ancho a esa caja.
  *   En tira sola solo se pinta la lista: el ancho y la columna de contenido los pone la app.
@@ -107,7 +113,7 @@ export function Tabs<T extends string>({
   const lista = (
     <TabsPrimitive.List ref={listaRef} aria-label={etiqueta} className={cn("relative isolate", vertical ? LISTA_VERTICAL : estilo === "linea" ? PESTANAS_LINEA : SEGMENTADO)}>
       {items.map((t) => (
-        <TabsPrimitive.Tab key={t.id} value={t.id} disabled={t.disabled} {...(!conPaneles && controla ? { "aria-controls": controla } : {})} className={vertical ? PESTANA_VERTICAL : estilo === "linea" ? PESTANA_LINEA : SEGMENTO_BASE}>
+        <TabsPrimitive.Tab key={t.id} value={t.id} disabled={t.disabled} {...(!conPaneles && controla ? { "aria-controls": controla } : {})} className={vertical ? PESTANA_VERTICAL : estilo === "linea" ? PESTANA_LINEA : PESTANA_SEGMENTO}>
           {t.etiqueta}
           {t.contador != null ? <span className={cn(CONTADOR_PESTANA, colorContadorPestana(t.tonoContador, CONTADOR_NEUTRO), vertical && "ml-auto shrink-0 whitespace-nowrap")}>{t.contador}</span> : null}
         </TabsPrimitive.Tab>
@@ -117,7 +123,7 @@ export function Tabs<T extends string>({
   );
   const contenido = conPaneles
     ? items.map((t) => (
-        <TabsPrimitive.Panel key={t.id} value={t.id} className={vertical ? PANEL_VERTICAL : "pt-4 outline-none"}>
+        <TabsPrimitive.Panel key={t.id} value={t.id} className={vertical ? PANEL_VERTICAL : PANEL_HORIZONTAL}>
           {children ? children(t.id) : paneles?.[t.id]}
         </TabsPrimitive.Panel>
       ))
