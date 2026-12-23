@@ -52,12 +52,13 @@ export function ChipFlotante({
         transition={{ duration: FLOTACION.duracion, ease: "easeInOut", repeat: Infinity, delay: -desfase }}
       >
         <m.span
-          // Remontar con cada pulso repite el latido; sin pulso (o con «reducir movimiento») no late.
+          // Remontar con cada pulso repite el latido; sin pulso no late. `initial` no puede depender de «reducir movimiento»: el servidor no conoce la preferencia
+          // y el HTML no coincidiría al hidratar. Con ella solo se acorta la `transition`, y el chip salta a su tamaño final.
           key={pulso ?? "quieto"}
           className={cn(BASE, tono.chip)}
-          initial={pulso && !reducir ? { scale: LATIDO[0] } : false}
-          animate={pulso && !reducir ? { scale: LATIDO.slice(1) } : undefined}
-          transition={{ duration: DURACION.trazo, ease: CURVA_SALIDA }}
+          initial={pulso ? { scale: LATIDO[0] } : false}
+          animate={pulso ? { scale: LATIDO.slice(1) } : undefined}
+          transition={reducir ? { duration: 0 } : { duration: DURACION.trazo, ease: CURVA_SALIDA }}
         >
           {Icono ? <Icono aria-hidden weight={PESO_ICONO} className={cn("size-4 shrink-0", tono.icono)} /> : null}
           {children}
