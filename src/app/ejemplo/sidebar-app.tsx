@@ -26,8 +26,9 @@ const GRUPOS: GrupoNav[] = [
     abiertoPorDefecto: true,
     id: "configuracion",
     items: [
-      { href: "/ejemplo/empresa", label: "Empresa", icon: ShieldCheckIcon },
-      { href: "/ejemplo/api-keys", label: "API keys", icon: KeyIcon },
+      // Sin `href`: aún no hay página, así que salen deshabilitados («próximamente») y no llevan a un 404.
+      { label: "Empresa", icon: ShieldCheckIcon },
+      { label: "API keys", icon: KeyIcon },
     ],
   },
   {
@@ -62,7 +63,7 @@ export function SidebarApp() {
       usuario={
         <MenuUsuario
           usuario={{ email: "ana@acme.pe", rol: "Administradora", foto: FOTO_DEMO }}
-          acciones={[{ label: "Documentación", icon: BookOpenIcon, href: "/docs", externo: true }]}
+          acciones={[{ label: "Documentación", icon: BookOpenIcon, href: "https://github.com/bacsystem/khipu-design-system/blob/main/docs/design-system.md", externo: true }]}
           onCerrarSesion={async () => console.log("cerrar sesión")}
         />
       }

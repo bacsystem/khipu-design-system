@@ -787,7 +787,7 @@ export function Galeria() {
           onOpenChange={setPaleta}
           comandos={[
             { id: "docs", label: "Documentos", detalle: "/ejemplo", grupo: "Ir a", icon: FileTextIcon, href: "/ejemplo" },
-            { id: "keys", label: "API keys", detalle: "/ejemplo/api-keys", grupo: "Ir a", href: "/ejemplo/api-keys" },
+            { id: "series", label: "Series", detalle: "/ejemplo/series", grupo: "Ir a", href: "/ejemplo/series" },
             { id: "nuevo", label: "Nuevo documento", grupo: "Acciones", icon: PencilSimpleIcon, onSelect: () => toast.info("Nuevo documento") },
           ]}
         />
