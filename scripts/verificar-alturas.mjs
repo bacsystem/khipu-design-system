@@ -47,7 +47,7 @@ function principal() {
   // Las recetas se escriben con comillas dobles o con backticks (las que interpolan `${FOCO}`): hay que leer las dos.
   // Excepción explícita: `ACCION_FLOTANTE` es el botón redondo de 56 px de `BarraInferior`; no forma fila con otros controles y por eso mide size-14.
   const SIN_ALTURA_DE_CONTROL = new Set(["ACCION_FLOTANTE"]);
-  for (const m of textoEstilos.matchAll(/export const ((?:CAMPO|BOTON_\w+|ACCION_\w+|CONTROL_FILTRO))\s*=\s*\n?\s*(["`])([^"`]*)\2/g)) {
+  for (const m of textoEstilos.matchAll(/export const ((?:CAMPO|GRUPO_CAMPO|BOTON_\w+|ACCION_\w+|CONTROL_FILTRO))\s*=\s*\n?\s*(["`])([^"`]*)\2/g)) {
     if (!/(?<![\w-])h-control(?![\w-])/.test(m[3]) && !SIN_ALTURA_DE_CONTROL.has(m[1])) {
       const linea = textoEstilos.slice(0, m.index).split("\n").length;
       errores.push(`src/lib/estilos.ts:${linea}  ${m[1]} no mide h-control (altura única de control)`);

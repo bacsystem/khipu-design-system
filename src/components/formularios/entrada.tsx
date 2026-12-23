@@ -1,8 +1,9 @@
 "use client";
 
-import { CAMPO } from "@/lib/estilos";
+import { CAMPO, CAMPO_EN_GRUPO } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 import { unirIds, useAtributosCampo } from "@/components/formularios/campo-contexto";
+import { useGrupoEntrada } from "@/components/formularios/grupo-entrada-contexto";
 
 type AriaInvalid = React.AriaAttributes["aria-invalid"];
 
@@ -20,6 +21,7 @@ function ariaInvalidNativo(v: AriaInvalid): "grammar" | "spelling" | undefined {
  * Input con la receta `CAMPO`; `invalido` pinta el borde rojo. `mono` para códigos, series, RUC.
  * Dentro de un `Campo` con el mismo `id` se marca solo (`aria-invalid`, `aria-describedby`); lo que se pase por props manda
  * (`invalido`, `describidoPor` o `aria-describedby`, que se suman a los del campo).
+ * Dentro de un `GrupoEntrada` deja el borde y el anillo al grupo y suma a `aria-describedby` los adornos de texto.
  */
 export function Entrada({
   className,
@@ -31,11 +33,14 @@ export function Entrada({
   ...props
 }: React.ComponentProps<"input"> & { invalido?: boolean; describidoPor?: string; mono?: boolean }) {
   const a = useAtributosCampo({ id: props.id, invalido: invalido ?? invalidoNativo(ariaInvalid), describidoPor: unirIds(describidoPor, ariaDescribedby) });
+  const grupo = useGrupoEntrada();
+  const enGrupo = grupo?.parte === "control";
   return (
     <input
       aria-invalid={ariaInvalidNativo(ariaInvalid) ?? a["aria-invalid"]}
-      aria-describedby={a["aria-describedby"]}
-      className={cn(CAMPO, mono && "font-mono", a.invalido && "border-destructive focus:border-destructive focus:ring-destructive/20", className)}
+      aria-describedby={enGrupo ? unirIds(a["aria-describedby"], grupo.describidoPor) : a["aria-describedby"]}
+      data-grupo-control={enGrupo ? "" : undefined}
+      className={cn(enGrupo ? CAMPO_EN_GRUPO : CAMPO, mono && "font-mono", !enGrupo && a.invalido && "border-destructive focus:border-destructive focus:ring-destructive/20", className)}
       {...props}
     />
   );

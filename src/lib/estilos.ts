@@ -87,6 +87,12 @@ export const ERROR_CAMPO = "aria-invalid:border-destructive aria-invalid:ring-3 
 // `text-campo` (16 px) hasta `md`: con menos, iOS Safari amplía la página al enfocar el campo.
 export const CAMPO =
   "h-control w-full cursor-text rounded-lg border border-input bg-card px-3 text-campo md:text-control text-foreground transition-[border-color,box-shadow] duration-(--duracion-rapida) ease-salida outline-none placeholder:text-texto-terciario focus:border-acento-texto focus:ring-3 focus:ring-acento/55 dark:focus:border-acento dark:focus:ring-acento/25 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/15 disabled:cursor-not-allowed disabled:opacity-60";
+/** Caja de `GrupoEntrada`: el borde, el fondo y el anillo de `CAMPO`, pero en `focus-within` y leyendo el estado del control marcado con `data-grupo-control`. */
+export const GRUPO_CAMPO =
+  "flex h-control w-full min-w-0 items-stretch rounded-lg border border-input bg-card text-campo md:text-control text-foreground transition-[border-color,box-shadow] duration-(--duracion-rapida) ease-salida focus-within:border-acento-texto focus-within:ring-3 focus-within:ring-acento/55 dark:focus-within:border-acento dark:focus-within:ring-acento/25 has-[[data-grupo-control][aria-invalid=true]]:border-destructive has-[[data-grupo-control][aria-invalid=true]]:ring-3 has-[[data-grupo-control][aria-invalid=true]]:ring-destructive/15 focus-within:has-[[data-grupo-control][aria-invalid=true]]:border-destructive focus-within:has-[[data-grupo-control][aria-invalid=true]]:ring-destructive/20 has-[[data-grupo-control]:disabled]:cursor-not-allowed has-[[data-grupo-control]:disabled]:opacity-60";
+/** El `<input>` dentro de `GrupoEntrada`: sin borde, sin anillo y sin altura (se estira con `items-stretch` del grupo). */
+export const CAMPO_EN_GRUPO =
+  "min-w-0 flex-1 cursor-text bg-transparent px-3 text-campo md:text-control text-foreground outline-none placeholder:text-texto-terciario disabled:cursor-not-allowed";
 /** @deprecated Desde 0.2.0 todos los campos miden lo mismo: usa `CAMPO`. Se conserva para no romper imports. */
 export const CAMPO_FILTRO = CAMPO;
 export const ETIQUETA_CAMPO = "text-etiqueta font-medium text-foreground";
