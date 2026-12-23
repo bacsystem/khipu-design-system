@@ -48,6 +48,9 @@ jobs:
         run: npm run changelog:check
       - name: Example app builds
         run: npm run build
+      # `next build` does not write the agent files, `next dev` does: start it and require an untouched tree
+      - name: Dev server leaves the tree clean
+        run: node scripts/verificar-dev-limpio.mjs
 
   next15:
     # The repo develops on Next 16 but the peer also promises 15.5: install next@15.5.28
