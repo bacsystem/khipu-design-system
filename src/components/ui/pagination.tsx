@@ -98,13 +98,14 @@ function PaginationNext({
   )
 }
 
+/** El «…» entre números de página. El icono es decorativo y `etiqueta` es lo que oye el lector de pantalla. */
 function PaginationEllipsis({
   className,
+  etiqueta = "Más páginas",
   ...props
-}: React.ComponentProps<"span">) {
+}: React.ComponentProps<"span"> & { etiqueta?: string }) {
   return (
     <span
-      aria-hidden
       data-slot="pagination-ellipsis"
       className={cn(
         "flex size-control items-center justify-center [&_svg:not([class*='size-'])]:size-4",
@@ -112,9 +113,8 @@ function PaginationEllipsis({
       )}
       {...props}
     >
-      <DotsThreeIcon weight="bold"
-      />
-      <span className="sr-only">Más páginas</span>
+      <DotsThreeIcon weight="bold" aria-hidden />
+      <span className="sr-only">{etiqueta}</span>
     </span>
   )
 }
