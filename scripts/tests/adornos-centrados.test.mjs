@@ -13,6 +13,7 @@ const { Combobox } = await cargarTsx("components/formularios/combobox");
 const { Contrasena } = await cargarTsx("components/formularios/contrasena");
 const { EntradaDecimal } = await cargarTsx("components/formularios/entrada-decimal");
 const { EntradaFecha } = await cargarTsx("components/formularios/entrada-fecha");
+const { EntradaFechaHora } = await cargarTsx("components/formularios/entrada-fecha-hora");
 const { EntradaMonto } = await cargarTsx("components/formularios/entrada-monto");
 
 const clases = (el) => renderToStaticMarkup(el).match(/^<div[^>]*? class="([^"]*)"/)[1].split(" ");
@@ -35,6 +36,7 @@ for (const [nombre, el] of Object.entries({
 // La caja va dentro de una raíz en rejilla (la del aviso o el medidor): la raíz no reparte la altura sobrante entre sus filas.
 for (const [nombre, el] of Object.entries({
   Contrasena: h(Contrasena, { id: "x", valor: "", onCambio: nada }),
+  EntradaFechaHora: h(EntradaFechaHora, { id: "x", valor: "2026-09-15T14:30", onCambio: nada }),
   EntradaDecimal: h(EntradaDecimal, { id: "x", valor: 1, onCambio: nada, sufijo: "%" }),
   EntradaMonto: h(EntradaMonto, { id: "x", valor: 1, moneda: "PEN", onCambio: nada }),
 })) {
