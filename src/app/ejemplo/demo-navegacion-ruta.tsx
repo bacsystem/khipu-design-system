@@ -25,7 +25,7 @@ export function DemoTabsRuta() {
 }
 
 /** `CentroNotificaciones` con el estado de lectura en la app, como se usa de verdad: el kit solo pinta y avisa. */
-export function DemoNotificaciones({ vacio = false }: { vacio?: boolean }) {
+export function DemoNotificaciones({ vacio = false, mostrarCuenta = false }: { vacio?: boolean; mostrarCuenta?: boolean }) {
   const [notificaciones, setNotificaciones] = useState<Notificacion[]>(() =>
     vacio
       ? []
@@ -40,6 +40,7 @@ export function DemoNotificaciones({ vacio = false }: { vacio?: boolean }) {
   const leer = (id: string) => setNotificaciones((l) => l.map((n) => (n.id === id ? { ...n, leida: true } : n)));
   return (
     <CentroNotificaciones
+      mostrarCuenta={mostrarCuenta}
       notificaciones={notificaciones}
       categorias={vacio ? undefined : [{ id: "sunat", etiqueta: "SUNAT" }, { id: "stock", etiqueta: "Stock" }]}
       onLeer={leer}
