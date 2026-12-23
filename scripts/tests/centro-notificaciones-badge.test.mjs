@@ -45,6 +45,17 @@ test("con `mostrarCuenta` el badge ocupa el botón y conserva `data-sin-leer` si
   assert.match(html, /^<button[^>]*class="[^"]*ml-auto[^"]*"[^>]*><span data-sin-leer="" class="contents"><span data-slot="indicador-badge" class="relative inline-flex shrink-0 size-full items-center justify-center">/);
 });
 
+test("«99+» va más adentro que una cifra, para no salirse de una barra con 12 px de margen", () => {
+  const caja = (sinLeer) => pintar(sinLeer, { mostrarCuenta: true }).match(/data-slot="indicador-badge" class="([^"]*)"/)[1].split(" ");
+  for (const sinLeer of [1, 99]) {
+    assert.ok(caja(sinLeer).includes("size-full"), `${sinLeer}: ocupa el botón entero`);
+    assert.ok(!caja(sinLeer).some((c) => /^(mr|pl)-/.test(c)), `${sinLeer}: sin desplazar`);
+  }
+  for (const sinLeer of [100, 150]) {
+    for (const clase of ["mr-1.5", "w-[calc(100%-0.375rem)]", "pl-1.5", "h-full"]) assert.ok(caja(sinLeer).includes(clase), `${sinLeer}: ${clase}`);
+  }
+});
+
 test("el nombre accesible es el mismo con y sin la cifra, y la dice una sola vez", () => {
   const con = pintar(150, { mostrarCuenta: true });
   for (const html of [con, pintar(150)]) {
