@@ -2,9 +2,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { hasReducedMotionListener, prefersReducedMotion } from "motion-dom";
-import React, { createElement as h } from "react";
+import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { cargarTsx } from "./cargar-tsx.mjs";
+import { montarEnCliente } from "./montar-en-cliente.mjs";
 
 const { ChipFlotante } = await cargarTsx("components/patrones/chip-flotante");
 
@@ -55,21 +56,9 @@ test("sin `pulso` no late", () => {
   }
 });
 
-/**
- * Las props del latido en un montaje de cliente (no una hidratación): sin DOM no hay renderer de cliente, así que se llama al componente
- * con los hooks resueltos como React lo hace al montar; en particular `useSyncExternalStore` lee el snapshot del cliente.
- */
+/** Las props del latido en un montaje de cliente (no una hidratación). */
 function latidoMontadoEnCliente(props, reducir) {
-  const internos = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
-  return conPreferencia(reducir, () => {
-    const anterior = internos.H;
-    internos.H = { useState: (v) => [typeof v === "function" ? v() : v, () => {}], useSyncExternalStore: (_, enCliente) => enCliente(), useEffect: () => {} };
-    try {
-      return ChipFlotante(props).props.children.props.children.props;
-    } finally {
-      internos.H = anterior;
-    }
-  });
+  return conPreferencia(reducir, () => montarEnCliente(ChipFlotante, props)).props.children.props.children.props;
 }
 
 test("un montaje de cliente con «reducir movimiento» nace en su tamaño final: ningún fotograma a 0,7", () => {
