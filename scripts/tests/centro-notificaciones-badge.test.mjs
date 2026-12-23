@@ -1,4 +1,4 @@
-// La campana de `CentroNotificaciones` pinta su contador con `IndicadorBadge` (#171), no con un badge propio.
+// La campana de `CentroNotificaciones` (#171): punto por defecto; con `mostrarCuenta`, la cifra con `IndicadorBadge`.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createElement } from "react";
@@ -12,37 +12,53 @@ const pintar = (sinLeer, props = {}) =>
     createElement(CentroNotificaciones, { notificaciones: Array.from({ length: sinLeer }, (_, i) => ({ id: `n${i}`, titulo: "t", fecha: "2026-09-15T13:00:00Z", leida: false })), ...props }),
   );
 const boton = (html) => html.match(/<button[^>]*>/)[0];
-/** Elementos pintados en rojo pleno: la única marca de la campana. */
+/** Lo que hay dentro del botón, sin el dibujo del icono. */
+const dentro = (html) => html.match(/<button[^>]*>(.*)<\/button>/)[1].replace(/<path[^>]*><\/path>/g, "");
+/** Elementos pintados en rojo pleno: el punto o la cifra. */
 const marcas = (html) => [...html.matchAll(/<span([^>]*class="(?:[^"]* )?bg-destructive(?: [^"]*)?"[^>]*)>([^<]*)<\/span>/g)].map((m) => ({ atributos: m[1], texto: m[2] }));
+const PUNTO = '<span aria-hidden="true" data-sin-leer="" class="absolute top-1 right-1 size-2 rounded-full bg-destructive ring-2 ring-card"></span>';
 
-test("hay una sola marca, la de IndicadorBadge, con la cifra", () => {
+test("por defecto, el punto de siempre y sin cifra, tenga 1 o 150 sin leer", () => {
+  for (const sinLeer of [1, 150]) {
+    for (const props of [{}, { mostrarCuenta: false }]) {
+      const html = pintar(sinLeer, props);
+      assert.match(dentro(html), /^<svg [^>]*aria-hidden="true" class="size-4"><\/svg><span /);
+      assert.ok(dentro(html).endsWith(`</svg>${PUNTO}`), "icono y punto, nada más");
+      assert.doesNotMatch(html, /indicador-badge/);
+    }
+  }
+});
+
+test("con `mostrarCuenta` hay una sola marca, la de IndicadorBadge, con la cifra", () => {
   for (const [sinLeer, texto] of [[1, "1"], [3, "3"], [99, "99"], [150, "99+"]]) {
-    const html = pintar(sinLeer);
+    const html = pintar(sinLeer, { mostrarCuenta: true });
     const [marca, ...otras] = marcas(html);
-    assert.equal(otras.length, 0, "ningún punto propio además del badge");
+    assert.equal(otras.length, 0, "ningún punto además de la cifra");
     assert.match(marca.atributos, /data-slot="indicador-badge-marca"/);
     assert.match(marca.atributos, /aria-hidden="true"/);
     assert.equal(marca.texto, texto);
   }
 });
 
-test("el nombre accesible dice la cifra real una sola vez", () => {
-  const html = pintar(150);
-  assert.match(boton(html), /aria-label="Notificaciones, 150 sin leer"/);
-  assert.doesNotMatch(boton(html), /aria-labelledby/);
-  assert.doesNotMatch(html, /novedad/i, "el badge no añade su propio texto");
+test("con `mostrarCuenta` el badge ocupa el botón y conserva `data-sin-leer` sin añadir caja", () => {
+  const html = pintar(2, { mostrarCuenta: true, className: "ml-auto" });
+  assert.match(html, /^<button[^>]*class="[^"]*ml-auto[^"]*"[^>]*><span data-sin-leer="" class="contents"><span data-slot="indicador-badge" class="relative inline-flex shrink-0 size-full items-center justify-center">/);
 });
 
-test("sin pendientes no hay marca", () => {
-  const html = pintar(0);
-  assert.equal(marcas(html).length, 0);
-  assert.doesNotMatch(html, /indicador-badge-marca/);
-  assert.match(boton(html), /aria-label="Notificaciones"/);
+test("el nombre accesible es el mismo con y sin la cifra, y la dice una sola vez", () => {
+  const con = pintar(150, { mostrarCuenta: true });
+  for (const html of [con, pintar(150)]) {
+    assert.match(boton(html), /aria-label="Notificaciones, 150 sin leer"/);
+    assert.doesNotMatch(boton(html), /aria-labelledby/);
+  }
+  assert.doesNotMatch(con, /novedad/i, "el badge no añade su propio texto");
 });
 
-test("el badge va dentro del botón: `className` sigue en el elemento que ocupa el sitio", () => {
-  const html = pintar(2, { className: "ml-auto" });
-  assert.match(html, /^<button[^>]*class="[^"]*ml-auto[^"]*"[^>]*><span data-slot="indicador-badge"/);
-  // Ocupa el botón entero: en el tamaño del icono, la cifra lo taparía.
-  assert.match(html, /<span data-slot="indicador-badge" class="relative inline-flex shrink-0 size-full items-center justify-center">/);
+test("sin pendientes no hay marca ni `data-sin-leer`", () => {
+  for (const props of [{}, { mostrarCuenta: true }]) {
+    const html = pintar(0, props);
+    assert.equal(marcas(html).length, 0);
+    assert.doesNotMatch(html, /data-sin-leer|indicador-badge-marca/);
+    assert.match(boton(html), /aria-label="Notificaciones"/);
+  }
 });
