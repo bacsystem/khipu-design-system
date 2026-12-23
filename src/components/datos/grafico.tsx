@@ -279,7 +279,7 @@ export function GraficoBarras({
   );
 }
 
-/** Relleno tenue bajo una línea (`area`): aparece con un fundido (opacidad); con «reducir movimiento» ya está completo. */
+/** Relleno tenue bajo una línea (`area`): aparece con un fundido (opacidad); con «reducir movimiento», sin fundido. */
 function AreaAnimada({ d, color, retraso }: { d: string; color: string; retraso: number }) {
   const reducir = useReducedMotion();
   return (
@@ -288,9 +288,10 @@ function AreaAnimada({ d, color, retraso }: { d: string; color: string; retraso:
       d={d}
       fill={color}
       stroke="none"
-      initial={reducir ? false : { opacity: 0 }}
+      // `initial` no depende de `reducir`: el servidor no conoce la preferencia (#161).
+      initial={{ opacity: 0 }}
       animate={{ opacity: 0.14 }}
-      transition={{ duration: 0.4, delay: retraso }}
+      transition={reducir ? { duration: 0 } : { duration: 0.4, delay: retraso }}
     />
   );
 }
@@ -424,7 +425,7 @@ function sector(c: number, ro: number, ri: number, a0: number, a1: number): stri
  * contiguas casi iguales se confundirían sin él), y la leyenda al lado lleva nombre, valor y porcentaje.
  * El valor y el porcentaje van también en el `<title>` de cada sector y en el `<desc>` (o en `descripcion`), así que el color
  * no carga solo la información. `centro` va en el hueco (p. ej. el total). Se nombra con `titulo`, `etiqueta` o `etiquetadoPor`.
- * Con «reducir movimiento» los sectores aparecen ya completos.
+ * Con «reducir movimiento» los sectores aparecen sin fundido.
  */
 export function GraficoDona({
   partes,
@@ -494,7 +495,7 @@ export function GraficoDona({
                     const relleno = COLORES_COMP[p.i % COLORES_COMP.length];
                     const borde = TRAZOS_COMP[p.i % TRAZOS_COMP.length];
                     return (
-                      <m.g key={p.i} data-parte={p.nombre} initial={reducir ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35, delay: p.i * 0.06 }}>
+                      <m.g key={p.i} data-parte={p.nombre} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={reducir ? { duration: 0 } : { duration: 0.35, delay: p.i * 0.06 }}>
                         <title>{texto(p)}</title>
                         {llena ? (
                           <>

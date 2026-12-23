@@ -19,9 +19,10 @@ export function TrazoAnimado({ d, stroke, strokeWidth = 2, retraso = 0 }: { d: s
       strokeWidth={strokeWidth}
       strokeLinejoin="round"
       strokeLinecap="round"
-      initial={reducir ? false : { pathLength: 0 }}
+      // `initial` no depende de `reducir`: el servidor no conoce la preferencia y la hidratación no coincidiría (#161).
+      initial={{ pathLength: 0 }}
       animate={{ pathLength: 1 }}
-      transition={{ duration: DURACION.trazo, ease: CURVA_SALIDA, delay: retraso }}
+      transition={reducir ? { duration: 0 } : { duration: DURACION.trazo, ease: CURVA_SALIDA, delay: retraso }}
     />
     </MovimientoLocal>
   );
