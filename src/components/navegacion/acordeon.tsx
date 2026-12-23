@@ -3,6 +3,7 @@
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
 import { CaretDownIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
+import { FOCO } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 export type ItemAcordeon = { id: string; titulo: ReactNode; detalle?: ReactNode; contenido: ReactNode };
@@ -14,15 +15,15 @@ export function Acordeon({ items, defaultAbiertos = [], multiple = false, classN
       {items.map((it) => (
         <AccordionPrimitive.Item key={it.id} value={it.id}>
           <AccordionPrimitive.Header>
-            <AccordionPrimitive.Trigger className="group flex w-full items-center gap-3 px-4 py-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-acento/55">
+            <AccordionPrimitive.Trigger className={cn("group flex w-full items-center gap-3 rounded-[14px] px-4 py-3 text-left", FOCO)}>
               <span className="min-w-0 flex-1">
                 <span className="block text-cuerpo font-semibold text-foreground">{it.titulo}</span>
                 {it.detalle ? <span className="block text-etiqueta text-texto-terciario">{it.detalle}</span> : null}
               </span>
-              <CaretDownIcon weight="bold" className="size-4 shrink-0 text-muted-foreground transition-transform group-data-panel-open:rotate-180" />
+              <CaretDownIcon weight="bold" className="size-4 shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:duration-(--duracion-media) motion-safe:ease-salida group-data-panel-open:rotate-180" />
             </AccordionPrimitive.Trigger>
           </AccordionPrimitive.Header>
-          <AccordionPrimitive.Panel className="h-(--accordion-panel-height) overflow-hidden text-control text-muted-foreground transition-[height] duration-(--duracion-media) data-ending-style:h-0 data-starting-style:h-0">
+          <AccordionPrimitive.Panel className="h-(--accordion-panel-height) overflow-hidden text-control text-muted-foreground data-ending-style:h-0 data-starting-style:h-0 motion-safe:transition-[height] motion-safe:duration-(--duracion-media) motion-safe:ease-salida">
             <div className="px-4 pb-4">{it.contenido}</div>
           </AccordionPrimitive.Panel>
         </AccordionPrimitive.Item>
