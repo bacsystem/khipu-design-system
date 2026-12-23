@@ -11,7 +11,6 @@ import { cargarTsx } from "./cargar-tsx.mjs";
 const { Campo, Entrada } = await cargarTsx("components/formularios/campo");
 const { GrupoEntrada } = await cargarTsx("components/formularios/grupo-entrada");
 const { SelectCampo } = await cargarTsx("components/formularios/select-campo");
-const { Select, SelectTrigger } = await cargarTsx("components/ui/select");
 const { CAMPO, CAMPO_EN_GRUPO, GRUPO_CAMPO } = await cargarTsx("lib/estilos");
 const { cn } = await cargarTsx("lib/utils");
 
@@ -114,22 +113,23 @@ test("un control dentro de una acción no se toma por el principal", () => {
 const opciones = [{ value: "a", label: "A" }];
 const select = h(SelectCampo, { id: "s", etiqueta: "Código", opciones, valor: "a" });
 
-test("SelectCampo en una acción es compacto; fuera del grupo y como control no cambia", () => {
-  const enAccion = etiqueta(grupo({ accionInicio: select }), "button");
-  assert.equal(atributo(enAccion, "data-size"), "grupo");
-  assert.ok(clases(enAccion).includes("w-auto") && !clases(enAccion).includes("w-full"));
-  for (const c of ["data-[size=grupo]:h-7", "data-[size=grupo]:border-transparent", "data-[size=grupo]:bg-transparent"]) assert.ok(clases(enAccion).includes(c), c);
-  const suelto = etiqueta(pintar(select), "button");
+// El slot da la forma por CSS al hijo directo; el componente no cambia. Un envoltorio hace de portal: el contexto lo atravesaba (H1).
+const disparador = (html) => etiqueta(html, "button");
+
+test("SelectCampo lejos del slot (como en un diálogo abierto desde la acción) es el mismo que suelto", () => {
+  const suelto = disparador(pintar(select));
   assert.equal(atributo(suelto, "data-size"), "campo");
-  assert.ok(clases(suelto).includes("w-full"));
-  assert.doesNotMatch(suelto, /size=grupo/);
-  assert.equal(atributo(etiqueta(grupo({}, select), "button"), "data-size"), "campo");
+  assert.equal(disparador(grupo({ accionFin: h("div", null, select) })), suelto);
 });
 
-test("SelectTrigger: los tamaños de antes no reciben las clases de grupo", () => {
-  for (const size of ["default", "sm", "campo"]) {
-    assert.doesNotMatch(pintar(h(Select, null, h(SelectTrigger, { size }))), /size=grupo/);
+test("SelectCampo hijo directo de la acción: mismo disparador y el slot lo compacta", () => {
+  const html = grupo({ accionFin: select });
+  assert.equal(disparador(html), disparador(pintar(select)));
+  const slot = html.match(/<div([^>]*)><button/)[1];
+  for (const c of ["h-7", "w-auto", "border-transparent", "bg-transparent"]) {
+    assert.ok(clases(slot).includes(`*:data-[slot=select-trigger]:${c}`), `el slot no lleva ${c}`);
   }
+  assert.equal(atributo(disparador(html), "data-slot"), "select-trigger", "el selector del slot apunta a este atributo");
 });
 
 test("el error del Campo no llega al SelectCampo de una acción (tiene otro id)", () => {

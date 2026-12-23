@@ -2,10 +2,10 @@
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 
-/** Lo que `GrupoEntrada` le dice a un control: si es el principal o una acción, y qué adornos lo describen. */
+/** Lo que `GrupoEntrada` le dice a su control principal: que está dentro de la caja y qué adornos lo describen. */
 export type ContextoGrupoEntrada = {
-  /** Dónde está el control: el principal o una acción. */
-  parte: "control" | "accion";
+  /** Dónde está el control. Las acciones no tienen contexto. */
+  parte: "control";
   /** Ids de los adornos de texto que describen el control principal; `undefined` si no hay. */
   describidoPor: string | undefined;
 };
@@ -21,6 +21,8 @@ export function ProveedorGrupoEntrada({ parte, describidoPor, children }: Contex
 /**
  * Contexto del `GrupoEntrada` que envuelve al control, o `null` fuera de uno (el control se comporta como siempre).
  * Para un control propio, como `useAtributosCampo`.
+ * El contexto atraviesa portales: un control propio no debe cambiar su forma por estar en un grupo salvo como control principal;
+ * para compactar algo dentro de una acción, usa CSS sobre el hijo directo.
  */
 export function useGrupoEntrada(): ContextoGrupoEntrada | null {
   return useContext(Contexto);

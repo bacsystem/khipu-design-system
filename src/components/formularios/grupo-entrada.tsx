@@ -11,8 +11,9 @@ const hay = (n: ReactNode) => n !== undefined && n !== null && typeof n !== "boo
 const esTexto = (n: ReactNode) => hay(n) && (typeof n === "string" || typeof n === "number");
 
 const ADORNO = "pointer-events-none flex shrink-0 items-center text-muted-foreground";
-// El anillo de un botón dentro de la caja va sin separación: con ella se saldría del borde del grupo.
-const ACCION = "flex shrink-0 items-center [&_[data-slot=button]]:focus-visible:ring-offset-0";
+// El slot compacta por CSS a su hijo directo: un selector no atraviesa portales, el contexto sí (H1 de #187).
+const ACCION =
+  "flex shrink-0 items-center [&_[data-slot=button]]:focus-visible:ring-offset-0 *:data-[slot=select-trigger]:h-7 *:data-[slot=select-trigger]:w-auto *:data-[slot=select-trigger]:border-transparent *:data-[slot=select-trigger]:bg-transparent";
 
 /**
  * Una `Entrada` con texto, icono, botón o `SelectCampo` dentro de la misma caja, de una sola altura (`h-control`) y con un solo
@@ -21,6 +22,7 @@ const ACCION = "flex shrink-0 items-center [&_[data-slot=button]]:focus-visible:
  *
  * - `prefijo`/`sufijo` de texto o número describen al control (`aria-describedby`); un elemento queda oculto al lector de pantalla.
  * - Acciones: un `Button` `size="xs"`/`"icon-xs"` o un `SelectCampo` (con su propio `id` y `etiqueta`). No se les cambian props.
+ *   El `SelectCampo` va como **hijo directo** de `accionInicio`/`accionFin`: envuelto (un `Tooltip`, un `div`) no se compacta.
  * - Sin `disabled` propio: deshabilita cada control; con la `Entrada` deshabilitada se atenúa todo el grupo.
  * - Solo `Entrada` como control principal: otro dibujaría su propio borde.
  */
@@ -53,9 +55,7 @@ export function GrupoEntrada({
     ) : null;
   const accion = (contenido: ReactNode, borde: string) =>
     hay(contenido) ? (
-      <ProveedorGrupoEntrada parte="accion" describidoPor={undefined}>
-        <div className={cn(ACCION, borde)}>{contenido}</div>
-      </ProveedorGrupoEntrada>
+      <div className={cn(ACCION, borde)}>{contenido}</div>
     ) : null;
   return (
     <div className={cn(GRUPO_CAMPO, className)}>
