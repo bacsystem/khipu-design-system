@@ -179,3 +179,32 @@ test("un rol que no admite nombre deja la cifra como texto legible", () => {
     assert.match(html, /class="sr-only">3 novedades</, role);
   }
 });
+
+test("punto metido: 8 px, 4 px hacia dentro y sin sobresalir", () => {
+  const clases = marca(pintar({ punto: "metido" }))[1].split(" ");
+  for (const clase of ["absolute", "top-1", "right-1", "size-2", "ring-2", "ring-card", "bg-destructive", "pointer-events-none"]) assert.ok(clases.includes(clase), `falta ${clase}`);
+  for (const clase of clases) assert.doesNotMatch(clase, /translate|^top-0$|^right-0$|size-2\.5/);
+  const porDefecto = marca(pintar({ punto: true }))[1].split(" ");
+  for (const clase of ["top-0", "right-0", "size-2.5", "translate-x-1/4", "-translate-y-1/4"]) assert.ok(porDefecto.includes(clase), `punto: falta ${clase}`);
+  assert.ok(!porDefecto.includes("size-2"));
+});
+
+test("punto metido: sin cifra, con su texto y sumado al nombre del control", () => {
+  const html = pintar({ punto: "metido", cuenta: 7 }, h("button", { "aria-label": "Avisos" }));
+  assert.equal(marca(html)[2], "");
+  assert.equal(oculto(html)[3], "Con novedades");
+  assert.match(html, /aria-labelledby="/);
+});
+
+test("atributosMarca llega a la marca visible sin quitarle lo suyo", () => {
+  for (const props of [{ punto: "metido" }, { punto: true }, { cuenta: 3 }]) {
+    const html = pintar({ ...props, atributosMarca: { "data-sin-leer": "", title: "Sin leer", className: "mi-marca", "aria-hidden": false, "data-slot": "otro" } });
+    const [etiqueta] = html.match(/<span[^>]*data-slot="indicador-badge-marca"[^>]*>/);
+    assert.match(etiqueta, / data-sin-leer=""/);
+    assert.match(etiqueta, / title="Sin leer"/);
+    assert.match(etiqueta, / aria-hidden="true"/);
+    assert.match(etiqueta, / class="pointer-events-none [^"]*mi-marca"/);
+    assert.doesNotMatch(html, /data-slot="otro"/);
+  }
+  assert.doesNotMatch(pintar({ cuenta: 0, atributosMarca: { "data-sin-leer": "" } }), /data-sin-leer/);
+});
