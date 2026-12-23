@@ -859,7 +859,7 @@ Props nuevas, todas opcionales: `icono`, `tono` (`ok | aviso | error | neutro | 
 - **Con `Campo`:** envuelve al grupo y el `id` va en la `Entrada`. Un `SelectCampo` en una acción lleva su propio `id` y su `etiqueta`; el error del campo no le llega.
 - **Solo `Entrada`** como control principal. `AreaTexto`, `EntradaDecimal`, `EntradaMonto`, `Contrasena`, `Buscador`, `Combobox` y `EntradaFecha` dibujan su propio borde (la migración es [#177](https://github.com/bacsystem/khipu-design-system/issues/177)).
 - **Control propio:** `useGrupoEntrada()` (`formularios/grupo-entrada-contexto`) dice si está en el `control` o en una `accion`; como control usa `CAMPO_EN_GRUPO`, `data-grupo-control` y `describidoPor`.
-- **Al copiar con la CLI:** vuelve a copiar `entrada` y `select-campo`; una copia anterior dibuja borde doble.
+- **Si usas la CLI y ya tienes `entrada`, `select-campo`, `ui/select` o `lib/estilos`:** `khipu add grupo-entrada` no los sobrescribe (sin `--force` saltan los archivos que ya existen): sin el `lib/estilos` nuevo no compila (falta `GRUPO_CAMPO`) y con la `entrada` anterior se ve un borde doble. Vuelve a copiarlos con `node cli/khipu.mjs add entrada select-campo select lib/estilos --force`; `--force` pisa también sus dependencias (`lib/utils`, `campo-contexto`), con tus cambios locales.
 
 ### Indicador superpuesto y estado del avatar (`ui/indicador-badge`, `ui/avatar`)
 

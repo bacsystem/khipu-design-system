@@ -48,6 +48,14 @@ test("adornos: el texto y los números se enlazan; un elemento queda oculto y si
   assert.equal(atributo(etiqueta(icono, "input"), "aria-describedby"), undefined);
 });
 
+test("adornos: no reciben el puntero, así un clic en ellos no se queda fuera del input", () => {
+  const html = grupo({ prefijo: "https://", sufijo: ".pe" });
+  for (const [texto, borde] of [["https://", "ps-3"], [".pe", "pe-3"]]) {
+    const c = clases(adorno(html, texto));
+    for (const clase of ["pointer-events-none", "flex", "shrink-0", "items-center", "text-muted-foreground", borde]) assert.ok(c.includes(clase), `${texto}: falta ${clase}`);
+  }
+});
+
 test("adornos y acciones vacíos no pintan nada", () => {
   for (const vacio of [undefined, null, false, ""]) {
     assert.doesNotMatch(grupo({ prefijo: vacio, sufijo: vacio, accionInicio: vacio, accionFin: vacio }), /<span|<div[^>]*><div/);
@@ -64,9 +72,19 @@ test("orden: accionInicio, prefijo, control, sufijo, accionFin", () => {
 test("receta: la caja pone el borde y el foco; el input va sin ellos y marcado", () => {
   const html = grupo({ className: "max-w-60" }, h(Entrada, { id: "x", invalido: true, mono: true }));
   const raiz = clases(etiqueta(html, "div"));
-  for (const c of ["h-control", "border-input", "max-w-60", "focus-within:border-acento-texto", "focus-within:ring-3", "has-[[data-grupo-control][aria-invalid=true]]:border-destructive"]) {
-    assert.ok(raiz.includes(c), `la raíz no lleva ${c}`);
-  }
+  // La receta entera y, escritos aquí, los estados que se perderían en silencio si la receta los soltara.
+  const estados = [
+    "h-control",
+    "border-input",
+    "focus-within:border-acento-texto",
+    "focus-within:ring-3",
+    "has-[[data-grupo-control][aria-invalid=true]]:border-destructive",
+    // Apiladas: sin ellas, en oscuro el acento del foco gana al rojo del error.
+    "focus-within:has-[[data-grupo-control][aria-invalid=true]]:border-destructive",
+    "focus-within:has-[[data-grupo-control][aria-invalid=true]]:ring-destructive/20",
+    "has-[[data-grupo-control]:disabled]:opacity-60",
+  ];
+  for (const c of [...GRUPO_CAMPO.split(" "), ...estados, "max-w-60"]) assert.ok(raiz.includes(c), `la raíz no lleva ${c}`);
   const input = etiqueta(html, "input");
   assert.equal(atributo(input, "data-grupo-control"), "");
   assert.equal(atributo(input, "aria-invalid"), "true");
