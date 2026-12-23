@@ -1,7 +1,7 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { CaretLeftIcon, CaretRightIcon, DotsThreeIcon } from "@phosphor-icons/react/dist/ssr";
 
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
@@ -38,26 +38,35 @@ type PaginationLinkProps = {
 } & Pick<React.ComponentProps<typeof Button>, "size"> &
   React.ComponentProps<"a">
 
+/**
+ * Número o flecha de página. Con `href` es un `<a>` con el aspecto de un botón; sin él, un botón (para paginar en el cliente con `onClick`).
+ * El enlace no pasa por `Button`: base-ui le pondría `role="button"` y el lector anunciaría un botón para algo que navega.
+ */
 function PaginationLink({
   className,
   isActive,
   size = "icon",
   ...props
 }: PaginationLinkProps) {
+  const variant = isActive ? "outline" : "ghost"
+  const enlace = (
+    <a
+      aria-current={isActive ? "page" : undefined}
+      data-slot="pagination-link"
+      data-active={isActive}
+      {...props}
+    />
+  )
+  if (props.href != null) {
+    return React.cloneElement(enlace, { className: cn(buttonVariants({ variant, size, className })) })
+  }
   return (
     <Button
-      variant={isActive ? "outline" : "ghost"}
+      variant={variant}
       size={size}
       className={cn(className)}
       nativeButton={false}
-      render={
-        <a
-          aria-current={isActive ? "page" : undefined}
-          data-slot="pagination-link"
-          data-active={isActive}
-          {...props}
-        />
-      }
+      render={enlace}
     />
   )
 }
