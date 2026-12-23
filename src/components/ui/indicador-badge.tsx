@@ -44,7 +44,7 @@ function tieneNombre(tipo: unknown, props: PropsHijo) {
  *   usa `nombrarHijo={false}`.
  * - Si el hijo ya dice la cifra en su nombre, `etiqueta={() => ""}` deja el indicador solo visual.
  *
- * Sobresale de la caja del hijo: un contenedor con `overflow-hidden` lo recorta.
+ * El contador y `punto` sobresalen de la caja del hijo y un contenedor con `overflow-hidden` los recorta; `punto="metido"` queda dentro.
  */
 export function IndicadorBadge({
   children,
@@ -71,7 +71,7 @@ export function IndicadorBadge({
   const idPropio = useId();
   const n = cuenta !== undefined && Number.isFinite(cuenta) ? Math.trunc(cuenta) : 0;
   const tope = Number.isFinite(max) && max >= 1 ? Math.trunc(max) : MAXIMO;
-  const visible = punto !== false || n >= 1;
+  const visible = Boolean(punto) || n >= 1;
   const texto = visible ? etiqueta(punto ? undefined : n) : "";
 
   const hijo = isValidElement<PropsHijo>(children) ? children : null;
@@ -88,12 +88,12 @@ export function IndicadorBadge({
           data-slot="indicador-badge-marca"
           className={cn(
             // El borde transparente no se ve, salvo con colores forzados (alto contraste), donde el relleno desaparece.
-            "pointer-events-none absolute rounded-full border border-transparent ring-2 ring-card",
+            "pointer-events-none absolute top-0 right-0 rounded-full border border-transparent ring-2 ring-card",
             punto === "metido"
               ? "top-1 right-1 size-2"
               : punto
-                ? "top-0 right-0 size-2.5 translate-x-1/4 -translate-y-1/4"
-                : "top-0 right-0 flex h-4 min-w-4 translate-x-1/2 -translate-y-1/2 items-center justify-center px-1 text-etiqueta leading-none font-semibold tabular-nums",
+                ? "size-2.5 translate-x-1/4 -translate-y-1/4"
+                : "flex h-4 min-w-4 translate-x-1/2 -translate-y-1/2 items-center justify-center px-1 text-etiqueta leading-none font-semibold tabular-nums",
             TONOS[tono],
             atributosMarca?.className,
           )}

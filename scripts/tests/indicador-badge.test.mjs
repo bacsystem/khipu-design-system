@@ -208,3 +208,21 @@ test("atributosMarca llega a la marca visible sin quitarle lo suyo", () => {
   }
   assert.doesNotMatch(pintar({ cuenta: 0, atributosMarca: { "data-sin-leer": "" } }), /data-sin-leer/);
 });
+
+test("un punto null, 0 o vacío (desde JavaScript) no pinta nada", () => {
+  for (const punto of [null, 0, "", false, undefined]) {
+    assert.equal(pintar({ punto }, h("i")), '<span data-slot="indicador-badge" class="relative inline-flex w-fit shrink-0"><i></i></span>', `punto ${JSON.stringify(punto)}`);
+  }
+});
+
+// HTML que ya pintaba el componente antes de `punto="metido"` y `atributosMarca`: cambiarlo rompe los snapshots de quien lo usa.
+test("sin las props nuevas el HTML es el mismo de siempre, byte a byte", () => {
+  const sinId = (html) => html.replace(/id="[^"]+"/, 'id="ID"');
+  const html = (clases, texto, decir) =>
+    `<span data-slot="indicador-badge" class="relative inline-flex w-fit shrink-0"><i></i><span aria-hidden="true" data-slot="indicador-badge-marca" class="pointer-events-none absolute top-0 right-0 rounded-full border border-transparent ring-2 ring-card ${clases} bg-destructive text-destructive-foreground">${texto}</span><span id="ID" class="sr-only">${decir}</span></span>`;
+  assert.equal(sinId(pintar({ punto: true }, h("i"))), html("size-2.5 translate-x-1/4 -translate-y-1/4", "", "Con novedades"));
+  assert.equal(
+    sinId(pintar({ cuenta: 3 }, h("i"))),
+    html("flex h-4 min-w-4 translate-x-1/2 -translate-y-1/2 items-center justify-center px-1 text-etiqueta leading-none font-semibold tabular-nums", "3", "3 novedades"),
+  );
+});
