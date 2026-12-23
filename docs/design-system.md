@@ -782,7 +782,7 @@ Para elegir varios de un catálogo local (estados, sucursales, series), con `mul
 - **Disparador:** botón de texto `h-control` con caret que gira al abrir; `titulo` va en una línea y se recorta si no cabe. No es un encabezado: si la sección necesita uno en el esquema de la página, ponlo fuera.
 - **El contenido sigue montado al cerrar** (`hidden`: fuera del orden de tabulación y del árbol de accesibilidad): lo escrito en sus campos no se pierde y se envía con el formulario. Un campo con error dentro de un bloque cerrado no se ve: ábrelo (modo controlado) al mostrar el error. Si el contenido es caro de montar, renderízalo tú según `abierto`.
 - **Foco al cerrar:** si en modo controlado se cierra con el foco dentro (un «Aplicar filtros» del propio bloque, o un cierre desde fuera), el foco vuelve al disparador en vez de caer a `<body>`.
-- **Movimiento:** la altura y el caret se animan solo con `motion-safe:`, con `--duracion-media` como `Acordeon` y `ease-salida`.
+- **Movimiento:** la altura y el caret se animan solo con `motion-safe:`, con `--duracion-media` y `ease-salida`. `Acordeon` se comporta igual, y su disparador lleva el mismo anillo `FOCO`.
 - **Accesibilidad** (base-ui `Collapsible`): el botón lleva `aria-expanded` y, abierto, `aria-controls` hacia el panel.
 
 ### Tarjetas de métrica
