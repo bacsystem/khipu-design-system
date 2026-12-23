@@ -1,0 +1,118 @@
+// BotonCerrar: la X común, en dos tamaños. Y que Sheet, Dialog, Popover, PanelLateral, Toast, Banner y Alerta la usen en vez de pintar la suya (#124).
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { createElement as h } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { cargarTsx } from "./cargar-tsx.mjs";
+
+const fuente = (ruta) => readFileSync(fileURLToPath(new URL(`../../src/components/${ruta}.tsx`, import.meta.url)), "utf8");
+
+const { BotonCerrar } = await cargarTsx("components/ui/boton-cerrar");
+const { Alerta } = await cargarTsx("components/feedback/alerta");
+const { Banner } = await cargarTsx("components/feedback/banner");
+
+/** Los atributos y las clases del primer `<button>` del marcado. */
+function boton(marcado) {
+  const etiqueta = marcado.match(/<button[^>]*>/)?.[0] ?? "";
+  const atributo = (nombre) => etiqueta.match(new RegExp(` ${nombre}="([^"]*)"`))?.[1];
+  return { atributo, clases: (atributo("class") ?? "").replaceAll("&amp;", "&").split(" ") };
+}
+const pintar = (Componente, props) => renderToStaticMarkup(h(Componente, props));
+
+test("BotonCerrar: un botón que no envía formularios, con su nombre «Cerrar» y el icono decorativo", () => {
+  const marcado = pintar(BotonCerrar, {});
+  const { atributo } = boton(marcado);
+  assert.equal(atributo("type"), "button");
+  assert.equal(atributo("aria-label"), "Cerrar");
+  assert.equal(atributo("data-slot"), "boton-cerrar");
+  assert.match(marcado, /<svg[^>]*aria-hidden="true"/);
+});
+
+test("BotonCerrar: `etiqueta` traduce el nombre y el resto de props llega al botón", () => {
+  const { atributo } = boton(pintar(BotonCerrar, { etiqueta: "Dismiss", id: "x", type: "submit", disabled: true }));
+  assert.equal(atributo("aria-label"), "Dismiss");
+  assert.equal(atributo("id"), "x");
+  assert.equal(atributo("type"), "submit");
+  assert.equal(atributo("disabled"), "");
+});
+
+test("BotonCerrar: 32 px redondo por defecto y 18 px con `tamano=\"sm\"`, los dos con área táctil y foco", () => {
+  const grande = boton(pintar(BotonCerrar, {})).clases;
+  for (const clase of ["size-control", "rounded-full", "[&_svg]:size-4", "relative", "pointer-coarse:after:min-h-objetivo-tactil"]) assert.ok(grande.includes(clase), clase);
+  const chico = boton(pintar(BotonCerrar, { tamano: "sm" })).clases;
+  for (const clase of ["p-0.5", "rounded", "[&_svg]:size-3.5", "relative", "pointer-coarse:after:min-h-objetivo-tactil"]) assert.ok(chico.includes(clase), clase);
+  assert.ok(!chico.includes("size-control"));
+  for (const clases of [grande, chico]) assert.ok(clases.some((c) => c.startsWith("focus-visible:")), "sin anillo de foco");
+});
+
+test("BotonCerrar: el `className` de quien lo usa gana (`absolute` quita `relative`)", () => {
+  const { clases } = boton(pintar(BotonCerrar, { className: "absolute top-4" }));
+  assert.ok(clases.includes("absolute"));
+  assert.ok(!clases.includes("relative"));
+});
+
+test("BotonCerrar: `heredarColor` toma el color de la banda", () => {
+  const normal = boton(pintar(BotonCerrar, {})).clases;
+  assert.ok(normal.includes("text-texto-terciario"));
+  assert.ok(!normal.includes("text-current"));
+  const heredado = boton(pintar(BotonCerrar, { heredarColor: true })).clases;
+  assert.ok(heredado.includes("text-current"));
+  assert.ok(heredado.includes("opacity-70"));
+  assert.ok(!heredado.includes("text-texto-terciario"));
+});
+
+test("Alerta: sin `onCerrar` no hay botón", () => {
+  assert.doesNotMatch(pintar(Alerta, { children: "x" }), /<button/);
+});
+
+test("Alerta: con `onCerrar`, la X al final, después de la acción; «Cerrar aviso» por defecto y `etiquetaCerrar` la traduce", () => {
+  const marcado = pintar(Alerta, { children: "x", accion: "Renovar", onCerrar: () => {} });
+  assert.equal(boton(marcado).atributo("aria-label"), "Cerrar aviso");
+  assert.ok(marcado.indexOf("Renovar") < marcado.indexOf("<button"));
+  assert.equal(boton(pintar(Alerta, { children: "x", onCerrar: () => {}, etiquetaCerrar: "Dismiss" })).atributo("aria-label"), "Dismiss");
+});
+
+test("Alerta: con X, lo que salta de línea es la caja del texto y la acción, no la X; sin X nada cambia", () => {
+  const clases = (marcado) => [...marcado.matchAll(/<div[^>]*? class="([^"]*)"/g)].map((m) => m[1].split(" "));
+  const [conX, cajaConX] = clases(pintar(Alerta, { children: "x", accion: "Renovar", onCerrar: () => {} }));
+  assert.ok(!conX.includes("flex-wrap"), "la alerta envuelve y la X puede quedar sola en otra línea");
+  assert.ok(cajaConX.includes("flex-wrap"));
+  const [sinX, cajaSinX] = clases(pintar(Alerta, { children: "x", accion: "Renovar" }));
+  assert.ok(sinX.includes("flex-wrap"));
+  assert.deepEqual(cajaSinX, ["contents"]);
+  // La X es hermana de la caja, no su hija: va detrás de los dos cierres.
+  assert.match(pintar(Alerta, { children: "x", accion: "Renovar", onCerrar: () => {} }), /Renovar<\/div><\/div><button/);
+});
+
+test("Banner y Alerta usan BotonCerrar chico y con el color de la banda", () => {
+  for (const Componente of [Banner, Alerta]) {
+    const { atributo, clases } = boton(pintar(Componente, { children: "x", onCerrar: () => {} }));
+    assert.equal(atributo("data-slot"), "boton-cerrar");
+    for (const clase of ["p-0.5", "text-current", "[&_svg]:size-3.5"]) assert.ok(clases.includes(clase), clase);
+  }
+});
+
+// Sheet, Dialog y Toast no montan su portal en SSR, y PanelLateral y Popover viven dentro de uno: se mira el fuente.
+const CONSUMIDORES = {
+  "ui/dialog": /render=\{<BotonCerrar etiqueta=\{etiquetaCerrar\} className="absolute top-4 right-4" \/>\}/,
+  "ui/sheet": /render=\{<BotonCerrar etiqueta=\{etiquetaCerrar\} className="absolute top-4 right-4" \/>\}/,
+  "ui/popover": /render=\{<BotonCerrar etiqueta=\{etiquetaCerrar\} tamano="sm" \/>\}/,
+  "navegacion/panel-lateral": /render=\{<BotonCerrar etiqueta=\{etiquetaCerrar\} className="-mt-1 -mr-1" \/>\}/,
+  "feedback/toast": /render=\{<BotonCerrar etiqueta=\{etiquetaCerrar\} tamano="sm" \/>\}/,
+};
+
+for (const [ruta, uso] of Object.entries(CONSUMIDORES)) {
+  test(`${ruta}: cierra con BotonCerrar y no pinta su propia X`, () => {
+    const codigo = fuente(ruta);
+    assert.match(codigo, uso);
+    assert.doesNotMatch(codigo, /XIcon/);
+  });
+}
+
+test("ToastProvider: `etiquetaCerrar` («Cerrar» por defecto) llega a la lista", () => {
+  const codigo = fuente("feedback/toast");
+  assert.match(codigo, /etiquetaCerrar = "Cerrar"/);
+  assert.match(codigo, /<Lista etiquetaCerrar=\{etiquetaCerrar\} \/>/);
+});

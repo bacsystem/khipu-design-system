@@ -874,6 +874,12 @@ Props nuevas, todas opcionales: `icono`, `tono` (`ok | aviso | error | neutro | 
 
 **`Avatar estado`** (`en-linea`, `ausente`, `ocupado`): punto abajo a la derecha que se distingue por color y por forma (pleno, anillo hueco, barra), con su texto para el lector de pantalla, traducible en `textosEstado`. Sin `estado` el avatar no cambia. **Fíjalo desde el primer render:** pasar de sin estado a con estado (o al revés) vuelve a montar el avatar y la foto se recarga con las iniciales a la vista; cambiar de un estado a otro no. Un control con `aria-label` que envuelva al avatar tapa ese texto: inclúyelo en la etiqueta.
 
+### Botón de cerrar (`ui/boton-cerrar`) y alerta descartable
+
+`BotonCerrar` es la X de todo el kit: `Dialog`, `Sheet` y `PanelLateral` usan `tamano="default"` (32 px); `Popover`, `Toast`, `Banner` y `Alerta`, `tamano="sm"` (18 px, para no hacer más alta la banda). Con `heredarColor` toma el color del tono. Es un `<button type="button">` que reenvía sus props y la `ref`, así que sirve en el `render` de un `Close` de base-ui. Su nombre es `etiqueta` («Cerrar»); cada componente lo pasa desde su propia `etiquetaCerrar` (`ToastProvider` incluido). Para una X propia, usa este componente en vez de pintar otra.
+
+**`Alerta` descartable:** con `onCerrar` muestra la X al final, después de `accion` («Cerrar aviso», traducible con `etiquetaCerrar`). Como en `Banner`, la alerta no se oculta sola ni recuerda nada: quien la usa deja de pintarla. Si al cerrarla el foco no debe perderse, muévelo tú a un elemento cercano.
+
 ### Pendientes
 
 Lo pendiente vive en los issues, no en esta lista: el catálogo de v1.0 está en el milestone [«v1.0 — catálogo completo»](https://github.com/bacsystem/khipu-design-system/milestone/1) y el resto en los [issues abiertos](https://github.com/bacsystem/khipu-design-system/issues). Por ejemplo, el nombre repetido `movimiento` en el registro de la CLI es [#135](https://github.com/bacsystem/khipu-design-system/issues/135) y la cuenta de `NumeroAnimado` al cambiar `valor` es [#136](https://github.com/bacsystem/khipu-design-system/issues/136). Las apps que usan el DS adoptan los cambios al subir de versión, con las notas de cada release.

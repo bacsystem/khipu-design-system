@@ -3,10 +3,8 @@
 import * as React from "react"
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 import { cn } from "@/lib/utils"
-import { OBJETIVO_TACTIL } from "@/lib/estilos"
 
-import { Button } from "@/components/ui/button"
-import { XIcon } from "@phosphor-icons/react";
+import { BotonCerrar } from "@/components/ui/boton-cerrar"
 
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />
@@ -66,18 +64,8 @@ function SheetContent({
         {showCloseButton && (
           <SheetPrimitive.Close
             data-slot="sheet-close"
-            render={
-              <Button
-                variant="ghost"
-                className={cn(OBJETIVO_TACTIL, "absolute top-4 right-4 size-8 text-texto-terciario hover:text-foreground")}
-                size="icon-sm"
-              />
-            }
-          >
-            <XIcon weight="bold"
-            />
-            <span className="sr-only">{etiquetaCerrar}</span>
-          </SheetPrimitive.Close>
+            render={<BotonCerrar etiqueta={etiquetaCerrar} className="absolute top-4 right-4" />}
+          />
         )}
       </SheetPrimitive.Popup>
     </SheetPortal>

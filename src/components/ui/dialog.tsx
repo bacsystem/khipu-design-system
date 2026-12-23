@@ -3,10 +3,8 @@
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "@/lib/utils"
-import { OBJETIVO_TACTIL } from "@/lib/estilos"
 
-import { Button } from "@/components/ui/button"
-import { XIcon } from "@phosphor-icons/react";
+import { BotonCerrar } from "@/components/ui/boton-cerrar"
 
 /**
  * Un clic fuera no cierra el modal (`disablePointerDismissal` por defecto): un clic perdido no debe tirar lo escrito en un formulario
@@ -70,11 +68,8 @@ function DialogContent({
           {showCloseButton && (
             <DialogPrimitive.Close
               data-slot="dialog-close"
-              render={<Button variant="ghost" className={cn(OBJETIVO_TACTIL, "absolute top-4 right-4 size-8 text-texto-terciario hover:text-foreground")} size="icon-sm" />}
-            >
-              <XIcon weight="bold" />
-              <span className="sr-only">{etiquetaCerrar}</span>
-            </DialogPrimitive.Close>
+              render={<BotonCerrar etiqueta={etiquetaCerrar} className="absolute top-4 right-4" />}
+            />
           )}
         </DialogPrimitive.Popup>
       </div>

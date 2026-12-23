@@ -1,11 +1,10 @@
 "use client";
 
-import { XIcon } from "@phosphor-icons/react";
 import type { IconoComponente } from "@/lib/iconos";
 import type { ReactNode } from "react";
+import { BotonCerrar } from "@/components/ui/boton-cerrar";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { IconoSeccion } from "@/components/patrones/cabecera-seccion";
-import { OBJETIVO_TACTIL } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 /**
@@ -47,9 +46,7 @@ export function PanelLateral({
             <SheetTitle className="text-titulo text-foreground">{titulo}</SheetTitle>
             {descripcion ? <SheetDescription className="text-control text-muted-foreground">{descripcion}</SheetDescription> : null}
           </div>
-          <SheetClose aria-label={etiquetaCerrar} className={cn(OBJETIVO_TACTIL, "-mt-1 -mr-1 grid size-8 place-items-center rounded-full text-texto-terciario transition-colors hover:bg-secondary hover:text-foreground")}>
-            <XIcon weight="bold" className="size-4" />
-          </SheetClose>
+          <SheetClose render={<BotonCerrar etiqueta={etiquetaCerrar} className="-mt-1 -mr-1" />} />
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-2">{children}</div>
         {pie ? <div className="flex items-center justify-end gap-2 px-5 pt-3 pb-5">{pie}</div> : null}
