@@ -81,6 +81,8 @@ export type TextosPieTabla = {
   ultima: string;
   /** Lo que lee el lector de pantalla en lugar de «3 / 24» (solo bajo `sm`); por defecto «Página 3 de 24». Opcional. */
   paginaDeTotal?: (pagina: number, total: number) => string;
+  /** Lo que lee el lector de pantalla en lugar del «…» entre los números de página; por defecto «Más páginas». Opcional. */
+  masPaginas?: string;
 };
 
 const PAGINA_DE_TOTAL_ES = (pagina: number, total: number) => `Página ${pagina} de ${total}`;
@@ -184,7 +186,8 @@ export function PieTabla({
           {paginasVisibles(pagina, ultimaPagina).map((p, i) =>
             p === "…" ? (
               <span key={`sep-${i}`} className="px-1 text-etiqueta text-muted-foreground/60">
-                …
+                <span aria-hidden>…</span>
+                <span className="sr-only">{textos.masPaginas ?? "Más páginas"}</span>
               </span>
             ) : p === pagina ? (
               <span key={p} aria-current="page" className="flex size-control items-center justify-center rounded-full bg-foreground font-mono text-etiqueta font-medium text-background shadow-xs">
