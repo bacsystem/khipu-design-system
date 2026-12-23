@@ -36,7 +36,7 @@ test("solo tira controlada: valor marca la pestaña activa", () => {
 test("con children o con paneles se montan los paneles, como antes", () => {
   const conFuncion = pintar({}, (id) => h("p", null, `contenido ${id}`));
   assert.match(conFuncion, /role="tabpanel"/);
-  assert.match(conFuncion, /pt-4 outline-none/);
+  assert.match(conFuncion, /class="rounded-md pt-4 outline-none /);
   assert.match(conFuncion, /contenido a/);
   const conPaneles = pintar({ paneles: { a: h("p", null, "panel a") } });
   assert.match(conPaneles, /role="tabpanel"/);
