@@ -13,7 +13,7 @@ const esTexto = (n: ReactNode) => hay(n) && (typeof n === "string" || typeof n =
 const ADORNO = "pointer-events-none flex shrink-0 items-center text-muted-foreground";
 // El slot compacta por CSS a su hijo directo: un selector no atraviesa portales, el contexto sí (H1 de #187).
 const ACCION =
-  "flex shrink-0 items-center [&_[data-slot=button]]:focus-visible:ring-offset-0 *:data-[slot=select-trigger]:h-7 *:data-[slot=select-trigger]:w-auto *:data-[slot=select-trigger]:border-transparent *:data-[slot=select-trigger]:bg-transparent";
+  "flex shrink-0 items-center [&_[data-slot=button]]:focus-visible:ring-offset-0 *:data-[slot=select-trigger]:h-7 *:data-[slot=select-trigger]:w-auto *:data-[slot=select-trigger]:not-focus-visible:not-aria-invalid:border-transparent *:data-[slot=select-trigger]:bg-transparent";
 
 /**
  * Una `Entrada` con texto, icono, botón o `SelectCampo` dentro de la misma caja, de una sola altura (`h-control`) y con un solo

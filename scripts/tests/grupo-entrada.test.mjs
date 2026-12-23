@@ -126,8 +126,12 @@ test("SelectCampo hijo directo de la acción: mismo disparador y el slot lo comp
   const html = grupo({ accionFin: select });
   assert.equal(disparador(html), disparador(pintar(select)));
   const slot = html.match(/<div([^>]*)><button/)[1];
-  for (const c of ["h-7", "w-auto", "border-transparent", "bg-transparent"]) {
+  // Sin las dos variantes, el borde transparente tapa el del foco (H4) o el del error.
+  for (const c of ["h-7", "w-auto", "not-focus-visible:not-aria-invalid:border-transparent", "bg-transparent"]) {
     assert.ok(clases(slot).includes(`*:data-[slot=select-trigger]:${c}`), `el slot no lleva ${c}`);
+  }
+  for (const c of ["border-transparent", "not-focus-visible:border-transparent"]) {
+    assert.ok(!clases(slot).includes(`*:data-[slot=select-trigger]:${c}`), `el slot no puede llevar ${c}`);
   }
   assert.equal(atributo(disparador(html), "data-slot"), "select-trigger", "el selector del slot apunta a este atributo");
 });
