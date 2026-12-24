@@ -96,6 +96,7 @@ export function Paleta({
         showCloseButton={false}
         // Pulsar un rótulo o un hueco enfocaría la lista o el diálogo, y lo que se escriba se perdería: el foco vuelve al buscador. Se hace al
         // recibir el foco, y no anulando el `mousedown`, para no romper la selección de texto ni el arrastre de la barra de desplazamiento.
+        // Por eso la paleta no puede tener otro control con foco propio: este `onFocus` se lo quitaría.
         onFocus={(e) => {
           if (e.target !== buscador.current) buscador.current?.focus();
         }}
