@@ -875,6 +875,15 @@ Props nuevas, todas opcionales: `icono`, `tono` (`ok | aviso | error | neutro | 
 
 **`Avatar estado`** (`en-linea`, `ausente`, `ocupado`): punto abajo a la derecha que se distingue por color y por forma (pleno, anillo hueco, barra), con su texto para el lector de pantalla, traducible en `textosEstado`. Sin `estado` el avatar no cambia. **Fíjalo desde el primer render:** pasar de sin estado a con estado (o al revés) vuelve a montar el avatar y la foto se recarga con las iniciales a la vista; cambiar de un estado a otro no. Un control con `aria-label` que envuelva al avatar tapa ese texto: inclúyelo en la etiqueta.
 
+### Índice de secciones (`navegacion/indice-secciones`)
+
+Para detalles y formularios largos. `secciones={[{ id, titulo, nivel? }]}` apunta a elementos de la página por su `id`, en el orden en que aparecen; `nivel: 2` sangra una subsección. `etiqueta` («En esta página») es el título visible y el nombre de la navegación.
+
+- **Cuál se marca** (`aria-current="location"`): la última sección cuyo borde superior pasó la línea de lectura (`margenSuperior`, 72 px por defecto: la `TopBar` más un respiro; o el `scroll-margin-top` de la sección, si es mayor). Con la página al final, la última, aunque no llegue a la línea.
+- **Elegir una:** desplaza hasta ella (sin animar con «reducir movimiento»), le pasa el foco (le añade `tabindex="-1"` si no tiene) y deja `#id` en la URL con `replaceState`, sin sumar entradas al historial. Con ⌘/Ctrl/Shift el enlace hace lo de siempre, y sin JavaScript sigue siendo un ancla.
+- **Colocación:** en su propia columna (`md:grid-cols-[12rem_minmax(0,1fr)]`); desde `md` queda pegado a `margenSuperior`. En `Shell`, el `main` deja de desplazar en horizontal desde `md` en las páginas que tienen un índice (si no, nada se quedaría pegado): el contenido ancho necesita su propio contenedor con scroll, como ya hacen las tablas del kit. Sin `Shell`, ningún ancestro entre el índice y la ventana puede tener `overflow` distinto de `visible` o `clip`. Debajo de `md` va en el flujo, arriba del contenido. Cuenta con que se desplaza la página entera: dentro de un contenedor con scroll propio marca bien las secciones, pero no detecta su final.
+- Las secciones pueden montarse tarde o cambiar de alto: se vuelve a medir.
+
 ### Pendientes
 
 Lo pendiente vive en los issues, no en esta lista: el catálogo de v1.0 está en el milestone [«v1.0 — catálogo completo»](https://github.com/bacsystem/khipu-design-system/milestone/1) y el resto en los [issues abiertos](https://github.com/bacsystem/khipu-design-system/issues). Por ejemplo, el nombre repetido `movimiento` en el registro de la CLI es [#135](https://github.com/bacsystem/khipu-design-system/issues/135) y la cuenta de `NumeroAnimado` al cambiar `valor` es [#136](https://github.com/bacsystem/khipu-design-system/issues/136). Las apps que usan el DS adoptan los cambios al subir de versión, con las notas de cada release.
