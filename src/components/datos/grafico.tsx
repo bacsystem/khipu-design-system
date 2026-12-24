@@ -559,6 +559,8 @@ export function GraficoAnillos({
   className?: string;
 }) {
   const id = useId();
+  const reducir = useReducedMotion();
+  const quieto = useNaceQuieto(reducir);
   const grosor = Math.max(8, Math.round(tamano / 11));
   const hueco = 3;
   const anillos = series.slice(0, 5);
@@ -587,9 +589,10 @@ export function GraficoAnillos({
                       stroke={COLORES_ANILLOS[i % COLORES_ANILLOS.length]}
                       strokeWidth={grosor}
                       strokeLinecap="round"
-                      initial={{ pathLength: 0 }}
+                      // Como en `TrazoAnimado`: `initial` no depende solo de `reducir` (#161, #194).
+                      initial={quieto ? false : { pathLength: 0 }}
                       animate={{ pathLength: v }}
-                      transition={{ ...RESORTE_SUAVE, delay: i * 0.08 }}
+                      transition={reducir ? { duration: 0 } : { ...RESORTE_SUAVE, delay: i * 0.08 }}
                     />
                   </g>
                 );
