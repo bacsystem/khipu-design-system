@@ -10,10 +10,10 @@
 // Un comentario `<grupo>-ok[: regla]` (p. ej. `// estilos-ok`) marca los hallazgos de esa línea como «exentos»: se cuentan aparte,
 // se muestran en el resumen y, con baseline, se guardan en ella (una exención nueva falla).
 
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ALTURA as ALTURA_COMPARTIDA, RECETAS, TIPOGRAFIA as TIPOGRAFIA_COMPARTIDA } from "./reglas.mjs";
+import { ALTURA as ALTURA_COMPARTIDA, nombreAlturaControl, RECETAS, TIPOGRAFIA as TIPOGRAFIA_COMPARTIDA } from "./reglas.mjs";
 
 export const GRUPOS = ["tipografia", "alturas", "estilos", "iconos"];
 const EXTENSIONES = /\.(tsx?|jsx?|mjs|cjs)$/;
@@ -68,8 +68,8 @@ const STYLE_VARIABLE = /style=\{([A-Za-z_$][\w$.]*)\}/g;
 
 const TIPOGRAFIA = TIPOGRAFIA_COMPARTIDA.map((r) => ({ ...r, patron: new RegExp(r.patron.source, "g") }));
 const ALTURA = new RegExp(ALTURA_COMPARTIDA.source, "g");
-const CONTROLES = "Button|Boton|Input|Entrada|SelectTrigger|SelectCampo|Toggle|Buscador";
-const ETIQUETA_CONTROL = new RegExp(`<(?:${CONTROLES})\\b(?:[^<>{}]|\\{[^{}]*\\})*?className=(?:"([^"]*)"|\\{([^{}]*(?:\\{[^{}]*\\}[^{}]*)*)\\})`, "g");
+const CONTROLES = "Button|Boton|Input|Entrada|SelectTrigger|SelectCampo|Toggle|Buscador|GrupoEntrada";
+const ETIQUETA_CONTROL = new RegExp(`<(?:${CONTROLES})\\b`, "g");
 const PAQUETES_ICONOS = /\bfrom\s+["'](lucide-react(?:\/[\w-]+)?|@heroicons\/react[\w/-]*|react-icons[\w/-]*|@radix-ui\/react-icons|@tabler\/icons-react|@mui\/icons-material[\w/-]*)["']/g;
 const PROPIEDADES_NO_VISUALES = new Set(["viewTransitionName", "willChange", "pointerEvents", "contain"]);
 
@@ -79,7 +79,62 @@ export function reglaActiva(regla, { grupos = GRUPOS, monto = null } = {}) {
   return grupos.includes(base.split("/")[0]) && (base !== "estilos/font-mono-monto" || Boolean(monto));
 }
 
+/** Lee un token del kit: `src/styles` en el repo, `dist/styles` en una instalación sin fuentes. */
+function temaDelKit() {
+  const ruta = ["src", "dist"].map((d) => join(RAIZ_DEL_KIT, d, "styles", "theme.css")).find((r) => existsSync(r));
+  return ruta ? readFileSync(ruta, "utf8") : "";
+}
+
 // ---------- análisis de un archivo ----------
+
+/**
+ * Índice siguiente a lo que abre en `i`: una cadena o un bloque `{…}` con cualquier número de niveles. Dentro de un bloque,
+ * una comilla simple o doble no cruza líneas (el apóstrofo de un texto JSX no abre una cadena).
+ */
+function saltar(texto, i) {
+  const abre = texto[i];
+  if (abre !== "{") {
+    for (let j = i + 1; j < texto.length; j++) {
+      if (texto[j] === "\\") j++;
+      else if (texto[j] === abre) return j + 1;
+    }
+    return texto.length;
+  }
+  for (let j = i + 1; j < texto.length; j++) {
+    const c = texto[j];
+    if (c === "}") return j + 1;
+    if (c === "{") j = saltar(texto, j) - 1;
+    else if (c === '"' || c === "'" || c === "`") {
+      const fin = saltar(texto, j);
+      const salto = texto.indexOf("\n", j);
+      if (c === "`" || salto === -1 || fin <= salto) j = fin - 1;
+    }
+  }
+  return texto.length;
+}
+
+/**
+ * `className` de la etiqueta de apertura de cada control: `{ indice, valor }`. Solo el atributo propio del control, no el de
+ * un elemento pasado en otra prop (`accionInicio={<SelectCampo className="…" />}`), que se revisa por su propia etiqueta.
+ */
+function clasesDeControles(texto) {
+  const salida = [];
+  for (const m of texto.matchAll(ETIQUETA_CONTROL)) {
+    for (let i = m.index + m[0].length; i < texto.length; i++) {
+      const c = texto[i];
+      if (c === ">" || c === "<" || c === "}") break;
+      if (c === "{" || c === '"' || c === "'") i = saltar(texto, i) - 1;
+      else if (texto.startsWith("className=", i) && /\s/.test(texto[i - 1])) {
+        const inicio = i + "className=".length;
+        if (!['{', '"', "'"].includes(texto[inicio])) continue;
+        const fin = saltar(texto, inicio);
+        salida.push({ indice: m.index, valor: texto.slice(inicio + 1, fin - 1) });
+        i = fin - 1;
+      }
+    }
+  }
+  return salida;
+}
 
 const lineaDe = (texto, indice) => texto.slice(0, indice).split("\n").length;
 
@@ -296,15 +351,40 @@ export function analizarTexto(original, { grupos = GRUPOS, monto = null } = {}) 
   }
 
   if (activos.has("alturas")) {
-    const mensaje = "altura/size sobre un control: todos miden h-control (34 px), sin sobrescribir";
+    const mensaje = `altura/size sobre un control: todos miden ${nombreAlturaControl(temaDelKit())}, sin sobrescribir`;
     for (const m of texto.matchAll(RECETAS)) {
       for (const h of m[2].matchAll(ALTURA)) agregar(lineaDe(texto, m.index), "alturas", "receta", mensaje, h[1]);
     }
-    for (const m of texto.matchAll(ETIQUETA_CONTROL)) {
-      for (const h of (m[1] ?? m[2] ?? "").matchAll(ALTURA)) agregar(lineaDe(texto, m.index), "alturas", "componente", mensaje, h[1]);
+    for (const { indice, valor } of clasesDeControles(texto)) {
+      for (const h of valor.matchAll(ALTURA)) agregar(lineaDe(texto, indice), "alturas", "componente", mensaje, h[1]);
     }
   }
   return hallazgos.sort((a, b) => a.linea - b.linea);
+}
+
+// ---------- código copiado del kit ----------
+
+/**
+ * Quita los hallazgos que el original del kit también tiene: es código que `add` copió y el consumidor no tocó, y no le toca
+ * arreglarlo. Se compara por regla, coincidencia y texto de la línea (tantas veces como estén en el original), así que lo que
+ * cambie o añada en esos archivos se sigue revisando. `archivo` es absoluto; `raiz` es la del consumidor.
+ * Si el archivo es el propio original (se verifica el kit, desde cualquier carpeta), no se quita nada.
+ */
+export function sinLoDelKit(archivo, texto, hallazgos, opciones, { raiz, raizKit = RAIZ_DEL_KIT }) {
+  const copia = relative(raiz, archivo).split(sep).join("/").match(/^(?:.*\/)?(src\/(?:components|lib)\/.+)$/)?.[1];
+  const original = copia && join(raizKit, copia);
+  if (!hallazgos.length || !original || !existsSync(original) || realpathSync(archivo) === realpathSync(original)) return hallazgos;
+  const fuente = readFileSync(original, "utf8");
+  const firma = (lineas) => (h) => `${h.regla}|${h.coincidencia}|${lineas[h.linea - 1].trim()}`;
+  const delKit = new Map();
+  for (const f of analizarTexto(fuente, opciones).map(firma(fuente.split("\n")))) delKit.set(f, (delKit.get(f) ?? 0) + 1);
+  const firmar = firma(texto.split("\n"));
+  return hallazgos.filter((h) => {
+    const f = firmar(h);
+    const quedan = delKit.get(f) ?? 0;
+    delKit.set(f, quedan - 1);
+    return quedan <= 0;
+  });
 }
 
 // ---------- archivos ----------
@@ -447,7 +527,8 @@ export function ayudaVerificar() {
     "      --monto <regex>        marca font-mono en elementos cuyo contenido case (p. ej. 'formatCurrency\\(|S/')\n" +
     "      --ignorar <seg...>     ignora además carpetas/archivos por nombre (admite *)\n" +
     "      --incluir <seg...>     revisa algo que se ignora por defecto (p. ej. mocks)\n" +
-    "      sin grupos: tipografia, alturas y estilos (iconos es opt-in). Exención: comentario `// estilos-ok` o `// estilos-ok: paleta`\n"
+    "      sin grupos: tipografia, alturas y estilos (iconos es opt-in). Exención: comentario `// estilos-ok` o `// estilos-ok: paleta`\n" +
+    "      En los archivos copiados con `add` (src/components, src/lib) no se cuenta lo que ya trae el original del kit\n"
   );
 }
 
@@ -530,13 +611,18 @@ export function ejecutarVerificar(argv, { cwd = process.cwd(), salida = console.
   const porArchivo = {};
   const escaneados = new Set();
   let archivos = 0;
+  let delKit = 0;
   for (const dir of dirs) {
     for (const ruta of listarArchivos(dir, ignorados)) {
       const k = clave(ruta);
       if (escaneados.has(k)) continue;
       escaneados.add(k);
       archivos++;
-      const hallazgos = analizarTexto(readFileSync(ruta, "utf8"), { grupos: o.grupos, monto });
+      const texto = readFileSync(ruta, "utf8");
+      const opciones = { grupos: o.grupos, monto };
+      const todos = analizarTexto(texto, opciones);
+      const hallazgos = sinLoDelKit(ruta, texto, todos, opciones, { raiz: cwd });
+      delKit += todos.length - hallazgos.length;
       if (hallazgos.length) porArchivo[k] = hallazgos;
     }
   }
@@ -589,6 +675,6 @@ export function ejecutarVerificar(argv, { cwd = process.cwd(), salida = console.
     }
   }
   const resumen = Object.entries(porRegla).sort(([a], [b]) => a.localeCompare(b)).map(([r, n]) => `${r}: ${n}`).join(" · ");
-  salida(`Verificados ${archivos} archivos (${o.grupos.join(", ")}): ${total} violaciones, ${nuevos.length} nuevas, ${exentas} con exención (<grupo>-ok).${resumen ? `\n  ${resumen}` : ""}`);
+  salida(`Verificados ${archivos} archivos (${o.grupos.join(", ")}): ${total} violaciones, ${nuevos.length} nuevas, ${exentas} con exención (<grupo>-ok).${delKit ? ` ${delKit} más, del kit sin cambios, no se cuentan.` : ""}${resumen ? `\n  ${resumen}` : ""}`);
   return codigo;
 }

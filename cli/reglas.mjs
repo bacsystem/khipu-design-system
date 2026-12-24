@@ -13,7 +13,13 @@ export const TIPOGRAFIA = [
 ];
 
 /** `cn(RECETA_DE_CONTROL, "…")`: grupo 1 = receta, grupo 2 = argumentos restantes. */
-export const RECETAS = /\bcn\(\s*(CAMPO\w*|BOTON_\w+|ACCION_\w+|CONTROL_FILTRO)\s*,([^()]*(?:\([^()]*\)[^()]*)*)\)/g;
+export const RECETAS = /\bcn\(\s*(CAMPO\w*|GRUPO_CAMPO|BOTON_\w+|ACCION_\w+|CONTROL_FILTRO)\s*,([^()]*(?:\([^()]*\)[^()]*)*)\)/g;
+
+/** «h-control (32 px)», leyendo `--spacing-control` de `theme.css`: el texto de los avisos no se desfasa del token. */
+export function nombreAlturaControl(tema = "") {
+  const m = tema.match(/--spacing-control:\s*([\d.]+)(rem|px)\s*;/);
+  return m ? `h-control (${Number(m[1]) * (m[2] === "rem" ? 16 : 1)} px)` : "h-control";
+}
 
 /**
  * Clase que fija altura o `size` (todo control mide `h-control`; `h-auto` sí se permite). Grupo 1 = la clase completa.

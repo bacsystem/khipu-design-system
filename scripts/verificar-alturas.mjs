@@ -1,18 +1,24 @@
 #!/usr/bin/env node
 // Falla si algún archivo de src/ le cambia la altura a una receta de control con `cn(RECETA, "h-N")`, o si una
-// receta de control de lib/estilos.ts deja de medir h-control (34 px). Todos los controles miden lo mismo (docs/design-system.md §4):
+// receta de control de lib/estilos.ts deja de medir h-control. Todos los controles miden lo mismo (docs/design-system.md §4):
 // sobrescribir la altura a mano es lo que hace que dos controles de la misma fila terminen midiendo distinto, y el
 // consumidor que copia el ejemplo copia también la sobrescritura.
 // `h-auto` sí se permite: es el textarea de `Entrada`, que crece con su contenido y no forma fila con nadie.
 // Las reglas (RECETAS, ALTURA) viven en cli/reglas.mjs y las comparte la CLI `khipu-ds verificar`.
 
-import { readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ALTURA, RECETAS } from "../cli/reglas.mjs";
+import { ALTURA, nombreAlturaControl, RECETAS } from "../cli/reglas.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(ROOT, "src");
+
+/** Encabezado del fallo. El `theme.css` puede faltar (las pruebas corren el chequeo sobre un árbol mínimo): sin él no dice los px. */
+export function avisoAlturas() {
+  const tema = join(SRC, "styles", "theme.css");
+  return `Alturas fuera de la altura única de control (${nombreAlturaControl(existsSync(tema) ? readFileSync(tema, "utf8") : "")}; docs/design-system.md §4):`;
+}
 
 /** Hallazgos `{ linea, texto }` de `cn(RECETA, "h-N")` en un texto. */
 export function revisarRecetas(texto) {
@@ -55,7 +61,7 @@ function principal() {
   }
 
   if (errores.length > 0) {
-    console.error(`Alturas fuera de la altura única de control (h-control, 34 px; docs/design-system.md §4):\n${errores.join("\n")}`);
+    console.error(`${avisoAlturas()}\n${errores.join("\n")}`);
     process.exit(1);
   }
   console.log("Alturas: ninguna receta de control sobrescrita.");
