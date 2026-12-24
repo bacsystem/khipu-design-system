@@ -17,9 +17,9 @@ const FILA = {
  * hay sitio. Los valores largos sin espacios se parten.
  *
  * Dentro de un padre que se ajusta al contenido (`w-fit`, `items-start` o `justify-items-start`, un hijo de fila flex sin `flex-1`, una celda
- * de tabla, una pista de grid `auto`, un popover `absolute`) mide 16rem y va apilada. Para otro ancho: en `items-start`, `justify-items-start`
- * o una fila flex basta `w-full` (o `flex-1`) en la lista; en `w-fit`, una celda, una pista `auto` o un popover no basta: dale ancho al padre
- * o uno fijo a la lista.
+ * de tabla, una pista de grid `auto`, un popover `absolute`) mide 16rem y va apilada. Para otro ancho: en `items-start` o `justify-items-start`
+ * basta `w-full` en la lista; en una fila flex, `w-full` o `flex-1`; siempre que la lista sea hijo directo (con un envoltorio en medio se queda
+ * en 16rem). En `w-fit`, una celda, una pista `auto` o un popover no basta: dale ancho al padre o uno fijo a la lista.
  */
 export function ListaDatos({ datos, columnas = 1, className }: { datos: DatoLista[]; columnas?: 1 | 2; className?: string }) {
   return (
