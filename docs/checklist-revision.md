@@ -18,7 +18,7 @@ La revisión (`/pr-review`) busca estas clases en todos los PRs, y cada una que 
 ## Accesibilidad
 
 - **Una prop que da el nombre accesible no pasa a opcional sin un respaldo**: que tome el nombre de `Campo`, o un aviso en desarrollo si no lo tiene. (#236)
-- **El foco se escribe con `FOCO`, `FOCO_INTERIOR` o `FOCO_INVERTIDO`**, nunca con `ring-*` solo, Al pasar un control de `ring` a `outline`, busca las recetas vecinas que retocaban la propiedad vieja (`ring-offset-0`, `ring-*` en un selector descendiente) y actualízalas: siguen ahí y ya no hacen lo que dicen. (#267, #270)
+- **El foco se escribe con `FOCO`, `FOCO_INTERIOR` o `FOCO_INVERTIDO`**, nunca con `ring-*` solo. Al pasar un control de `ring` a `outline`, busca las recetas vecinas que retocaban la propiedad vieja (`ring-offset-0`, `ring-*` en un selector descendiente) y actualízalas: siguen ahí y ya no hacen lo que dicen. (#267, #270)
 
 ## Compatibilidad
 
