@@ -49,7 +49,7 @@ npm ci && npm run lint && npm run typecheck && npm test && npm run verify:paquet
 git add -A && git commit -m "chore(release): vX.Y.Z"
 ```
 
-Revisa la sección generada de `CHANGELOG.md` (puedes retocar el texto a mano antes de mezclar). Al mezclar a `main`, `release.yml` crea el tag `vX.Y.Z` y la release con las notas de esa sección (ver README §Publicar una versión). Si quedan fragmentos en `changelog.d/` en el commit de release, o el inventario está desactualizado, la CI/`release-plan` falla antes de crear nada: vuelve a correr los pasos 2 y 3 sobre `origin/main` actualizado (un PR mezclado entre medias trae su fragmento).
+Revisa la sección generada de `CHANGELOG.md` (puedes retocar el texto de cada viñeta a mano antes de mezclar, pero no fusionar ni quitar viñetas: `node scripts/changelog.mjs pr-check` (workflow `changelog.yml`, job `fragment`) comprueba que la sección tenga al menos tantas viñetas como suman los fragmentos consolidados). Al mezclar a `main`, `release.yml` crea el tag `vX.Y.Z` y la release con las notas de esa sección (ver README §Publicar una versión). Si quedan fragmentos en `changelog.d/` en el commit de release, o el inventario está desactualizado, la CI/`release-plan` falla antes de crear nada: vuelve a correr los pasos 2 y 3 sobre `origin/main` actualizado (un PR mezclado entre medias trae su fragmento).
 
 ## Scripts y pruebas
 

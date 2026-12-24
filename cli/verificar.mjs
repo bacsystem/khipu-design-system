@@ -68,7 +68,7 @@ const STYLE_VARIABLE = /style=\{([A-Za-z_$][\w$.]*)\}/g;
 
 const TIPOGRAFIA = TIPOGRAFIA_COMPARTIDA.map((r) => ({ ...r, patron: new RegExp(r.patron.source, "g") }));
 const ALTURA = new RegExp(ALTURA_COMPARTIDA.source, "g");
-const CONTROLES = "Button|Boton|Input|Entrada|SelectTrigger|SelectCampo|Toggle|Buscador";
+const CONTROLES = "Button|Boton|Input|Entrada|SelectTrigger|SelectCampo|Toggle|Buscador|GrupoEntrada";
 const ETIQUETA_CONTROL = new RegExp(`<(?:${CONTROLES})\\b(?:[^<>{}]|\\{[^{}]*\\})*?className=(?:"([^"]*)"|\\{([^{}]*(?:\\{[^{}]*\\}[^{}]*)*)\\})`, "g");
 const PAQUETES_ICONOS = /\bfrom\s+["'](lucide-react(?:\/[\w-]+)?|@heroicons\/react[\w/-]*|react-icons[\w/-]*|@radix-ui\/react-icons|@tabler\/icons-react|@mui\/icons-material[\w/-]*)["']/g;
 const PROPIEDADES_NO_VISUALES = new Set(["viewTransitionName", "willChange", "pointerEvents", "contain"]);

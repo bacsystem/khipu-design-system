@@ -170,3 +170,54 @@ test("Calendario: Inicio y Fin sobre el mismo día, aunque sea del mes vecino, n
     assert.equal(grilla(pulsar(tecla, iso, {})).props["aria-label"], "Setiembre 2026", tecla);
   }
 });
+
+// #213: la cabecera llevaba a meses sin días habilitados y un `valor` fuera de rango dejaba la rejilla sin día tabulable.
+const flecha = (a, nombre) => elementos(a).find((e) => e.props["aria-label"] === nombre);
+const tabulables = (a) => elementos(a).filter((e) => e.props["data-iso"] && e.props.tabIndex === 0);
+const mesDe = (a) => grilla(a).props["aria-label"];
+
+for (const [nombre, props, iso] of [
+  ["Mes anterior", { min: "2026-09-01" }, "2026-09-15"],
+  ["Mes siguiente", { max: "2026-09-30" }, "2026-09-15"],
+]) {
+  test(`Calendario: «${nombre}» no lleva a un mes sin días habilitados`, () => {
+    const antes = tras(() => {}, props);
+    assert.equal(flecha(antes, nombre).props["aria-disabled"], true);
+    assert.equal(flecha(antes, nombre).props.disabled, undefined, "deshabilitado de verdad, el foco caería en <body>");
+    const despues = tras((a) => flecha(a, nombre).props.onClick(), props);
+    assert.equal(mesDe(despues), "Setiembre 2026");
+    assert.equal(dia(despues, iso).props.tabIndex, 0, "el día del tabulador no se mueve");
+  });
+}
+
+test("Calendario: con un solo día habilitado en el mes vecino, la flecha lleva a él", () => {
+  for (const [nombre, props, mes, iso] of [
+    ["Mes anterior", { min: "2026-08-31" }, "Agosto 2026", "2026-08-31"],
+    ["Mes siguiente", { max: "2026-10-01" }, "Octubre 2026", "2026-10-01"],
+  ]) {
+    assert.equal(flecha(tras(() => {}, props), nombre).props["aria-disabled"], undefined, nombre);
+    const despues = tras((a) => flecha(a, nombre).props.onClick(), props);
+    assert.equal(mesDe(despues), mes);
+    assert.deepEqual(tabulables(despues).map((e) => e.props["data-iso"]), [iso]);
+  }
+});
+
+for (const [caso, props, iso, mes] of [
+  ["valor anterior a min", { valor: "2026-01-15", min: "2026-09-10" }, "2026-09-10", "Setiembre 2026"],
+  ["valor posterior a max", { valor: "2027-05-01", max: "2026-09-20" }, "2026-09-20", "Setiembre 2026"],
+  ["sin valor y hoy anterior a min", { valor: undefined, min: "2999-01-10" }, "2999-01-10", "Enero 2999"],
+  ["sin valor y hoy posterior a max", { valor: undefined, max: "2000-03-05" }, "2000-03-05", "Marzo 2000"],
+]) {
+  test(`Calendario: ${caso}: un solo día tabulable y habilitado`, () => {
+    const arbol = tras(() => {}, props);
+    assert.equal(mesDe(arbol), mes);
+    assert.deepEqual(tabulables(arbol).map((e) => [e.props["data-iso"], e.props.disabled]), [[iso, false]]);
+  });
+}
+
+test("Calendario: sin min ni max las dos flechas cambian de mes", () => {
+  for (const [nombre, mes] of [["Mes anterior", "Agosto 2026"], ["Mes siguiente", "Octubre 2026"]]) {
+    assert.equal(flecha(tras(() => {}), nombre).props["aria-disabled"], undefined);
+    assert.equal(mesDe(tras((a) => flecha(a, nombre).props.onClick())), mes);
+  }
+});
