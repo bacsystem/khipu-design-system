@@ -30,8 +30,8 @@ export const FLOTACION = { amplitud: 10, duracion: 6 } as const;
 
 export type OpcionesContador = { decimales?: number; prefijo?: string; sufijo?: string };
 
-/** Texto de un número animado: separador de miles en-US (como lib/formato.ts), decimales fijos, prefijo y sufijo. */
+/** Texto de un número animado: separador de miles en-US (como lib/formato.ts), decimales fijos, prefijo y sufijo. Lo que redondea a cero va sin signo, nunca «-0». */
 export function textoContador(valor: number, { decimales = 0, prefijo = "", sufijo = "" }: OpcionesContador = {}): string {
-  const numero = valor.toLocaleString("en-US", { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
+  const numero = valor.toLocaleString("en-US", { minimumFractionDigits: decimales, maximumFractionDigits: decimales, signDisplay: "negative" });
   return `${prefijo}${numero}${sufijo}`;
 }

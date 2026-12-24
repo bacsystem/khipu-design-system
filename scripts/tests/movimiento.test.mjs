@@ -28,3 +28,15 @@ test("textoContador formatea como formato.ts (en-US)", () => {
   assert.equal(textoContador(1236.4), "1,236");
   assert.equal(textoContador(98.456, { decimales: 1, sufijo: "%" }), "98.5%");
 });
+
+test("textoContador no muestra «-0»: lo que redondea a cero va sin signo (#227)", () => {
+  for (const valor of [-0, -0.3, -0.49]) assert.equal(textoContador(valor), "0", String(valor));
+  assert.equal(textoContador(-0.04, { decimales: 1, prefijo: "S/ " }), "S/ 0.0");
+});
+
+test("textoContador mantiene el signo de los negativos que no redondean a cero", () => {
+  assert.equal(textoContador(-1), "-1");
+  assert.equal(textoContador(-0.6), "-1");
+  assert.equal(textoContador(-0.06, { decimales: 1 }), "-0.1");
+  assert.equal(textoContador(-1200, { prefijo: "S/ " }), "S/ -1,200");
+});
