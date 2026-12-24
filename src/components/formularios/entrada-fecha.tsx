@@ -2,7 +2,7 @@
 
 import { CalendarBlankIcon, CaretDownIcon, XIcon } from "@phosphor-icons/react";
 import { useId, useRef, useState, type ReactNode } from "react";
-import { unirIds, useAtributosCampo } from "@/components/formularios/campo-contexto";
+import { unirIds, useAtributosCampo, useCampo } from "@/components/formularios/campo-contexto";
 import { Calendario } from "@/components/formularios/calendario";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { CAMPO, CONTROL_FILTRO, FOCO } from "@/lib/estilos";
@@ -93,11 +93,12 @@ export function EntradaFechaBase({
   const conValor = !!valor;
   const texto = valor ? (formatear ? formatear(valor) : formatearFecha(valor, idioma)) : "";
   const conLimpiar = limpiable && conValor && !disabled;
-  // La etiqueta es todo el nombre del disparador, así que al llegar el foco tras la ✕ no se oiría que quedó vacío: desde ese
-  // momento, y mientras no haya valor, el `placeholder` lo describe. Sin haber limpiado, sus atributos son los de siempre.
+  // Con `Campo`, su etiqueta es todo el nombre del disparador y al llegar el foco tras la ✕ no se oiría que quedó vacío: desde
+  // ese momento, y mientras no haya valor, el `placeholder` lo describe. Sin `Campo` ya va en el nombre y se oiría dos veces.
+  const campo = useCampo();
   const [vaciado, setVaciado] = useState(false);
   const idVacio = useId();
-  const describirVacio = vaciado && !texto;
+  const describirVacio = vaciado && !texto && campo !== null && campo.id === id;
 
   return (
     // En un formulario ocupa el ancho de su contenedor, como `Entrada`; `flex` sin `w-full` no empuja a sus vecinos en una fila.

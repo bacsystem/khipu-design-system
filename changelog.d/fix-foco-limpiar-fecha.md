@@ -1,3 +1,7 @@
+### Changed
+
+- **Tras quitar la fecha o el mes con la ✕ dentro de un `Campo`, el `placeholder` describe el disparador (`aria-describedby`):** el lector de pantalla oye que quedó vacío, además de la etiqueta. Vuelve a copiar: `npx github:bacsystem/khipu-design-system add entrada-fecha --force` (#297).
+
 ### Fixed
 
-- Al quitar la fecha o el mes con la ✕ (`EntradaFecha` con `limpiable`, la fecha de `EntradaFechaHora` y `EntradaMes`), el foco vuelve al disparador en vez de caer en `<body>`, y desde entonces su `placeholder` lo describe para el lector de pantalla. Vuelve a copiar: `npx github:bacsystem/khipu-design-system add entrada-fecha --force` (#297).
+- Al quitar la fecha o el mes con la ✕ (`EntradaFecha` con `limpiable`, la fecha de `EntradaFechaHora` y `EntradaMes`), el foco vuelve al disparador en vez de caer en `<body>`. Vuelve a copiar: `npx github:bacsystem/khipu-design-system add entrada-fecha --force` (#297).
