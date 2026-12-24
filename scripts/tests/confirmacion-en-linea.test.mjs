@@ -27,9 +27,9 @@ test("el disparador no lleva ninguna clase de color destructivo", () => {
 });
 
 test("el botón que confirma es el destructivo, y «Cancelar» y el disparador son el neutro (la fuente, porque la confirmación solo se ve tras pulsar)", () => {
-  const confirmar = FUENTE.match(/onClick=\{ejecutar\}\s+className=\{([A-Z_]+)\}/)?.[1];
-  const cancelar = FUENTE.match(/onClick=\{\(\) => setAbierto\(false\)\}\s+className=\{([A-Z_]+)\}/)?.[1];
-  const disparador = FUENTE.match(/onClick=\{\(\) => setAbierto\(true\)\}\s+className=\{([A-Z_]+)\}/)?.[1];
+  const confirmar = FUENTE.match(/onClick=\{ejecutar\}\s+className=\{cn\(([A-Z_]+),/)?.[1];
+  const cancelar = FUENTE.match(/onClick=\{cancelar\}\s+className=\{cn\(([A-Z_]+),/)?.[1];
+  const disparador = FUENTE.match(/onClick=\{abrir\}\s+className=\{([A-Z_]+)\}/)?.[1];
   assert.equal(confirmar, "BOTON_DESTRUCTIVO");
   assert.equal(cancelar, "ACCION_SECUNDARIA");
   assert.equal(disparador, "ACCION_SECUNDARIA");

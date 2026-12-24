@@ -58,7 +58,7 @@ test("las clases del consumidor se conservan junto a las de visibilidad", () => 
 
 test("ConfirmacionEnLinea: la pregunta y los botones bajan de línea en una columna angosta (la fuente: la confirmación solo se ve tras pulsar)", () => {
   const fuente = readFileSync(fileURLToPath(new URL("../../src/components/patrones/confirmacion-en-linea.tsx", import.meta.url)), "utf8");
-  const confirmar = fuente.match(/<m\.div key="confirmar"[^>]*className="([^"]*)"/)?.[1]?.split(/\s+/) ?? [];
+  const confirmar = fuente.match(/<Bloque key="confirmar"[^>]*className="([^"]*)"/)?.[1]?.split(/\s+/) ?? [];
   assert.ok(confirmar.includes("flex-wrap"), confirmar.join(" "));
   assert.ok(confirmar.includes("justify-end"), "alineada a la derecha, junto a las demás acciones");
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowClockwiseIcon, KeyIcon } from "@phosphor-icons/react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { CabeceraSeccion } from "@/components/patrones/cabecera-seccion";
 import { ConfirmacionEnLinea } from "@/components/patrones/confirmacion-en-linea";
 import { CABECERA_TABLA, CONTENEDOR_TABLA, CONTROL_FILTRO, PieTabla } from "@/components/patrones/pie-tabla";
@@ -37,12 +37,19 @@ export function TablaEjemplo() {
   const filtradas = useMemo(() => llaves.filter((k) => (estado === "activa" ? k.activa : estado === "revocada" ? !k.activa : true)), [llaves, estado]);
   const ultimaPagina = Math.max(1, Math.ceil(filtradas.length / porPagina));
   const paginaActual = Math.min(pagina, ultimaPagina);
+  // Tras revocar, la fila pierde su acción: el foco pasa al «Revocar» de la siguiente llave activa o, sin ninguna, al título.
+  const titulo = useRef<HTMLSpanElement>(null);
+  const tabla = useRef<HTMLDivElement>(null);
   const data = filtradas.slice((paginaActual - 1) * porPagina, paginaActual * porPagina);
 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <CabeceraSeccion icon={KeyIcon} titulo="Llaves de acceso" subtitulo="solo se guarda el hash" conBorde={false} className="min-w-0 flex-nowrap px-0 py-0" />
+        <CabeceraSeccion icon={KeyIcon} titulo={
+            <span ref={titulo} tabIndex={-1} className={cn("rounded-sm", FOCO)}>
+              Llaves de acceso
+            </span>
+          } subtitulo="solo se guarda el hash" conBorde={false} className="min-w-0 flex-nowrap px-0 py-0" />
         <div className="flex flex-wrap items-center gap-2.5">
           <Select items={ITEMS_ESTADO} value={estado} onValueChange={(v) => { setEstado(v ?? "todas"); setPagina(1); }}>
             <SelectTrigger className={cn(CONTROL_FILTRO, "w-auto min-w-36 pl-3")}>
@@ -62,7 +69,7 @@ export function TablaEjemplo() {
         </div>
       </div>
 
-      <div className={CONTENEDOR_TABLA}>
+      <div ref={tabla} className={CONTENEDOR_TABLA}>
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
@@ -73,8 +80,8 @@ export function TablaEjemplo() {
             </TableRow>
           </TableHeader>
           <TableBody className="text-control">
-            {data.map((k) => (
-              <TableRow key={k.id} className={cn("group", !k.activa && "opacity-80")}>
+            {data.map((k, i) => (
+              <TableRow key={k.id} data-llave={k.id} className={cn("group", !k.activa && "opacity-80")}>
                 <TableCell className="py-2 pr-3 pl-4">
                   <ChipCodigo inactivo={!k.activa}>{k.prefijo}</ChipCodigo>
                   <div className="mt-0.5 font-mono text-etiqueta text-muted-foreground/80">id: {k.id.slice(0, 8)}</div>
@@ -98,6 +105,10 @@ export function TablaEjemplo() {
                       etiqueta="Revocar"
                       pregunta="¿Revocar de forma permanente?"
                       confirmar="Sí, revocar"
+                      focoTrasConfirmar={() => {
+                        const siguiente = data.slice(i + 1).find((x) => x.activa);
+                        return (siguiente && tabla.current?.querySelector<HTMLElement>(`[data-llave="${siguiente.id}"] button`)) || titulo.current;
+                      }}
                       onConfirmar={async () => {
                         setLlaves((prev) => prev.map((x) => (x.id === k.id ? { ...x, activa: false } : x)));
                       }}
