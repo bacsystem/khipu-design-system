@@ -11,14 +11,21 @@ import { cn } from "@/lib/utils";
 
 export type { RangoFechas };
 
-export type TextosAtajosRango = { hoy: string; semana: string; treintaDias: string; esteMes: string };
-
-const TEXTOS: Record<LocaleFecha, { desde: string; hasta: string; atajos: TextosAtajosRango }> = {
-  es: { desde: "Fecha de inicio", hasta: "Fecha de fin", atajos: { hoy: "Hoy", semana: "7 días", treintaDias: "30 días", esteMes: "Este mes" } },
-  en: { desde: "Start date", hasta: "End date", atajos: { hoy: "Today", semana: "7 days", treintaDias: "30 days", esteMes: "This month" } },
+export type TextosAtajosRango = {
+  hoy: string;
+  semana: string;
+  treintaDias: string;
+  esteMes: string;
+  /** El porqué de un atajo deshabilitado por `min`/`max`: va en su `title`. */
+  fueraDeRango: string;
 };
 
-const ATAJOS: { id: keyof TextosAtajosRango; desde: (hoy: string) => string }[] = [
+const TEXTOS: Record<LocaleFecha, { desde: string; hasta: string; atajos: TextosAtajosRango }> = {
+  es: { desde: "Fecha de inicio", hasta: "Fecha de fin", atajos: { hoy: "Hoy", semana: "7 días", treintaDias: "30 días", esteMes: "Este mes", fueraDeRango: "fuera de las fechas permitidas" } },
+  en: { desde: "Start date", hasta: "End date", atajos: { hoy: "Today", semana: "7 days", treintaDias: "30 days", esteMes: "This month", fueraDeRango: "outside the allowed dates" } },
+};
+
+const ATAJOS: { id: Exclude<keyof TextosAtajosRango, "fueraDeRango">; desde: (hoy: string) => string }[] = [
   { id: "hoy", desde: (hoy) => hoy },
   { id: "semana", desde: (hoy) => sumarDias(hoy, -6) },
   { id: "treintaDias", desde: (hoy) => sumarDias(hoy, -29) },
@@ -140,17 +147,23 @@ export function EntradaRangoFechas({
         {fecha("hasta", etiquetaHasta ?? textos.hasta)}
       </div>
       <div className="flex flex-wrap gap-1.5">
-        {ATAJOS.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            disabled={disabled || !dentroDeRango(p.desde(hoyIso()), min, max) || !dentroDeRango(hoyIso(), min, max)}
-            onClick={() => onCambio({ desde: p.desde(hoyIso()), hasta: hoyIso() })}
-            className={cn("rounded-md border border-border/60 bg-secondary/80 px-2 py-1 text-etiqueta font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-60", FOCO)}
-          >
-            {atajos[p.id]}
-          </button>
-        ))}
+        {ATAJOS.map((p) => {
+          const hoy = hoyIso();
+          const fuera = !dentroDeRango(p.desde(hoy), min, max) || !dentroDeRango(hoy, min, max);
+          return (
+            <button
+              key={p.id}
+              type="button"
+              disabled={disabled || fuera}
+              title={fuera ? `${atajos[p.id]}: ${atajos.fueraDeRango}` : undefined}
+              onClick={() => onCambio({ desde: p.desde(hoy), hasta: hoy })}
+              // Deshabilitado sigue recibiendo el puntero: su `title` tiene que poder verse.
+              className={cn("rounded-md border border-border/60 bg-secondary/80 px-2 py-1 text-etiqueta font-medium text-muted-foreground transition-colors not-disabled:hover:bg-secondary not-disabled:hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60", FOCO)}
+            >
+              {atajos[p.id]}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

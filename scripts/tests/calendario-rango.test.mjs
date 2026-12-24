@@ -69,6 +69,14 @@ test("Calendario en rango: en el servidor pinta un solo mes aunque pida dos, y e
   assert.match(boton(html, "2026-09-10"), /tabindex="-1"/);
 });
 
+test("Calendario: un focoInicial que no es una fecha abre en el valor", () => {
+  for (const focoInicial of ["", "2026-13-40", "mañana", undefined]) {
+    assert.match(boton(rango({ focoInicial }), "2026-09-10"), /tabindex="0"/, String(focoInicial));
+    const una = renderToStaticMarkup(h(Calendario, { valor: "2026-09-22", focoInicial, onElegir() {} }));
+    assert.match(boton(una, "2026-09-22"), /tabindex="0"/, String(focoInicial));
+  }
+});
+
 test("EntradaRangoFechas: atajos y nombres según locale, y un atajo fuera de min/max queda deshabilitado", () => {
   const html = (p) => renderToStaticMarkup(h(EntradaRangoFechas, { valor: {}, onCambio() {}, ...p }));
   assert.match(html({ locale: "en" }), />Start date.*>End date.*>Today<.*>7 days<.*>30 days<.*>This month</s);
@@ -77,7 +85,12 @@ test("EntradaRangoFechas: atajos y nombres según locale, y un atajo fuera de mi
   assert.doesNotMatch(html({}), /disabled=""[^>]*>Hoy</);
   // Con `min` en hoy, «Hoy» vale y los atajos que empiezan antes, no.
   const desdeHoy = html({ min: hoyIso() });
-  assert.match(desdeHoy, /disabled=""[^>]*>7 días</);
+  assert.match(desdeHoy, /disabled="" title="7 días: fuera de las fechas permitidas"[^>]*>7 días</);
+  assert.match(html({ min: hoyIso(), textosAtajos: { fueraDeRango: "no disponible" } }), /title="7 días: no disponible"/);
+  assert.doesNotMatch(desdeHoy, /title="Hoy:/);
+  assert.doesNotMatch(html({ disabled: true }), /title=/);
+  // Sin `pointer-events-none`: con él el `title` no se vería.
+  assert.doesNotMatch(desdeHoy.match(/<button[^>]*>7 días</)[0], /pointer-events-none/);
   assert.doesNotMatch(desdeHoy, /disabled=""[^>]*>Hoy</);
 });
 

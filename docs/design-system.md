@@ -766,7 +766,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 - **Fechas sin zona horaria:** `lib/calendario.ts` arma todo en hora local al mediodía. `new Date("2026-09-01")` es UTC y en Lima mostraba el día anterior.
 
 - **Rango** (`Calendario modo="rango"`, `valor={{ desde, hasta }}`): pinta el tramo, y los extremos se nombran «…, inicio» y «…, fin»; la grilla es `aria-multiselectable`. Sin `desde`, o con el tramo completo, el clic empieza otro; con solo `desde`, un día igual o posterior lo cierra y uno anterior lo sustituye. Con `meses={2}` se ven dos meses desde `md` y uno por debajo, y el teclado los recorre como una sola grilla; la cabecera avanza de a un mes. `textos` sustituye cualquiera de sus textos.
-- **`EntradaRangoFechas`:** dos fechas (desde/hasta) que abren el mismo calendario de rango, más atajos (Hoy, 7 días, 30 días, Este mes). Desde «inicio», el calendario espera el fin tras el primer clic; desde «fin», un día igual o posterior cierra. Ninguna fecha recorta a la otra: los límites son `min`/`max`, y un atajo que se salga queda deshabilitado. `locale`, `textosAtajos` y `textosCalendario` traducen.
+- **`EntradaRangoFechas`:** dos fechas (desde/hasta) que abren el mismo calendario de rango, más atajos (Hoy, 7 días, 30 días, Este mes). Desde «inicio», el calendario espera el fin tras el primer clic; desde «fin», un día igual o posterior cierra. Ninguna fecha recorta a la otra: los límites son `min`/`max`, y un atajo que se salga queda deshabilitado, con el porqué en su `title` (`textosAtajos.fueraDeRango`). `locale`, `textosAtajos` y `textosCalendario` traducen.
 
 ### Horas (`formularios/entrada-hora`, `formularios/entrada-fecha-hora`)
 

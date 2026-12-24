@@ -28,7 +28,7 @@ export function EntradaFecha(props: Omit<ComponentProps<typeof EntradaFechaBase>
   return <EntradaFechaBase {...props} />;
 }
 
-/** @internal `EntradaFecha` con otro contenido en el popover: la usa `EntradaRangoFechas` para su calendario de rango. */
+/** @internal Puede cambiar sin aviso; usa `EntradaFecha`. Es su disparador con otro contenido en el popover, para `EntradaRangoFechas`. */
 export function EntradaFechaBase({
   contenido,
   id,

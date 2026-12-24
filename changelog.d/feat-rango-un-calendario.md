@@ -1,6 +1,6 @@
 ### Added
 
-- `Calendario` admite `modo="rango"` (tramo pintado, dos meses desde `md` con `meses={2}`), `textos` y `focoInicial`; `EntradaRangoFechas` admite `min`, `max`, `locale`, `textosAtajos` y `textosCalendario` (#120).
+- `Calendario` admite `modo="rango"` (tramo pintado, dos meses desde `md` con `meses={2}`), `textos` y `focoInicial`; `EntradaRangoFechas` admite `min`, `max`, `locale`, `textosAtajos` y `textosCalendario`; un atajo fuera de `min`/`max` queda deshabilitado y dice por qué (#120).
 
 ### Changed
 
