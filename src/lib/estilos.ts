@@ -34,7 +34,8 @@ export const FOCO = "outline-none focus-visible:outline-2 focus-visible:outline-
 export const FOCO_INTERIOR = "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring";
 /**
  * Foco sobre una superficie invertida (`bg-foreground`: la barra de selección de `TablaDatos`): contorno hacia dentro en `--background`, que
- * contrasta con la barra en claro y en oscuro (`check:contraste`, par `--background`/`--foreground`); `--ring` es del tema de la página, no de la barra.
+ * contrasta con la barra en claro y en oscuro (15:1 como mínimo; `check:contraste`, par `--background`/`--foreground`); `--ring` es del tema de la
+ * página, no de la barra. Va hacia dentro porque la barra solo deja 4 px de relleno y 2 px entre acciones: separado hacia fuera, se montaría sobre el vecino.
  */
 export const FOCO_INVERTIDO = "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-background";
 
