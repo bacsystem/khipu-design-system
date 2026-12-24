@@ -393,7 +393,7 @@ Envoltorio de un `<button>` nativo para acciones que llaman a un backend: `pendi
 ## 11. Tarjetas y secciones
 
 - **Tarjeta** (`TARJETA`): `rounded-xl` (18 px) `bg-card`, sin borde ni sombra en reposo en claro (`--borde-tarjeta` transparente): la separa el lienzo gris. En oscuro lleva borde `color-mix(fg 7 %)`, brillo interior arriba (`--brillo-tarjeta`) y un degradado de +2.5 % blanco en los primeros 120 px. `TARJETA_ELEVABLE` (métricas) sube 2 px y toma `--sombra-elevada` al pasar el mouse; con «reducir movimiento» solo cambia la sombra.
-- **Cabecera de sección**: `flex items-center gap-2.5 px-4 py-3 border-b border-border/60` → icono Phosphor 16 px sin caja ni fondo, en `muted-foreground` o el color de su tono + título `text-titulo` + subtítulo `text-etiqueta`; a la derecha, chips/contadores (`rounded-md bg-secondary px-2 py-0.5 font-mono text-etiqueta`).
+- **Cabecera de sección**: `flex items-center gap-2.5 px-4 py-3 border-b border-border/60` → icono Phosphor 16 px sin caja ni fondo, en `muted-foreground` o el color de su tono + título `text-titulo` + subtítulo `text-etiqueta`; a la derecha, chips/contadores (`rounded-md bg-secondary px-2 py-0.5 font-mono text-etiqueta`). `CabeceraSeccion` pinta el título como `h2`; en una sección anidada se baja con `nivel={3}` o `nivel={4}`.
 - **Pie de tarjeta**: `border-t border-border/60 bg-muted/60 px-4 py-2 text-etiqueta text-muted-foreground`, con iconos 12 px (`Lock`, `KeyRound`).
 - **Fila de métricas** (cabecera de cada página): `FilaMetricas` es una grilla de tarjetas separadas (`gap-3`; 1 columna en móvil, 2 en tablet y `columnas`, por defecto 4, en `lg`); cada `Metrica` es su propia tarjeta con la anatomía de «Tarjetas de métrica» (§20).
 - **Tarjeta destacada** (`patrones/tarjeta-destacada.tsx`): panel de color plano `rounded-xl p-6`, sin borde ni sombra, para destacar un bloque (bienvenida, función nueva, plan, siguiente paso). Tonos `neutro | info | ok | aviso | invertido` con los tokens de siempre; el título y la descripción llevan el color del tono, sin opacidad, así el contraste calculado vale para ambos. No es un aviso (no anuncia nada al lector de pantalla): para eso, `Alerta`.
@@ -457,6 +457,20 @@ Estructura fija: `DialogContent className="gap-0 p-0"` (radio 22, velo `--overla
 - **Cabecera** `CabeceraDialogo` (`px-5 pt-5 pb-3`, **sin línea debajo**): icono de 22 px en un círculo de 40 px del `tono` (`neutro` acento suave, `peligro`, `aviso`, `ok`; la única excepción a «icono sin fondo»: es la cara del diálogo) + `DialogTitle` (`text-titulo`) + `DialogDescription` (`text-control`).
 - **Cuerpo** `px-5 pb-2` (formularios: `grid gap-4`).
 - **Pie** `PieDialogo` (`px-5 pt-3 pb-5`, **sin línea encima**, `justify-end gap-2`, o `justify-between` con un enlace a la izquierda). `DialogoConfirmacion` usa `tono="peligro"` cuando la acción es destructiva.
+- **Con `Formulario`** (§10): el formulario es el cuerpo y el pie va **fuera** de él, para que no entre en su rejilla de columnas. El botón de enviar lo nombra con `form`, y así Enter y el botón envían igual:
+
+  ```tsx
+  <DialogContent className="gap-0 p-0">
+    <CabeceraDialogo icon={PlusIcon} titulo="Nueva serie" />
+    <Formulario id="nueva-serie" onSubmit={guardar} className="px-5 pb-2">…campos…</Formulario>
+    <PieDialogo>
+      <button type="button" className={BOTON_SECUNDARIO}>Cancelar</button>
+      <button type="submit" form="nueva-serie" className={BOTON_PRIMARIO}>Guardar</button>
+    </PieDialogo>
+  </DialogContent>
+  ```
+
+  Si los botones no caben en una línea (un móvil de 360 px), el pie los parte en varias, alineados a la derecha.
 - **Cerrar**: la X lleva el nombre «Cerrar» para el lector de pantalla; `DialogContent etiquetaCerrar` (y `DialogoConfirmacion etiquetaCerrar`, que lo pasa) lo traduce. `showCloseButton={false}` la quita. Lo mismo en `SheetContent etiquetaCerrar`.
 
 Tres familias:
