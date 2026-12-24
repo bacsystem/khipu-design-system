@@ -131,7 +131,7 @@ Tintado depende de la paleta: sus superficies se tiñen con el acento, y el veri
 
 ### Contraste
 
-Texto ≥ 4.5:1 y anillo de foco ≥ 3:1 en las **20 combinaciones** (5 paletas × claro + 3 tonos oscuros). `npm run check:contraste` (`scripts/verificar-contraste.mjs`, dentro de `npm run lint`) lee cada bloque de `src/styles/tokens.css`, resuelve los `color-mix` y mide 26 pares por combinación (520 en total): `fg/bg`, `fg/card`, `muted/bg|card|popover|soft`, `terciario/bg|card|soft|popover`, `primary-foreground/primary`, `accent-foreground/accent`, `acento-texto/acento`, `acento-2-texto/acento-2`, `acento-superficie-texto/acento-superficie`, los estados, el sidebar, `codigo` y el anillo `ring/card`. Falla con la combinación, el par y la razón si alguno baja del mínimo.
+Texto ≥ 4.5:1 y anillo de foco ≥ 3:1 en las **20 combinaciones** (5 paletas × claro + 3 tonos oscuros). `npm run check:contraste` (`scripts/verificar-contraste.mjs`, dentro de `npm run lint`) lee cada bloque de `src/styles/tokens.css`, resuelve los `color-mix` y mide 49 pares por combinación (980 en total): `fg/bg`, `fg/card`, `muted/bg|card|popover|soft`, `terciario/bg|card|soft|popover`, `primary-foreground/primary`, `accent-foreground/accent`, `acento-texto/acento`, `acento-2-texto/acento-2`, `acento-superficie-texto/acento-superficie`, los estados, el sidebar, `codigo`, el anillo `ring/card|background|popover`, el punto de la pill `info`, los bordes `chart-trazo-*/card` de los gráficos y la distancia de color entre series contiguas. Falla con la combinación, el par y la razón si alguno baja del mínimo.
 
 | Combinación | Par más bajo | Razón | Anillo de foco |
 |---|---|---|---|
