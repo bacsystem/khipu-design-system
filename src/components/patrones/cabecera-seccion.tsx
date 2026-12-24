@@ -15,6 +15,7 @@ export function CabeceraSeccion({
   subtitulo,
   derecha,
   conBorde = true,
+  nivel = 2,
   className,
 }: {
   icon: IconoComponente;
@@ -22,13 +23,16 @@ export function CabeceraSeccion({
   subtitulo?: ReactNode;
   derecha?: ReactNode;
   conBorde?: boolean;
+  /** Nivel del encabezado, según dónde esté la sección (una sección dentro de otra baja a 3). Por defecto 2. */
+  nivel?: 2 | 3 | 4;
   className?: string;
 }) {
+  const Titulo = `h${nivel}` as const;
   return (
     <div className={cn("flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-2 px-4 pt-3.5", conBorde ? "pb-2" : "pb-3.5", className)}>
       <IconoSeccion icon={icon} />
       <div className="flex min-w-0 flex-1 basis-48 flex-col">
-        <h2 className="text-titulo text-foreground">{titulo}</h2>
+        <Titulo className="text-titulo text-foreground">{titulo}</Titulo>
         {subtitulo ? <span className="truncate text-etiqueta text-texto-terciario">{subtitulo}</span> : null}
       </div>
       {derecha}

@@ -51,6 +51,7 @@ import { Tabs } from "@/components/navegacion/tabs";
 import { DemoAcciones } from "./demo-acciones";
 import { DemoAvisos } from "./demo-avisos";
 import { DemoEscena } from "./demo-escena";
+import { DemoIndice } from "./demo-indice";
 import { DemoMenuUsuario } from "./demo-menu-usuario";
 import { DemoNotificaciones, DemoTabsRuta } from "./demo-navegacion-ruta";
 import { BotonAsync } from "@/components/patrones/boton-async";
@@ -534,7 +535,7 @@ export function Galeria() {
           <Campo id="g-rango" etiqueta="Rango de emisión">
             <EntradaRangoFechas valor={rango} onCambio={setRango} />
           </Campo>
-          <Campo id="g-descuento" etiqueta="Descuento" ayuda="Aplica sobre el subtotal">
+          <Campo id="g-descuento-deslizador" etiqueta="Descuento" ayuda="Aplica sobre el subtotal">
             <Deslizador etiqueta="Descuento" valor={descuento} onCambio={(v) => setDescuento(v as number)} min={0} max={50} formato={(v) => `${v}%`} />
           </Campo>
           <Campo id="g-montos" etiqueta="Rango de montos" ayuda="Filtra la tabla por total">
@@ -653,6 +654,11 @@ export function Galeria() {
               <a href="#documentos" aria-label="Documentos" className={cn("flex size-control items-center justify-center rounded-full bg-secondary text-foreground", FOCO)}>
                 <FileTextIcon className="size-4" />
               </a>
+            </IndicadorBadge>
+            <IndicadorBadge punto="metido" etiqueta={() => "con mensajes sin leer"} atributosMarca={{ "data-demo": "metido" }}>
+              <Button variant="outline" size="icon" aria-label="Avisos" onClick={() => toast.info("Tienes avisos nuevos")}>
+                <BellIcon />
+              </Button>
             </IndicadorBadge>
             <IndicadorBadge cuenta={5} tono="neutro" etiqueta={(n) => `${n} tareas asignadas`}>
               <Avatar nombre="Rosa Quispe" />
@@ -846,7 +852,7 @@ export function Galeria() {
               </Campo>
             </div>
           </Colapsable>
-          <Colapsable titulo="Datos adicionales del comprobante" defaultAbierto>
+          <Colapsable titulo="Datos adicionales del comprobante" defaultAbierto className="w-full">
             <ListaDatos datos={[{ etiqueta: "Orden de compra", valor: "OC-000482", mono: true }, { etiqueta: "Guía de remisión", valor: "T001-00000021", mono: true }]} />
           </Colapsable>
           <Colapsable titulo={detalleTecnico ? "Ocultar detalle técnico" : "Detalle técnico"} abierto={detalleTecnico} onCambio={setDetalleTecnico}>
@@ -1040,6 +1046,8 @@ export function Galeria() {
       </section>
 
       <DemoEscena className={SECCION} style={pasoEntrada(10)} />
+
+      <DemoIndice className={SECCION} style={pasoEntrada(10.5)} />
     </>
   );
 }
