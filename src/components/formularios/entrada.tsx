@@ -1,5 +1,7 @@
 "use client";
 
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { avisoRestantes, TEXTOS_CONTADOR, type TextosContador } from "@/lib/contador-texto";
 import { CAMPO, CAMPO_EN_GRUPO } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 import { unirIds, useAtributosCampo } from "@/components/formularios/campo-contexto";
@@ -46,22 +48,159 @@ export function Entrada({
   );
 }
 
-/** Textarea con la misma receta (altura mínima de 3 líneas, redimensionable en vertical) y el mismo enlace con `Campo` que `Entrada`. */
+/** Con `field-sizing` el navegador mide solo; sin él (Firefox, Safari anteriores a 26.2) se mide `scrollHeight`. */
+function ajustarAltura(area: HTMLTextAreaElement) {
+  if (typeof CSS !== "undefined" && CSS.supports("field-sizing", "content")) return;
+  area.style.height = "auto";
+  // `scrollHeight` no cuenta el borde; los topes los ponen `min-height` y `max-height`.
+  area.style.height = `${area.scrollHeight + area.offsetHeight - area.clientHeight}px`;
+}
+
+/** Alto de `filas` líneas más el `py-2` y el borde de 1 px. */
+const altoDeFilas = (filas: number) => `calc(${filas}lh + 1rem + 2px)`;
+
+/**
+ * Textarea con la misma receta (altura mínima de 3 líneas, redimensionable en vertical) y el mismo enlace con `Campo` que `Entrada`.
+ * `autoAjuste` la hace crecer con el texto, entre `minFilas` (3) y `maxFilas` (sin tope); a partir de ahí se desplaza.
+ * `contador`, junto con `maxLength`, pinta «120/250» debajo y avisa al lector de pantalla cerca del límite (último 10 %).
+ * Cuenta como `maxLength`: en unidades UTF-16 (un emoji suele valer 2).
+ */
 export function AreaTexto({
   className,
   invalido,
   describidoPor,
+  autoAjuste,
+  minFilas = 3,
+  maxFilas,
+  contador,
+  textosContador,
+  ref,
+  style,
+  onInput,
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedby,
   ...props
-}: React.ComponentProps<"textarea"> & { invalido?: boolean; describidoPor?: string }) {
+}: React.ComponentProps<"textarea"> & {
+  invalido?: boolean;
+  describidoPor?: string;
+  autoAjuste?: boolean;
+  minFilas?: number;
+  maxFilas?: number;
+  contador?: boolean;
+  textosContador?: Partial<TextosContador>;
+}) {
   const a = useAtributosCampo({ id: props.id, invalido: invalido ?? invalidoNativo(ariaInvalid), describidoPor: unirIds(describidoPor, ariaDescribedby) });
-  return (
+  const textos = { ...TEXTOS_CONTADOR, ...textosContador };
+  const maximo = contador ? props.maxLength : undefined;
+  const idContador = `${useId()}-contador`;
+
+  const area = useRef<HTMLTextAreaElement | null>(null);
+  // La ref propia no puede quitarle la suya a quien usa el componente (react-hook-form, un `focus()`).
+  const unirRef = useCallback(
+    (el: HTMLTextAreaElement | null) => {
+      area.current = el;
+      if (typeof ref === "function") {
+        const limpiar = ref(el);
+        return () => {
+          area.current = null;
+          if (typeof limpiar === "function") limpiar();
+          else ref(null);
+        };
+      }
+      if (ref) ref.current = el;
+      return () => {
+        area.current = null;
+        if (ref) ref.current = null;
+      };
+    },
+    [ref],
+  );
+
+  // Sin `value`, el largo vive en el DOM.
+  const [largoDom, setLargoDom] = useState(() => String(props.defaultValue ?? "").length);
+  const largo = props.value !== undefined ? String(props.value).length : largoDom;
+  const sincronizar = useCallback(() => {
+    const el = area.current;
+    if (!el) return;
+    if (autoAjuste) ajustarAltura(el);
+    if (maximo !== undefined) setLargoDom(el.value.length);
+  }, [autoAjuste, maximo]);
+
+  // En cada render: `value` nuevo, o un valor puesto por ref antes de volver a pintar.
+  useLayoutEffect(sincronizar);
+
+  useEffect(() => {
+    const el = area.current;
+    if (!el || (!autoAjuste && maximo === undefined)) return;
+    // `form.reset()` cambia el valor sin evento `input`, y después de avisar.
+    let espera: ReturnType<typeof setTimeout> | undefined;
+    const alReiniciar = () => {
+      espera = setTimeout(sincronizar);
+    };
+    const formulario = el.form;
+    formulario?.addEventListener("reset", alReiniciar);
+    // Al cambiar el ancho cambian los saltos de línea (y un área oculta al montar mide 0). El alto no se mira: lo cambia el ajuste.
+    let ancho = el.offsetWidth;
+    const observador = autoAjuste
+      ? new ResizeObserver(() => {
+          if (el.offsetWidth === ancho) return;
+          ancho = el.offsetWidth;
+          ajustarAltura(el);
+        })
+      : undefined;
+    observador?.observe(el);
+    return () => {
+      clearTimeout(espera);
+      formulario?.removeEventListener("reset", alReiniciar);
+      observador?.disconnect();
+    };
+  }, [autoAjuste, maximo, sincronizar]);
+
+  // Se anuncia al dejar de escribir, no en cada tecla; y solo a quien está escribiendo.
+  const [aviso, setAviso] = useState("");
+  const restantes = textos.restantes;
+  useEffect(() => {
+    if (maximo === undefined) return;
+    const espera = setTimeout(() => {
+      if (document.activeElement === area.current) setAviso(avisoRestantes(largo, maximo, restantes));
+    }, 1000);
+    return () => clearTimeout(espera);
+  }, [largo, maximo, restantes]);
+
+  const control = (
     <textarea
+      ref={unirRef}
       aria-invalid={ariaInvalidNativo(ariaInvalid) ?? a["aria-invalid"]}
-      aria-describedby={a["aria-describedby"]}
-      className={cn(CAMPO, "h-auto min-h-20 resize-y py-2 leading-relaxed", a.invalido && "border-destructive focus:border-destructive focus:ring-destructive/20", className)}
+      aria-describedby={maximo === undefined ? a["aria-describedby"] : unirIds(a["aria-describedby"], idContador)}
+      className={cn(
+        CAMPO,
+        "h-auto min-h-20 py-2 leading-relaxed",
+        // `[&]:` porque `cn` no quita el `h-control` de `CAMPO` y con él no crecería; `h-auto!` pisaría la altura que mide el JS.
+        autoAjuste ? "field-sizing-content resize-none [&]:h-auto" : "resize-y",
+        a.invalido && "border-destructive focus:border-destructive focus:ring-destructive/20",
+        className,
+      )}
+      style={autoAjuste ? { minHeight: altoDeFilas(minFilas), maxHeight: maxFilas === undefined ? undefined : altoDeFilas(maxFilas), ...style } : style}
+      onInput={(e) => {
+        onInput?.(e);
+        sincronizar();
+      }}
       {...props}
     />
+  );
+  if (maximo === undefined) return control;
+  return (
+    <div className="grid gap-1">
+      {control}
+      <span aria-hidden="true" className={cn("justify-self-end text-etiqueta tabular-nums", largo > maximo ? "text-destructive" : "text-muted-foreground")}>
+        {textos.contador(largo, maximo)}
+      </span>
+      <span id={idContador} hidden>
+        {textos.descripcion(largo, maximo)}
+      </span>
+      <span aria-live="polite" className="sr-only">
+        {aviso}
+      </span>
+    </div>
   );
 }

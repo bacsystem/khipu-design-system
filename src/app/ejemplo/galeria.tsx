@@ -508,6 +508,9 @@ export function Galeria() {
           <Campo id="g-obs" etiqueta="Observaciones" opcional>
             <AreaTexto id="g-obs" placeholder="Notas internas…" />
           </Campo>
+          <Campo id="g-glosa" etiqueta="Glosa" ayuda="Crece hasta 6 líneas">
+            <AreaTexto id="g-glosa" autoAjuste maxFilas={6} contador maxLength={250} placeholder="Detalle del comprobante" />
+          </Campo>
           <Campo id="g-cantidad" etiqueta="Cantidad" ayuda="Ítems de la línea">
             <StepperNumerico id="g-cantidad" valor={cantidad} onCambio={setCantidad} min={1} max={99} />
           </Campo>
