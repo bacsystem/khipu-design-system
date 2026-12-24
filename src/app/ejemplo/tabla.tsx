@@ -23,6 +23,10 @@ const DATOS: Llave[] = [
 
 const ITEMS_ESTADO: Record<string, string> = { todas: "Estado: Todas", activa: "Activas", revocada: "Revocadas" };
 
+function PillLlave({ activa }: { activa: boolean }) {
+  return activa ? <PillEstado tono="ok">Activa</PillEstado> : <PillEstado tono="neutro">Revocada</PillEstado>;
+}
+
 /** Tabla estándar del kit: barra de filtros, contenedor, cabecera, filas, pie con paginación en cliente. */
 export function TablaEjemplo() {
   const [llaves, setLlaves] = useState(DATOS);
@@ -64,7 +68,7 @@ export function TablaEjemplo() {
             <TableRow className="hover:bg-transparent">
               <TableHead className={cn(CABECERA_TABLA, "pl-4")}>Llave</TableHead>
               <TableHead visibleDesde="md" className={CABECERA_TABLA}>Creada</TableHead>
-              <TableHead className={cn(CABECERA_TABLA, "px-4")}>Estado</TableHead>
+              <TableHead visibleDesde="sm" className={cn(CABECERA_TABLA, "px-4")}>Estado</TableHead>
               <TableHead className={cn(CABECERA_TABLA, "pr-4 pl-2 text-right")}>Acciones</TableHead>
             </TableRow>
           </TableHeader>
@@ -78,12 +82,17 @@ export function TablaEjemplo() {
                   <DatoPlegado desde="md" className="font-mono text-etiqueta text-muted-foreground tabular-nums">
                     {formatearFechaHora(k.creada_en)}
                   </DatoPlegado>
+                  {/* En un teléfono «Estado» también se pliega: con su columna, «Revocar» quedaba recortado a 360 px. */}
+                  <DatoPlegado desde="sm">
+                    <PillLlave activa={k.activa} />
+                  </DatoPlegado>
                 </TableCell>
                 <TableCell visibleDesde="md" className="px-3 py-2 font-mono text-control whitespace-nowrap tabular-nums">{formatearFechaHora(k.creada_en)}</TableCell>
-                <TableCell className="px-4 py-2 whitespace-nowrap">
-                  {k.activa ? <PillEstado tono="ok">Activa</PillEstado> : <PillEstado tono="neutro">Revocada</PillEstado>}
+                <TableCell visibleDesde="sm" className="px-4 py-2 whitespace-nowrap">
+                  <PillLlave activa={k.activa} />
                 </TableCell>
-                <TableCell className="py-2 pr-4 pl-2 text-right">
+                {/* `whitespace-normal`: en un teléfono la pregunta de confirmar parte en líneas en vez de empujar los botones fuera. */}
+                <TableCell className="py-2 pr-4 pl-2 text-right whitespace-normal">
                   {k.activa ? (
                     <ConfirmacionEnLinea
                       etiqueta="Revocar"
