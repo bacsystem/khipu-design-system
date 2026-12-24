@@ -555,6 +555,9 @@ export function Galeria() {
           <Campo id="g-rango" etiqueta="Rango de emisión">
             <EntradaRangoFechas id="g-rango" valor={rango} onCambio={setRango} />
           </Campo>
+          <Campo id="g-rango-en" etiqueta="Issue range (en, hasta max)" ayuda="Calendario de rango con límites">
+            <EntradaRangoFechas id="g-rango-en" locale="en" valor={rango} onCambio={setRango} max="2026-09-30" />
+          </Campo>
           <Campo id="g-descuento-deslizador" etiqueta="Descuento" ayuda="Aplica sobre el subtotal">
             <Deslizador id="g-descuento-deslizador" etiqueta="Descuento" valor={descuento} onCambio={(v) => setDescuento(v as number)} min={0} max={50} formato={(v) => `${v}%`} />
           </Campo>

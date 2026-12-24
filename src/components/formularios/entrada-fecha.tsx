@@ -1,7 +1,7 @@
 "use client";
 
 import { CalendarBlankIcon, CaretDownIcon, XIcon } from "@phosphor-icons/react";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useAtributosCampo } from "@/components/formularios/campo-contexto";
 import { Calendario } from "@/components/formularios/calendario";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -15,33 +15,7 @@ const TEXTOS: Record<LocaleFecha, { elegir: string; quitar: string }> = {
   en: { elegir: "Pick a date", quitar: "Clear date" },
 };
 
-/**
- * Fecha con calendario propio en un popover (el selector nativo del navegador no se puede estilizar y cambiaba con
- * cada sistema; en iOS un campo vacío no mostraba nada). Muestra «15 Set 2026»; valor ISO `YYYY-MM-DD`. Para rangos, usa dos
- * `EntradaFecha` (desde/hasta). `id` va en el disparador, así un `<label htmlFor>` lo enfoca.
- *
- * - `limpiable`: con una fecha elegida, una ✕ la quita (`onCambio("")`). Es lo que necesita un filtro opcional.
- * - `nombre`: además pinta un `<input type="hidden">` con el ISO, para que un `<form>` nativo lo envíe.
- * - `enBarra`: la píldora de las barras de filtro (`CONTROL_FILTRO`), junto a los `Select` de la barra; sin ella, la de un formulario (`CAMPO`).
- */
-export function EntradaFecha({
-  id,
-  valor,
-  onCambio,
-  min,
-  max,
-  disabled,
-  placeholder,
-  limpiable = false,
-  etiquetaLimpiar,
-  locale = "es",
-  nombre,
-  enBarra = false,
-  invalido,
-  describidoPor,
-  etiqueta,
-  className,
-}: {
+export type PropsEntradaFecha = {
   id: string;
   valor?: string;
   onCambio?: (iso: string) => void;
@@ -69,7 +43,41 @@ export function EntradaFecha({
   /** Se antepone al nombre accesible del disparador, para distinguirlo sin un `<label>` propio (p. ej. «Fecha de inicio»). */
   etiqueta?: string;
   className?: string;
-}) {
+};
+
+/**
+ * Fecha con calendario propio en un popover (el selector nativo del navegador no se puede estilizar y cambiaba con
+ * cada sistema; en iOS un campo vacío no mostraba nada). Muestra «15 Set 2026»; valor ISO `YYYY-MM-DD`. Para rangos,
+ * `EntradaRangoFechas`. `id` va en el disparador, así un `<label htmlFor>` lo enfoca.
+ *
+ * - `limpiable`: con una fecha elegida, una ✕ la quita (`onCambio("")`). Es lo que necesita un filtro opcional.
+ * - `nombre`: además pinta un `<input type="hidden">` con el ISO, para que un `<form>` nativo lo envíe.
+ * - `enBarra`: la píldora de las barras de filtro (`CONTROL_FILTRO`), junto a los `Select` de la barra; sin ella, la de un formulario (`CAMPO`).
+ */
+export function EntradaFecha(props: PropsEntradaFecha) {
+  return <EntradaFechaBase {...props} />;
+}
+
+/** @internal Lo usan `EntradaFecha` y `EntradaRangoFechas`. No es API pública: puede cambiar o desaparecer en cualquier versión, sin deprecación previa (ADR 0001); usa `EntradaFecha`. */
+export function EntradaFechaBase({
+  contenido,
+  id,
+  valor,
+  onCambio,
+  min,
+  max,
+  disabled,
+  placeholder,
+  limpiable = false,
+  etiquetaLimpiar,
+  locale = "es",
+  nombre,
+  enBarra = false,
+  invalido,
+  describidoPor,
+  etiqueta,
+  className,
+}: PropsEntradaFecha & { contenido?: (cerrar: () => void) => ReactNode }) {
   const a = useAtributosCampo({ id, invalido, describidoPor });
   const idioma = esLocaleFecha(locale) ? locale : "es";
   const elegir = placeholder ?? TEXTOS[idioma].elegir;
@@ -108,16 +116,20 @@ export function EntradaFecha({
         {/* Al abrir, el foco va al día elegido (o a hoy), no al botón «Mes anterior»: así las flechas funcionan de inmediato. */}
         <PopoverContent className="w-auto p-3" initialFocus={() => caja.current?.querySelector<HTMLElement>("button[data-iso][tabindex='0']") ?? true}>
           <div ref={caja}>
-            <Calendario
-              locale={idioma}
-              valor={valor}
-              min={min}
-              max={max}
-              onElegir={(iso) => {
-                onCambio?.(iso);
-                setAbierto(false);
-              }}
-            />
+            {contenido ? (
+              contenido(() => setAbierto(false))
+            ) : (
+              <Calendario
+                locale={idioma}
+                valor={valor}
+                min={min}
+                max={max}
+                onElegir={(iso) => {
+                  onCambio?.(iso);
+                  setAbierto(false);
+                }}
+              />
+            )}
           </div>
         </PopoverContent>
       </Popover>

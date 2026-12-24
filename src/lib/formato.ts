@@ -25,7 +25,10 @@ export function formatearMonto(moneda: string, valor: number): string {
   return `${simbolo} ${formatearNumero(valor)}`;
 }
 
-/** Hoy en hora local, ISO `YYYY-MM-DD` (valor de `<input type="date">` y presets de `EntradaRangoFechas`). */
+/**
+ * Hoy en hora local, ISO `YYYY-MM-DD` (p. ej. el valor de un `<input type="date">`).
+ * @deprecated Usa `hoyIso` de `lib/calendario`, que da lo mismo.
+ */
 export function isoHoy(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

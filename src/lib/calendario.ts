@@ -105,3 +105,38 @@ export function semanasDelMes(anio: number, mes: number): DiaCalendario[][] {
   }
   return semanas;
 }
+
+/** Tramo de fechas ISO; cualquiera de los dos extremos puede faltar. */
+export type RangoFechas = { desde?: string; hasta?: string };
+
+/** Clic en un calendario de rango: sin `desde`, o con el rango completo, empieza otro; con solo `desde`, un día anterior lo sustituye. */
+export function elegirEnRango({ desde, hasta }: RangoFechas, dia: string): RangoFechas {
+  return desde && !hasta && dia >= desde ? { desde, hasta: dia } : { desde: dia };
+}
+
+/**
+ * Elección desde una de las dos fechas de `EntradaRangoFechas`. `cerrar` dice si el calendario ya terminó; si no, queda esperando `hasta`.
+ * Un `desde` nuevo posterior a `hasta` la vacía.
+ */
+export function elegirExtremo({ desde, hasta }: RangoFechas, dia: string, extremo: "desde" | "hasta"): { rango: RangoFechas; cerrar: boolean } {
+  if (extremo === "hasta" && (!desde || dia >= desde)) return { rango: { desde, hasta: dia }, cerrar: true };
+  return { rango: { desde: dia, hasta: hasta && hasta >= dia ? hasta : undefined }, cerrar: false };
+}
+
+/** Suma meses a un `YYYY-MM`. */
+export function sumarAlMes(mes: string, meses: number): string {
+  return sumarMeses(`${mes}-01`, meses).slice(0, 7);
+}
+
+/**
+ * Primer mes (`YYYY-MM`) que se muestra cuando caben `cuantos`: se mueve lo justo para que `mesFoco` quede a la vista. Con dos,
+ * si el segundo cae después de `max` se retrocede uno, para no abrir con un mes entero deshabilitado.
+ */
+export function primerMesVisible(vista: string, mesFoco: string, cuantos: number, min?: string, max?: string): string {
+  if (cuantos === 1) return mesFoco;
+  let primero = vista;
+  if (mesFoco < primero) primero = mesFoco;
+  else if (mesFoco > sumarAlMes(primero, cuantos - 1)) primero = sumarAlMes(mesFoco, 1 - cuantos);
+  const sobra = !!max && sumarAlMes(primero, cuantos - 1) > max.slice(0, 7);
+  return sobra && (!min || sumarAlMes(primero, -1) >= min.slice(0, 7)) ? sumarAlMes(primero, -1) : primero;
+}
