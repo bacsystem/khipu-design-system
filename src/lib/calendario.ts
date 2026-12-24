@@ -75,6 +75,12 @@ export function dentroDeRango(iso: string, min?: string, max?: string): boolean 
   return (!min || iso >= min) && (!max || iso <= max);
 }
 
+/** `iso` llevado al límite más cercano si cae fuera de `min`/`max`; las ISO se comparan como texto. */
+export function acotarFecha(iso: string, min?: string, max?: string): string {
+  if (min && iso < min) return min;
+  return max && iso > max ? max : iso;
+}
+
 const MESES_POR_LOCALE: Record<LocaleFecha, readonly string[]> = { es: MESES, en: MESES_EN };
 
 /** «Setiembre 2026» (`es`) o «September 2026» (`en`); otro idioma cae en castellano. `mes` empieza en 0. */

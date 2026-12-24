@@ -183,7 +183,7 @@ export function EntradaHora({
               // Enter envía el `<form>` sin salir del campo: el aviso llega igual.
               if (e.key === "Enter") salir();
             }}
-            className={cn(CAMPO, "tabular-nums", conLimpiar ? "pr-16" : "pr-9", marcado && "border-destructive focus:border-destructive focus:ring-destructive/20")}
+            className={cn(CAMPO, "tabular-nums", conLimpiar ? "pr-16" : "pr-9")}
           />
           <div className="absolute top-1/2 right-1.5 flex -translate-y-1/2 items-center gap-0.5">
             {conLimpiar ? (
