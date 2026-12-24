@@ -38,10 +38,18 @@ export type GrupoNav = {
   id?: string;
 };
 
-/** Textos del botón de un grupo colapsable; `{grupo}` se sustituye por su título. */
-export type TextosSidebarNav = { expandirGrupo: string; contraerGrupo: string };
+/**
+ * Textos del botón de un grupo colapsable (`{grupo}` se sustituye por su título) y de un ítem sin `href`: `proximamente` es su tooltip
+ * (`{item}` es su etiqueta) y `pronto` su píldora. El `title` y el `pendiente` del propio ítem mandan sobre ellos.
+ */
+export type TextosSidebarNav = { expandirGrupo: string; contraerGrupo: string; proximamente?: string; pronto?: string };
 
-export const TEXTOS_SIDEBAR_NAV_ES: TextosSidebarNav = { expandirGrupo: "Expandir {grupo}", contraerGrupo: "Contraer {grupo}" };
+export const TEXTOS_SIDEBAR_NAV_ES: Required<TextosSidebarNav> = {
+  expandirGrupo: "Expandir {grupo}",
+  contraerGrupo: "Contraer {grupo}",
+  proximamente: "{item}: próximamente",
+  pronto: "Pronto",
+};
 
 /** Clave de `localStorage` donde se recuerdan los grupos abiertos (cámbiala si la app aloja más de un sidebar o usa un prefijo propio). */
 export const CLAVE_GRUPOS_NAV = "khipu-sidebar-grupos";
@@ -140,7 +148,7 @@ export function SidebarNav({
   return (
     <nav ref={refNav} aria-label={etiqueta} className="grid w-full grid-cols-1 gap-4 px-2.5 pt-2 pb-3 rail:gap-2 rail:px-2">
       {grupos.map((grupo, indice) => {
-        const items = grupo.items.map((item) => <ItemSidebar key={item.href ?? item.label} item={item} pathname={pathname} idIndicador={idIndicador} rail={rail} />);
+        const items = grupo.items.map((item) => <ItemSidebar key={item.href ?? item.label} item={item} pathname={pathname} idIndicador={idIndicador} rail={rail} textos={textos} />);
         // En el rail los títulos se ocultan: una línea fina separa un grupo del anterior para que los iconos no lean como una sola lista.
         // Con el gris del borde del pie (`border-border/60`): `sidebar-border` puede ser transparente en algunos temas.
         const claseGrupo = cn("grid w-full grid-cols-1 gap-0.5", indice > 0 && "rail:border-t rail:border-border/60 rail:pt-2");
@@ -187,14 +195,14 @@ export function SidebarNav({
   );
 }
 
-function ItemSidebar({ item, pathname, idIndicador, rail }: { item: ItemNav; pathname: string; idIndicador: string; rail: boolean }) {
+function ItemSidebar({ item, pathname, idIndicador, rail, textos }: { item: ItemNav; pathname: string; idIndicador: string; rail: boolean; textos: Required<TextosSidebarNav> }) {
   const Icono = item.icon;
   if (!item.href) {
     return (
-      <span aria-disabled="true" title={item.title ?? `${item.label}: próximamente`} className={cn(ITEM_BASE, "cursor-not-allowed text-muted-foreground/60")}>
+      <span aria-disabled="true" title={item.title ?? textos.proximamente.replace("{item}", () => item.label)} className={cn(ITEM_BASE, "cursor-not-allowed text-muted-foreground/60")}>
         <Icono weight={PESO_ICONO} className="size-[18px] shrink-0 text-muted-foreground/50" />
         <span className="min-w-0 flex-1 truncate rail:sr-only">{item.label}</span>
-        <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-etiqueta font-medium whitespace-nowrap rail:sr-only">{item.pendiente ?? "Pronto"}</span>
+        <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-etiqueta font-medium whitespace-nowrap rail:sr-only">{item.pendiente ?? textos.pronto}</span>
       </span>
     );
   }
