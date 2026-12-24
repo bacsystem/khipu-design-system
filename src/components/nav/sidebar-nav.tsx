@@ -8,7 +8,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useMemo, useReducer, useRef } from "react";
 import { Tooltip } from "@/components/feedback/tooltip";
 import { useRail } from "@/components/nav/rail";
-import { FOCO, ROTULO } from "@/lib/estilos";
+import { FOCO, FOCO_INTERIOR, ROTULO } from "@/lib/estilos";
 import { PESO_ICONO, PESO_ICONO_ACTIVO, PESO_ICONO_FUNCIONAL } from "@/lib/iconos";
 import { RESORTE } from "@/lib/movimiento";
 import { ESTADO_GRUPOS_INICIAL, grupoAbierto, guardarGruposAbiertos, itemActivo, leerGruposAbiertos, reducirGrupos } from "@/lib/navegacion";
@@ -213,6 +213,8 @@ function ItemSidebar({ item, pathname, idIndicador, rail, textos }: { item: Item
       aria-current={active ? "page" : undefined}
       className={cn(
         ITEM_BASE,
+        // Hacia dentro: la zona de navegación se desplaza y los grupos plegables recortan.
+        FOCO_INTERIOR,
         "transition-colors duration-(--duracion-rapida) ease-salida",
         active ? "font-semibold text-sidebar-primary-foreground" : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
       )}

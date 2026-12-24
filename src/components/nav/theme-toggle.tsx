@@ -3,6 +3,7 @@
 import { MonitorIcon, MoonIcon, SunIcon } from "@phosphor-icons/react";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
+import { FOCO_INTERIOR } from "@/lib/estilos";
 import { PESO_ICONO_FUNCIONAL } from "@/lib/iconos";
 import { cn } from "@/lib/utils";
 
@@ -69,6 +70,7 @@ export function ThemeToggle({
             onClick={() => setTheme(valor)}
             className={cn(
               "flex h-7 items-center justify-center gap-1.5 rounded-full transition-colors duration-(--duracion-rapida) ease-salida",
+              FOCO_INTERIOR,
               conTexto ? "min-w-0 flex-1 basis-0 px-2 text-control font-medium" : "w-8",
               activo ? "bg-card text-foreground shadow-xs ring-1 ring-border" : "text-muted-foreground hover:text-foreground",
             )}

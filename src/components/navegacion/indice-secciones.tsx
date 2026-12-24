@@ -1,7 +1,7 @@
 "use client";
 
 import { type CSSProperties, type MouseEvent, useEffect, useId, useRef, useState } from "react";
-import { FOCO } from "@/lib/estilos";
+import { FOCO_INTERIOR } from "@/lib/estilos";
 import { esClickSimple, saltarASeccion, seguirSecciones } from "@/lib/navegacion";
 import { cn } from "@/lib/utils";
 
@@ -67,7 +67,7 @@ export function IndiceSecciones({
               onClick={(e) => saltar(e, seccion.id)}
               className={cn(
                 "flex min-h-control items-center rounded-lg px-3 py-1 text-control break-words transition-colors duration-(--duracion-rapida) ease-salida",
-                FOCO,
+                FOCO_INTERIOR,
                 seccion.nivel === 2 && "pl-6",
                 seccion.id === activa ? "bg-accent font-medium text-accent-foreground" : "text-muted-foreground hover:bg-secondary hover:text-foreground",
               )}

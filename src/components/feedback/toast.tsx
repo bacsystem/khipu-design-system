@@ -6,6 +6,7 @@ import { type ReactNode, useEffect } from "react";
 import { crearCola, crearToast, type Tono, tonoDe } from "@/lib/cola-toast";
 import { Spinner } from "@/components/feedback/spinner";
 import { BotonCerrar } from "@/components/ui/boton-cerrar";
+import { FOCO } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 // Almacén del módulo: `toast` lo usa sin hooks y `ToastProvider` lo suscribe (ver `lib/cola-toast`).
@@ -36,6 +37,7 @@ function Lista({ etiquetaCerrar }: { etiquetaCerrar: string }) {
               className={cn(
                 "relative flex w-full items-start gap-2.5 rounded-xl border border-border bg-popover px-3.5 py-3 text-popover-foreground shadow-md ring-1 ring-border",
                 "transition-[opacity,transform] duration-(--duracion-media) data-ending-style:translate-y-2 data-ending-style:opacity-0 data-starting-style:translate-y-2 data-starting-style:opacity-0",
+                FOCO,
               )}
             >
               {t.type === "loading" ? <Spinner className={cn("mt-0.5 shrink-0", COLORES[tono])} /> : <Icono className={cn("mt-0.5 size-4 shrink-0", COLORES[tono])} />}
@@ -43,7 +45,7 @@ function Lista({ etiquetaCerrar }: { etiquetaCerrar: string }) {
                 <ToastPrimitive.Title className="text-control leading-tight font-semibold" />
                 <ToastPrimitive.Description className="mt-0.5 text-control leading-snug text-muted-foreground" />
                 {t.actionProps ? (
-                  <ToastPrimitive.Action className="mt-2 inline-flex h-control items-center rounded-full border border-border bg-card px-2.5 text-control font-medium text-foreground shadow-xs hover:bg-muted" />
+                  <ToastPrimitive.Action className={cn("mt-2 inline-flex h-control items-center rounded-full border border-border bg-card px-2.5 text-control font-medium text-foreground shadow-xs hover:bg-muted", FOCO)} />
                 ) : null}
               </ToastPrimitive.Content>
               <ToastPrimitive.Close render={<BotonCerrar etiqueta={etiquetaCerrar} tamano="sm" />} />

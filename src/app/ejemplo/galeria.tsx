@@ -505,8 +505,8 @@ export function Galeria() {
               {montoVisible ? <EntradaMonto id="g-monto-aviso" valor={montoExterno ?? montoPrueba} onCambio={(v) => { setMontoExterno(null); setMontoPrueba(v ?? 0); }} onInvalido={setMotivoApp} /> : <span className="text-control text-muted-foreground">(campo oculto)</span>}
             </Campo>
             <div className="mt-1 flex gap-2">
-              <button type="button" id="g-monto-poner-100" className="text-etiqueta underline" onClick={() => setMontoExterno(100)}>poner 100 desde fuera</button>
-              <button type="button" id="g-monto-ocultar" className="text-etiqueta underline" onClick={() => setMontoVisible((v) => !v)}>mostrar u ocultar el campo</button>
+              <button type="button" id="g-monto-poner-100" className={cn("rounded-sm text-etiqueta underline", FOCO)} onClick={() => setMontoExterno(100)}>poner 100 desde fuera</button>
+              <button type="button" id="g-monto-ocultar" className={cn("rounded-sm text-etiqueta underline", FOCO)} onClick={() => setMontoVisible((v) => !v)}>mostrar u ocultar el campo</button>
             </div>
             <p id="g-monto-form-estado" className="mt-1 text-etiqueta text-muted-foreground">
               onInvalido: {motivoApp ?? "null"} · enviado: {enviado ?? "nada"}

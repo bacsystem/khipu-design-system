@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { BotonCopiar } from "@/components/patrones/boton-copiar";
+import { FOCO_INTERIOR } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 /**
@@ -42,7 +43,10 @@ export function BloqueCodigo({
         style={{ maxHeight: alturaMax }}
         className={cn(
           "overflow-auto p-4 font-mono text-control leading-relaxed",
-          tono === "oscuro" ? "bg-codigo text-codigo-foreground" : "bg-muted/50 text-foreground",
+          // El `pre` que se desplaza recibe el foco del teclado; hacia dentro porque el bloque recorta.
+          FOCO_INTERIOR,
+          // Sobre el fondo oscuro del código `--ring` del tema claro no llega a 3:1: el contorno toma el color del texto.
+          tono === "oscuro" ? "bg-codigo text-codigo-foreground focus-visible:outline-codigo-foreground" : "bg-muted/50 text-foreground",
         )}
       >
         <code>{codigo}</code>
@@ -63,6 +67,7 @@ export function Segmentado<T extends string>({ opciones, valor, onCambio, classN
           onClick={() => onCambio(o.id)}
           className={cn(
             "h-7 rounded-md px-2.5 text-control font-medium transition-colors duration-(--duracion-rapida) ease-salida",
+            FOCO_INTERIOR,
             valor === o.id ? "bg-card text-foreground shadow-sm dark:bg-input" : "text-muted-foreground hover:text-foreground",
           )}
         >
