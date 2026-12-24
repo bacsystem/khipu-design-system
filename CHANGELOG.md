@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`BotonCerrar`** (`ui/boton-cerrar`): la X de cerrar común, en 32 px (`tamano="default"`) o compacta (`"sm"`), con `etiqueta` y `heredarColor` (#124).
 - `Alerta` se puede descartar con `onCerrar`; `etiquetaCerrar` traduce «Cerrar aviso».
 - `ToastProvider` acepta `etiquetaCerrar` («Cerrar» por defecto): el nombre de la X de los avisos ya se puede traducir (#44).
-- `CabeceraSeccion nivel={2 | 3 | 4}` elige el nivel del encabezado, para que una sección anidada baje a `h3` o `h4`. Sin la prop sigue siendo `h2` (#107).
+- `CabeceraSeccion nivel={2 | 3 | 4}` elige el nivel del encabezado, para que una sección anidada baje a `h3` o `h4`. Sin la prop sigue siendo `h2` (#107). Con la CLI, vuelve a copiar `patrones/cabecera-seccion`.
 - Patrón documentado para un `Formulario` dentro de un diálogo, con el pie fuera del formulario y el botón de enviar enlazado con `form` (#107).
 - `GrupoBotones` admite `multiple`: varias opciones activas a la vez, para filtros combinables. `valor`, `defaultValor` y `onCambio` hablan en listas, se puede dejar sin ninguna y los valores llegan en el orden de `opciones`. Sin `multiple` no cambia nada. Para tenerlo con la CLI, re-copia `ui/grupo-botones`. ([#130](https://github.com/bacsystem/khipu-design-system/issues/130))
 - `IndicadorBadge` (`ui/indicador-badge`) acepta `punto="metido"`, un punto de 8 px 4 px hacia dentro para botones de icono que no pueden sobresalir, y `atributosMarca` (`data-*`, `title`, `className`) para la marca visible. Para tenerlo con la CLI, re-copia `ui/indicador-badge`.
@@ -23,13 +23,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `PaginationLink`, `PaginationPrevious` y `PaginationNext` (`ui/pagination`) aceptan `deshabilitado`: no navegan ni con el puntero ni con Enter, Tab los salta, se ven atenuados y se anuncian deshabilitados. Para tenerlo con la CLI, re-copia `ui/pagination`.
 - Submenús: `MenuSubmenu`, `MenuSubmenuTrigger` y `MenuSubmenuContent` en `ui/menu`, y `hijos` en las acciones de `MenuAcciones` («Exportar ▸ PDF / XML / CSV»). Los menús sin `hijos` no cambian. Para tenerlo con la CLI, re-copia `ui/menu` y `navegacion/menu-acciones`. ([#117](https://github.com/bacsystem/khipu-design-system/issues/117))
 - **`TarjetaEnlace`** (`patrones/tarjeta-enlace`): tarjeta clicable entera sin anidar controles en el enlace; los propios van en `accion` y el foco se ve alrededor de la tarjeta. Admite `href` o `render={<Link />}` (#128).
-- Textos que antes estaban fijos en español y ahora se pueden traducir, con el mismo valor por defecto (#44):
+- Textos que antes estaban fijos en español y ahora se pueden traducir, con el mismo valor por defecto (#44). Con la CLI, vuelve a copiar `navegacion/paleta`, `nav/selector-apariencia`, `nav/sidebar-nav` y `nav/barra-inferior`:
   - `Paleta`: `etiqueta` (nombre del diálogo) y `textoSinResultados` (`{busqueda}` es lo escrito).
   - `SelectorApariencia`: `textos`, con los rótulos y el nombre accesible de cada grupo.
   - `SidebarNav` (y `SidebarContent textosNav`): `textos.pronto` y `textos.proximamente` para los ítems sin `href`.
   - `BarraInferior`: `etiquetaProximamente`.
-
-Con el CLI, vuelve a copiar `navegacion/paleta`, `nav/selector-apariencia`, `nav/sidebar-nav` y `nav/barra-inferior`.
 - `Autocomplete`, `StepperNumerico`, `Deslizador`, `Interruptor`, `GrupoOpciones`, `ZonaArchivos`, `Buscador` y `EntradaRangoFechas` aceptan `invalido` y `describidoPor`; `Deslizador` y `GrupoOpciones`, además, `id`.
 - La etiqueta de `Campo` lleva `id="<id>-etiqueta"`, para nombrar con ella lo que no puede recibir `<label for>`.
 - `FOCO_ERROR_CAMPO` en `lib/estilos`: solo el contorno de foco de teclado de un campo con error, para controles propios que ya mantienen su borde rojo en todos los estados. Un disparador con `FOCO_CAMPO_VISIBLE` necesita `ERROR_CAMPO`. (#197)
@@ -49,17 +47,15 @@ Con el CLI, vuelve a copiar `navegacion/paleta`, `nav/selector-apariencia`, `nav
 - **`khipu-ds verificar` ya no cuenta lo que `add` copia sin cambios, y `--estricto` puede fallar tras actualizar:** si tu `--baseline` tiene hallazgos de ese código, ahora sobran y con `--estricto` sale con 1. Pasa una vez `--podar`. Verifica con la misma versión con la que copiaste (`npx github:bacsystem/khipu-design-system#vX.Y.Z verificar`), o vuelve a copiar con `add --force` (pisa tus cambios en esos archivos): si no, las líneas que el kit cambió después se cuentan como tuyas (#219).
 - **El lector de pantalla anuncia otra cosa: las dos fechas de `EntradaRangoFechas` pasan a llamarse «Fecha de inicio: …» y «Fecha de fin: …», y `ZonaArchivos` con un archivo elegido, dentro de un `Campo`, es un grupo con el nombre de su etiqueta.** Con la CLI, vuelve a copiar `entrada-fecha`, `entrada-rango-fechas` y `zona-archivos` (`npx github:bacsystem/khipu-design-system add <nombre> --force`). (#237)
 - **`EntradaMonto`, `EntradaDecimal`, `Contrasena` y `Buscador variante="campo"` son ahora un `GrupoEntrada`, con tres cambios de comportamiento:** al enfocar el selector de moneda o el ojo se enciende además el borde de la caja, el control deshabilitado se atenúa entero y el botón de limpiar del `Buscador` es un `Button` `icon-xs` (24 px, antes 22). Conservan sus props. Vuelve a copiar `entrada-monto`, `entrada-decimal`, `contrasena`, `buscador`, `entrada` y `lib/estilos`: `npx github:bacsystem/khipu-design-system add entrada-monto entrada-decimal contrasena buscador entrada lib/estilos --force`.
+- **`Buscador variante="campo"`: el ancho lo da el contenedor; un `w-*` en `className` ya no lo cambia** (`className` y las demás props siguen yendo al `<input>`). Para recuperar el ancho, ponlo en un contenedor (`<div className="w-64"><Buscador variante="campo" … /></div>`). Vuelve a copiar `buscador`: `npx github:bacsystem/khipu-design-system add buscador --force`.
 - `Shell`: en las páginas que tienen un `IndiceSecciones`, `main` pasa a `overflow-x: visible` desde `md` para que el índice se quede pegado; el resto no cambia. Con la CLI, re-copia `nav/shell` con `--force` (#127).
 - `Deslizador`: `etiqueta` es opcional cuando lo nombra un `Campo`. El tipo exige `etiqueta` o `id`, y en desarrollo avisa en consola si se queda sin nombre.
 - El paquete desarrolla con `shadcn` `^4.24.1` (la versión cuyo CSS va en `dist/styles/shadcn.css`) y prueba el peer `next` 15.5 con 15.5.31. Los `peerDependencies` no cambian y ahora un test fija la lista completa (#184).
 - El símbolo de moneda de `EntradaMonto` y la lupa del `Buscador variante="campo"` llevan `aria-hidden`: el lector de pantalla ya no los lee (el código de moneda y el selector, sí).
-- `Buscador variante="campo"`: el ancho lo da el contenedor; un `w-*` en `className` ya no lo cambia (`className` y las demás props siguen yendo al `<input>`).
 - `Buscador variante="campo"` dentro de un `Campo` con el mismo `id` recibe ahora su error o su ayuda (`aria-invalid`, `aria-describedby`).
 
 ### Fixed
-- `PieDialogo`: cuando los botones no caben, pasan a otra línea en lugar de desbordar el diálogo en pantallas estrechas (#107).
-
-Con el CLI, vuelve a copiar `patrones/cabecera-dialogo` y `patrones/cabecera-seccion`.
+- `PieDialogo`: cuando los botones no caben, pasan a otra línea en lugar de desbordar el diálogo en pantallas estrechas (#107). Con la CLI, vuelve a copiar `patrones/cabecera-dialogo`.
 - `Acordeon` y `Colapsable` con un panel abierto de entrada ya no dejan en consola el aviso de base-ui «CSS transitions and CSS animations both detected» con «reducir movimiento». La animación de altura no cambia. Con la CLI, re-copia `navegacion/acordeon` y `navegacion/colapsable` con `--force` (#162).
 - El caret de `Acordeon` es decorativo y sale del árbol de accesibilidad (`aria-hidden`); el nombre del disparador no cambia (#162).
 - `AreaTexto` ignoraba `rows` (y un `className` con `h-*`): la altura de `CAMPO` la fijaba. Sin `rows` sigue midiendo 80 px. La receta nueva `CAMPO_BASE` (`lib/estilos`) es `CAMPO` sin altura. Para volver a copiarlo: `npx github:bacsystem/khipu-design-system add lib/estilos entrada --force`. (#244)
