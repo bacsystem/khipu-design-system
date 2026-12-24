@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -11,6 +10,8 @@ const { Calendario } = await cargarTsx("components/formularios/calendario");
 const { EntradaRangoFechas } = await cargarTsx("components/formularios/entrada-rango-fechas");
 const { Contrasena } = await cargarTsx("components/formularios/contrasena");
 const { Buscador } = await cargarTsx("components/formularios/buscador");
+const { EntradaFecha } = await cargarTsx("components/formularios/entrada-fecha");
+const { ZonaArchivos } = await cargarTsx("components/formularios/zona-archivos");
 
 const conFoco = (html, patron, cuantos) => {
   const botones = [...html.matchAll(patron)].map((m) => m[0].match(/ class="([^"]*)"/)[1].split(" "));
@@ -32,7 +33,12 @@ test("presets del rango, ojo de la contraseña y limpiar del buscador llevan FOC
   conFoco(renderToStaticMarkup(h(Buscador, { valor: "a" })), /<button[^>]*aria-label="Limpiar[^>]*>/g, 1);
 });
 
-// Con un archivo elegido hace falta un `File`: se comprueba en la fuente.
 test("ZonaArchivos: el botón de quitar el archivo lleva FOCO", () => {
-  assert.match(readFileSync("src/components/formularios/zona-archivos.tsx", "utf8"), /hover:text-foreground", FOCO\)\}\s*>\s*<XIcon/);
+  const html = renderToStaticMarkup(h(ZonaArchivos, { id: "z", archivo: new File(["x"], "a.pdf"), onCambio() {} }));
+  conFoco(html, /<button[^>]*>/g, 1);
+});
+
+test("EntradaFecha: la ✕ que quita la fecha lleva FOCO", () => {
+  const html = renderToStaticMarkup(h(EntradaFecha, { id: "f", valor: "2026-10-05", limpiable: true, onCambio() {} }));
+  conFoco(html, /<button[^>]*title="[^"]*"[^>]*>/g, 1);
 });
