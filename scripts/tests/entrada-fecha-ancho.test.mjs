@@ -39,8 +39,21 @@ test("EntradaRangoFechas: las dos fechas miden lo bastante para no recortarse", 
   assert.deepEqual(fechas.map(anchos), [["md:w-44", "w-48"], ["md:w-44", "w-48"]]);
 });
 
-test("EntradaFechaHora: la hora baja de línea antes de que la fecha se recorte, sin un mínimo que desborde", () => {
+test("EntradaFechaHora: la hora baja de línea antes de que la fecha se recorte, sin fijarle un mínimo", () => {
   const [fecha] = raices(h(EntradaFechaHora, { id: "c", valor: "2026-05-28T10:00", onCambio() {} }));
   assert.deepEqual(anchos(fecha), ["basis-48", "md:basis-44"]);
   assert.ok(fecha.includes("grow"), fecha.join(" "));
+});
+
+// En un hueco más estrecho que la fecha, la fila (dentro de un `grid`) tiene que poder encoger, y la fecha no pasar de ella.
+const filas = (nodo) => [...renderToStaticMarkup(nodo).matchAll(/<div class="([^"]*\bflex-wrap items-[^"]*)"/g)].map((m) => m[1].split(" "));
+
+test("EntradaRangoFechas y EntradaFechaHora: en un hueco estrecho no desbordan", () => {
+  const rango = h(EntradaRangoFechas, { id: "r", valor: {}, onCambio() {} });
+  for (const nodo of [rango, h(EntradaFechaHora, { id: "c", onCambio() {} })]) {
+    const [fila, ...otras] = filas(nodo);
+    assert.equal(otras.length, 0);
+    assert.ok(fila.includes("min-w-0"), fila.join(" "));
+  }
+  for (const fecha of raices(rango)) assert.ok(fecha.includes("max-w-full"), fecha.join(" "));
 });

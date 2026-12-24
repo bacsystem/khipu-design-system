@@ -89,7 +89,7 @@ export function EntradaFechaHora({
   return (
     <div className={cn("grid min-w-0 content-start gap-1.5", className)}>
       {nombre ? <input type="hidden" name={nombre} value={enviado} disabled={disabled} /> : null}
-      <div className="flex flex-wrap items-start gap-2">
+      <div className="flex min-w-0 flex-wrap items-start gap-2">
         <EntradaFecha
           id={id}
           valor={actual.fecha}
@@ -103,7 +103,8 @@ export function EntradaFechaHora({
           locale={locale}
           invalido={a.invalido || (actual.fecha !== "" && !dentroDeRango(actual.fecha, desde, hasta))}
           describidoPor={ids}
-          // Con `basis` la hora baja de línea antes de que la fecha se recorte, y en un hueco más estrecho la fecha encoge sin desbordar.
+          // Con `basis` la hora baja de línea antes de que la fecha se recorte; en un hueco más estrecho que la fecha, esta encoge y se
+          // recorta con «…» (la fila lleva `min-w-0` para no desbordar el `grid`).
           className="grow basis-48 md:basis-44"
         />
         <EntradaHora
