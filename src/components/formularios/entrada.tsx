@@ -43,7 +43,7 @@ export function Entrada({
       aria-invalid={ariaInvalidNativo(ariaInvalid) ?? a["aria-invalid"]}
       aria-describedby={enGrupo ? unirIds(a["aria-describedby"], grupo.describidoPor) : a["aria-describedby"]}
       data-grupo-control={enGrupo ? "" : undefined}
-      className={cn(enGrupo ? CAMPO_EN_GRUPO : CAMPO, mono && "font-mono", !enGrupo && a.invalido && "border-destructive focus:border-destructive focus:ring-destructive/20", className)}
+      className={cn(enGrupo ? CAMPO_EN_GRUPO : CAMPO, mono && "font-mono", className)}
       {...props}
     />
   );
@@ -180,7 +180,6 @@ export function AreaTexto({
         "h-auto min-h-20 py-2 leading-relaxed",
         // `[&]:` porque `cn` no quita el `h-control` de `CAMPO` y con él no crecería; `h-auto!` pisaría la altura que mide el JS.
         autoAjuste ? "field-sizing-content resize-none [&]:h-auto" : "resize-y",
-        a.invalido && "border-destructive focus:border-destructive focus:ring-destructive/20",
         className,
       )}
       style={autoAjuste ? { minHeight: altoDeFilas(minFilas), maxHeight: maxFilas === undefined ? undefined : altoDeFilas(maxFilas), ...style } : style}

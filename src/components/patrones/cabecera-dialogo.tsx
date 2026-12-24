@@ -17,7 +17,8 @@ export const CIRCULO:Record<TonoDialogo, string> = {
 /**
  * Cabecera estándar de diálogo: icono en un círculo del tono (la única excepción a «icono sin fondo»: es la cara del
  * diálogo), título y descripción. Sin línea debajo: el espacio separa. Úsala dentro de `<DialogContent className="gap-0 p-0">`;
- * el cuerpo va en `px-5 pb-2` y el pie en `PieDialogo`.
+ * el cuerpo va en `px-5 pb-2` (un `Formulario` puede ser el cuerpo)
+ * y el pie en `PieDialogo`.
  */
 export function CabeceraDialogo({
   icon: Icon,
@@ -45,12 +46,15 @@ export function CabeceraDialogo({
   );
 }
 
-/** Pie de diálogo; con `izquierda` (p. ej. un enlace) reparte los extremos. Sin línea encima. */
+/**
+ * Pie de diálogo; con `izquierda` (p. ej. un enlace) reparte los extremos. Sin línea encima. Si los botones no caben, pasan a otra línea.
+ * Con un `Formulario`, el pie va fuera de él (así no entra en su rejilla) y el botón de enviar lo nombra con `form="<id del formulario>"`.
+ */
 export function PieDialogo({ children, izquierda, className }: { children: ReactNode; izquierda?: ReactNode; className?: string }) {
   return (
     <div className={cn("flex flex-wrap items-center gap-2 px-5 pt-3 pb-5", izquierda ? "justify-between" : "justify-end", className)}>
       {izquierda}
-      <div className="flex items-center gap-2">{children}</div>
+      <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">{children}</div>
     </div>
   );
 }
