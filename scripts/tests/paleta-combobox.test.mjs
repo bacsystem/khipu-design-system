@@ -48,7 +48,7 @@ function abierta() {
     const raiz = buscar(arbol, (n) => n.props.inline);
     return {
       raiz,
-      contenido: buscar(arbol, (n) => n.props.onFocus),
+      contenido: buscar(arbol, (n) => n.props.onMouseUp),
       entrada: buscar(arbol, (n) => n.props.autoFocus),
       marcado: () => renderToStaticMarkup(raiz),
     };
@@ -114,14 +114,36 @@ test("elegir un comando lo ejecuta sin escribirlo en el buscador", () => {
   assert.deepEqual(p.ejecutados, ["ser"]);
 });
 
-test("si algo de dentro del diálogo recibe el foco, vuelve al buscador", () => {
-  const p = abierta();
-  const { contenido, entrada } = p.ver();
-  let focos = 0;
-  const input = { focus: () => focos++ };
+/** El diálogo abierto, con un buscador de mentira que cuenta las veces que recibe el foco. */
+function conBuscador() {
+  const { contenido, entrada } = abierta().ver();
+  const input = { focos: 0, focus: () => input.focos++ };
   entrada.props.ref.current = input;
-  contenido.props.onFocus({ target: {} });
-  assert.equal(focos, 1);
-  contenido.props.onFocus({ target: input });
-  assert.equal(focos, 1);
+  return { contenido, input };
+}
+
+// Arrastrar sobre un texto del diálogo lo tiene que dejar seleccionado: enfocar el buscador borraría la selección.
+test("al soltar el puntero el foco vuelve al buscador, salvo que haya texto seleccionado", (t) => {
+  t.after(() => delete globalThis.window);
+  const { contenido, input } = conBuscador();
+  assert.equal(contenido.props.onFocus, undefined, "al recibir el foco no se devuelve: cortaría la selección al empezarla");
+  assert.equal(contenido.props.onMouseDown, undefined);
+  globalThis.window = { getSelection: () => ({ isCollapsed: false }) };
+  contenido.props.onMouseUp();
+  assert.equal(input.focos, 0);
+  globalThis.window = { getSelection: () => ({ isCollapsed: true }) };
+  contenido.props.onMouseUp();
+  assert.equal(input.focos, 1);
+});
+
+test("una tecla fuera del buscador lo vuelve a enfocar, sin pisar el atajo de copiar", () => {
+  const { contenido, input } = conBuscador();
+  const tecla = (key, mas = {}) => contenido.props.onKeyDown({ target: {}, key, ...mas });
+  tecla("c", { metaKey: true });
+  tecla("c", { ctrlKey: true });
+  for (const k of ["Control", "Meta", "Shift", "Alt"]) tecla(k);
+  tecla("a", { target: input });
+  assert.equal(input.focos, 0);
+  tecla("a");
+  assert.equal(input.focos, 1);
 });

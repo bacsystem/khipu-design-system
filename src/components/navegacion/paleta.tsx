@@ -94,11 +94,16 @@ export function Paleta({
       <DialogContent
         className="mt-[12vh] gap-0 self-start overflow-hidden p-0 sm:max-w-lg"
         showCloseButton={false}
-        // Pulsar un rótulo o un hueco enfocaría la lista o el diálogo, y lo que se escriba se perdería: el foco vuelve al buscador. Se hace al
-        // recibir el foco, y no anulando el `mousedown`, para no romper la selección de texto ni el arrastre de la barra de desplazamiento.
-        // Por eso la paleta no puede tener otro control con foco propio: este `onFocus` se lo quitaría.
-        onFocus={(e) => {
-          if (e.target !== buscador.current) buscador.current?.focus();
+        // Pulsar un rótulo o un hueco enfoca la lista o el diálogo, y lo que se escriba se perdería: el foco vuelve al buscador al soltar, salvo
+        // que se haya seleccionado texto (enfocar el buscador borraría la selección), y entonces vuelve con la primera tecla. No se anula el
+        // `mousedown`, para no romper la selección ni el arrastre de la barra de desplazamiento. Por eso la paleta no puede tener otro control con
+        // foco propio: se lo quitaría.
+        onMouseUp={() => {
+          if (window.getSelection()?.isCollapsed !== false) buscador.current?.focus();
+        }}
+        onKeyDown={(e) => {
+          // Con Control o ⌘ no: son para copiar lo seleccionado. Enfocado durante la tecla, el carácter ya entra en el buscador.
+          if (e.target !== buscador.current && !e.ctrlKey && !e.metaKey && !["Control", "Meta", "Shift", "Alt"].includes(e.key)) buscador.current?.focus();
         }}
       >
         <DialogTitle className="sr-only">{etiqueta}</DialogTitle>
