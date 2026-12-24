@@ -1,10 +1,10 @@
 "use client";
 
 import { m, useReducedMotion } from "motion/react";
-import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode, type RefObject, type CSSProperties } from "react";
 import { MovimientoLocal } from "@/components/movimiento";
 import { useNaceQuieto } from "@/components/datos/nace-quieto";
-import { TrazoAnimado } from "@/components/datos/trazo-animado";
+import { TRAZO_SIN_MOVIMIENTO, TrazoAnimado } from "@/components/datos/trazo-animado";
 import { agruparPartes, escalaEje, filasDeCategoria, ORDEN_COMPOSICION } from "@/lib/escala-grafico";
 import { TARJETA } from "@/lib/estilos";
 import { RESORTE_SUAVE } from "@/lib/movimiento";
@@ -219,6 +219,8 @@ export function GraficoBarras({
                       fill={COLORES_COMP[j % COLORES_COMP.length]}
                       stroke={TRAZOS_COMP[j % TRAZOS_COMP.length]}
                       strokeWidth={1}
+                      // Con «reducir movimiento», a su altura desde el HTML del servidor (#212).
+                      className="motion-reduce:transform-none!"
                       style={{ originY: 1 }}
                       initial={{ scaleY: 0 }}
                       animate={{ scaleY: 1 }}
@@ -240,6 +242,7 @@ export function GraficoBarras({
                     fill={series.length === 1 ? (i === destacado ? "var(--chart-destacado)" : "var(--chart-base)") : COLORES_BARRAS[j % COLORES_BARRAS.length]}
                     stroke={series.length === 1 ? (i === destacado ? "var(--chart-trazo-destacado)" : "var(--chart-trazo-base)") : TRAZOS[j % TRAZOS.length]}
                     strokeWidth={1}
+                    className="motion-reduce:transform-none!"
                     style={{ originY: 1 }}
                     initial={{ scaleY: 0 }}
                     animate={{ scaleY: 1 }}
@@ -290,6 +293,8 @@ function AreaAnimada({ d, color, retraso }: { d: string; color: string; retraso:
       d={d}
       fill={color}
       stroke="none"
+      // El mismo valor que `animate`: con «reducir movimiento» se ve desde el HTML del servidor (#212).
+      className="motion-reduce:opacity-[0.14]!"
       initial={quieto ? false : { opacity: 0 }}
       animate={{ opacity: 0.14 }}
       transition={reducir ? { duration: 0 } : { duration: 0.4, delay: retraso }}
@@ -497,7 +502,7 @@ export function GraficoDona({
                     const relleno = COLORES_COMP[p.i % COLORES_COMP.length];
                     const borde = TRAZOS_COMP[p.i % TRAZOS_COMP.length];
                     return (
-                      <m.g key={p.i} data-parte={p.nombre} initial={quieto ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={reducir ? { duration: 0 } : { duration: 0.35, delay: p.i * 0.06 }}>
+                      <m.g key={p.i} data-parte={p.nombre} className="motion-reduce:opacity-100!" initial={quieto ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={reducir ? { duration: 0 } : { duration: 0.35, delay: p.i * 0.06 }}>
                         <title>{texto(p)}</title>
                         {llena ? (
                           <>
@@ -577,6 +582,9 @@ export function GraficoAnillos({
                       cx={tamano / 2}
                       cy={tamano / 2}
                       r={radio}
+                      // Con «reducir movimiento», con su arco desde el HTML del servidor (#212).
+                      className={TRAZO_SIN_MOVIMIENTO}
+                      style={{ "--trazo-final": v } as CSSProperties}
                       fill="none"
                       stroke={COLORES_ANILLOS[i % COLORES_ANILLOS.length]}
                       strokeWidth={grosor}

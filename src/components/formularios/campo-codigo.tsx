@@ -109,7 +109,6 @@ export function CampoCodigo({
           className={cn(
             CAMPO,
             "w-10 min-w-0 px-0 text-center font-mono font-semibold tabular-nums sm:w-11",
-            a.invalido && "border-destructive focus:border-destructive focus:ring-destructive/20",
           )}
         />
       ))}

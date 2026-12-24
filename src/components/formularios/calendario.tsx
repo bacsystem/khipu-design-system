@@ -2,7 +2,7 @@
 
 import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { DIAS_SEMANA, DIAS_SEMANA_EN, dentroDeRango, desdeIso, hoyIso, nombreMes, semanasDelMes, sumarDias, sumarMeses } from "@/lib/calendario";
+import { DIAS_SEMANA, DIAS_SEMANA_EN, acotarFecha, dentroDeRango, desdeIso, hoyIso, nombreMes, semanasDelMes, sumarDias, sumarMeses } from "@/lib/calendario";
 import { esLocaleFecha, formatearFecha, type LocaleFecha } from "@/lib/formato";
 import { OBJETIVO_TACTIL } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
@@ -20,7 +20,7 @@ const TEXTOS: Record<LocaleFecha, { hoy: string; anterior: string; siguiente: st
 /**
  * Calendario de un mes (lunes a domingo) para elegir una fecha. Valor ISO `YYYY-MM-DD`. Teclado como el patrón de
  * grilla de fechas de WAI-ARIA: flechas (día / semana), RePág/AvPág (mes; con Shift, año), Inicio/Fin (semana),
- * Enter o Espacio para elegir. Hoy va marcado con el acento; la fecha elegida, en el color de la acción principal.
+ * Enter o Espacio para elegir; con `min`/`max` el teclado se detiene en el primer y el último día habilitado. Hoy va marcado con el acento; la fecha elegida, en el color de la acción principal.
  * Lo usa `EntradaFecha` dentro de un popover; también sirve suelto (p. ej. en un panel).
  */
 export function Calendario({
@@ -83,7 +83,9 @@ export function Calendario({
     const calcular = destino[e.key];
     if (!calcular) return;
     e.preventDefault();
-    mover(calcular());
+    // Un día fuera de `min`/`max` no puede tener el foco: la tecla llega hasta el límite y, ya en él, no cambia el mes.
+    const nuevo = acotarFecha(calcular(), min, max);
+    if (nuevo !== origen) mover(nuevo);
   }
 
   return (
