@@ -31,3 +31,7 @@ test("la regla global de «reducir movimiento» sigue fuera de toda capa: si ent
   assert.match(tema.slice(antes.length), /\[data-open\][\s\S]*animation-duration: 1ms !important/);
   assert.equal(antes.split("{").length, antes.split("}").length, "la regla está dentro de otro bloque");
 });
+
+test("Acordeon: el caret del disparador es decorativo (#162)", () => {
+  assert.match(renderToStaticMarkup(PANELES.Acordeon[0]), /<button[^>]*>.*<svg[^>]*aria-hidden="true"[^>]*>.*<\/button>/);
+});

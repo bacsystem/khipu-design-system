@@ -20,7 +20,7 @@ export function Acordeon({ items, defaultAbiertos = [], multiple = false, classN
                 <span className="block text-cuerpo font-semibold text-foreground">{it.titulo}</span>
                 {it.detalle ? <span className="block text-etiqueta text-texto-terciario">{it.detalle}</span> : null}
               </span>
-              <CaretDownIcon weight="bold" className="size-4 shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:duration-(--duracion-media) motion-safe:ease-salida group-data-panel-open:rotate-180" />
+              <CaretDownIcon weight="bold" aria-hidden className="size-4 shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:duration-(--duracion-media) motion-safe:ease-salida group-data-panel-open:rotate-180" />
             </AccordionPrimitive.Trigger>
           </AccordionPrimitive.Header>
           {/* Sin duración de animación: la regla global de «reducir movimiento» se la pondría y base-ui avisa de que hay transición y animación (#162). */}
