@@ -129,6 +129,7 @@ Each developer owns the tests of its components in `scripts/tests/`. A developer
 - No push to `main`, merge, release PR or tag without the user's explicit approval; pushing your own branch and opening its PR is part of the task.
 - Every developer working in parallel has its own worktree under `.worktrees/` (gitignored) and its own branch; nobody edits another role's files without telling them.
 - An issue labeled `necesita-decision` is not implemented until the po records the user's decision in the issue and removes the label.
+- Before opening a PR, each developer walks `docs/checklist-revision.md`: the defect classes earlier reviews found, each with the PR or issue where it appeared. A retro (`docs/retros/`) adds the new ones.
 - Evidence in every PR: the full pre-PR set exiting 0 (`ℹ fail 0` visible from `npm test`, never `| tail`), plus screenshots or a short description of the gallery section at 360 px and 1280 px for visual changes. The reviewer reruns the suites.
 - Issues (po): Spanish, in the format of #112–#124 (problem, scope, criteria, open decisions, base-ui primitive, size) with labels `prioridad: *`, and the milestone when it belongs to v1.0.
 - Communication: announce start, finish, blockers and any change that affects another member (a recipe in `estilos.ts`, a token, a prop rename), directly to that member.
