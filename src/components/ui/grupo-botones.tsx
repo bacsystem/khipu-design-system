@@ -77,13 +77,14 @@ export function GrupoBotones<T extends string>(props: PropsSimple<T> | PropsMult
       }}
       className={cn("inline-flex w-fit items-center gap-1 rounded-lg border border-border/60 bg-secondary/80", t.grupo, className)}
     >
+      {/* En oscuro el activo usa `input`, como `SEGMENTO`: `card` es más oscuro que el fondo del grupo y se vería hundido. */}
       {opciones.map((o) => (
         <Toggle
           key={o.valor}
           value={o.valor}
           disabled={o.disabled}
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-md font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50 hover:text-foreground data-pressed:bg-card data-pressed:text-foreground data-pressed:shadow-xs disabled:pointer-events-none disabled:opacity-50",
+            "inline-flex items-center gap-1.5 rounded-md font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50 hover:text-foreground data-pressed:bg-card data-pressed:text-foreground data-pressed:shadow-xs dark:data-pressed:bg-input disabled:pointer-events-none disabled:opacity-50",
             t.boton,
           )}
         >

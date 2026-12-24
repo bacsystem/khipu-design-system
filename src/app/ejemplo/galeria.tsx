@@ -52,6 +52,7 @@ import { DemoAcciones } from "./demo-acciones";
 import { DemoAvisos } from "./demo-avisos";
 import { DemoBotonCerrar } from "./demo-boton-cerrar";
 import { DemoEscena } from "./demo-escena";
+import { DemoTarjetaEnlace } from "./demo-tarjeta-enlace";
 import { DemoIndice } from "./demo-indice";
 import { DemoMenuUsuario } from "./demo-menu-usuario";
 import { DemoNotificaciones, DemoTabsRuta } from "./demo-navegacion-ruta";
@@ -100,7 +101,17 @@ const COLUMNAS: Columna<Doc>[] = [
       <MenuAcciones
         acciones={[
           { label: "Ver detalle", icon: EyeIcon, onClick: () => {} },
-          { label: "Descargar XML", icon: DownloadSimpleIcon, onClick: () => {} },
+          {
+            label: "Exportar",
+            icon: DownloadSimpleIcon,
+            hijos: [
+              { label: "PDF", onClick: () => {} },
+              { label: "XML", onClick: () => {} },
+              { label: "CSV", onClick: () => {} },
+              { label: "Descartar exportaciones", destructiva: true, separador: true, onClick: () => {} },
+            ],
+          },
+          { label: "Cambiar estado", icon: PencilSimpleIcon, disabled: true, ayuda: "Cambio de estado: próximamente", hijos: [{ label: "Anulado", onClick: () => {} }] },
           { label: "Editar", icon: PencilSimpleIcon, disabled: true, ayuda: "Edición: próximamente" },
           { label: "Eliminar", icon: TrashIcon, destructiva: true, separador: true, onClick: () => {} },
         ]}
@@ -293,6 +304,8 @@ export function Galeria() {
 
       {/* Paso 5.8: entra antes de Feedback sin renumerar el resto. */}
       <DemoBotonCerrar className={SECCION} style={pasoEntrada(5.8)} />
+      {/* Paso 5.9: entra antes de Feedback sin renumerar el resto. */}
+      <DemoTarjetaEnlace className={SECCION} style={pasoEntrada(5.9)} />
 
       {/* ── Feedback ─────────────────────────────────────────────── */}
       <section className={SECCION} style={pasoEntrada(6)}>

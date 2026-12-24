@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import fs, { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { analizarTexto, comparar, agrupar } from "../../cli/verificar.mjs";
+import { analizarTexto, comparar, agrupar, ejecutarVerificar } from "../../cli/verificar.mjs";
 import { avisoAlturas, revisarRecetas } from "../verificar-alturas.mjs";
 import { nombreAlturaControl } from "../../cli/reglas.mjs";
 import { revisarTexto } from "../verificar-tipografia.mjs";
@@ -252,14 +253,61 @@ test("CLI: errores de uso salen con 2", () => {
   assert.equal(correr(raiz, "--monto", "(").status, 2);
 });
 
-test("CLI: rápido en una app de ~400 archivos", () => {
-  const archivos = {};
-  for (let i = 0; i < 400; i++) archivos[`src/f${i}.tsx`] = LIMPIO.repeat(40);
-  const raiz = app(archivos);
-  const t = Date.now();
-  const r = correr(raiz, "--dir", "src");
-  assert.equal(r.status, 0, r.stderr);
-  assert.ok(Date.now() - t < 5000, `tardó ${Date.now() - t} ms`);
+// Rendimiento (#241): sin límites de tiempo de pared, que fallaban con la máquina cargada. Se mide lo que no depende
+// de la carga: cuántas veces se lee cada archivo y el tiempo de CPU frente a una referencia medida en el mismo proceso.
+const cpu = (f) => {
+  const antes = process.cpuUsage();
+  f();
+  const { user, system } = process.cpuUsage(antes);
+  return user + system;
+};
+const CALLADO = { salida: () => {}, error: () => {} };
+const app400 = () => app(Object.fromEntries(Array.from({ length: 400 }, (_, i) => [`src/f${i}.tsx`, LIMPIO.repeat(40)])));
+
+test("CLI: en una app de ~400 archivos lee cada uno una sola vez", () => {
+  const raiz = app400();
+  const original = fs.readFileSync;
+  const leidos = [];
+  fs.readFileSync = (ruta, ...resto) => {
+    if (String(ruta).startsWith(join(raiz, "src"))) leidos.push(String(ruta));
+    return original(ruta, ...resto);
+  };
+  syncBuiltinESMExports();
+  try {
+    assert.equal(ejecutarVerificar(["--dir", "src"], { cwd: raiz, ...CALLADO }), 0);
+  } finally {
+    fs.readFileSync = original;
+    syncBuiltinESMExports();
+  }
+  assert.equal(new Set(leidos).size, 400);
+  assert.equal(leidos.length, 400, "algún archivo se leyó más de una vez");
+});
+
+test("CLI: en una app de ~400 archivos cuesta una sola pasada de análisis", () => {
+  const raiz = app400();
+  const rutas = Array.from({ length: 400 }, (_, i) => join(raiz, `src/f${i}.tsx`));
+  const referencia = [];
+  const cli = [];
+  // Intercaladas y quedándose con la mejor de cada una: la carga de la máquina afecta por igual a las dos.
+  for (let ronda = 0; ronda < 3; ronda++) {
+    referencia.push(cpu(() => rutas.forEach((r) => analizarTexto(readFileSync(r, "utf8")))));
+    cli.push(cpu(() => assert.equal(ejecutarVerificar(["--dir", "src"], { cwd: raiz, ...CALLADO }), 0)));
+  }
+  const proporcion = Math.min(...cli) / Math.min(...referencia);
+  assert.ok(proporcion < 1.5, `verificar cuesta ${proporcion.toFixed(2)} veces analizar cada archivo una vez`);
+});
+
+test("analizarTexto: el coste crece en proporción al tamaño del archivo", () => {
+  const corto = LIMPIO.repeat(160);
+  const largo = LIMPIO.repeat(640); // 4 veces más: ~4x si es lineal, ~16x si es cuadrático
+  const cortos = [];
+  const largos = [];
+  for (let ronda = 0; ronda < 3; ronda++) {
+    cortos.push(cpu(() => { for (let i = 0; i < 16; i++) analizarTexto(corto); }));
+    largos.push(cpu(() => { for (let i = 0; i < 16; i++) analizarTexto(largo); }));
+  }
+  const proporcion = Math.min(...largos) / Math.min(...cortos);
+  assert.ok(proporcion < 8, `4 veces más texto cuesta ${proporcion.toFixed(1)} veces más`);
 });
 
 test("khipu-ds sin comando lista verificar en la ayuda", () => {
