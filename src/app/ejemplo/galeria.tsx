@@ -51,6 +51,7 @@ import { Tabs } from "@/components/navegacion/tabs";
 import { DemoAcciones } from "./demo-acciones";
 import { DemoAvisos } from "./demo-avisos";
 import { DemoEscena } from "./demo-escena";
+import { DemoIndice } from "./demo-indice";
 import { DemoMenuUsuario } from "./demo-menu-usuario";
 import { DemoNotificaciones, DemoTabsRuta } from "./demo-navegacion-ruta";
 import { BotonAsync } from "@/components/patrones/boton-async";
@@ -1025,6 +1026,8 @@ export function Galeria() {
       </section>
 
       <DemoEscena className={SECCION} style={pasoEntrada(10)} />
+
+      <DemoIndice className={SECCION} style={pasoEntrada(10.5)} />
     </>
   );
 }

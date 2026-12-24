@@ -200,3 +200,92 @@ export function hrefNotificacionSeguro(href: string | undefined): string | undef
 export function devolverFocoAlCerrar(abierto: boolean | undefined, panel: Pick<Node, "contains"> | null, disparador: Pick<HTMLElement, "focus"> | null): void {
   if (abierto === false && panel?.contains(document.activeElement)) disparador?.focus();
 }
+
+// ── Índice de secciones (`navegacion/indice-secciones`) ───────────────────────────────────────────────────────────
+
+/** Dónde está una sección ahora: `arriba` es su borde superior respecto a la ventana y `linea`, hasta dónde debe subir para contar como la actual (px). */
+export type PosicionSeccion = { id: string; arriba: number; linea: number };
+
+/**
+ * La sección que se está leyendo: la última (en el orden recibido, el del documento) cuyo borde superior ya pasó su línea; antes de la
+ * primera, la primera. Con la página al final gana la última: una sección corta del final nunca llega a la línea.
+ */
+export function seccionActiva(posiciones: readonly PosicionSeccion[], alFinal: boolean): string | null {
+  if (alFinal) return posiciones.at(-1)?.id ?? null;
+  // 1 px de margen: con zoom, el desplazamiento deja el borde en una fracción de píxel por debajo de la línea.
+  return posiciones.filter((p) => p.arriba <= p.linea + 1).at(-1)?.id ?? posiciones[0]?.id ?? null;
+}
+
+/** Cuánto tiempo sin desplazamiento da por terminado el salto a la sección elegida (ms). */
+export const REPOSO_SALTO = 150;
+
+/**
+ * Avisa con `alCambiar` de qué sección de `ids` se está leyendo, al desplazar, al cambiar el tamaño de la ventana o del contenido.
+ * `elegir(id)` fija la sección a la que se salta: mientras dure ese desplazamiento no se recalcula (las intermedias no parpadean) y,
+ * si la página llega al final antes que la sección a su línea, se queda la elegida. Es de DOM: llámala desde un efecto.
+ */
+export function seguirSecciones(ids: readonly string[], margen: number, alCambiar: (id: string) => void): { elegir: (id: string) => void; detener: () => void } {
+  let cuadro = 0;
+  let saltando: ReturnType<typeof setTimeout> | undefined;
+
+  const medir = () => {
+    cuadro = 0;
+    if (saltando !== undefined) return;
+    const posiciones = ids.flatMap((id) => {
+      const elemento = document.getElementById(id);
+      if (!elemento) return [];
+      const linea = Math.max(margen, parseFloat(window.getComputedStyle(elemento).scrollMarginTop) || 0);
+      return [{ id, arriba: elemento.getBoundingClientRect().top, linea }];
+    });
+    const alFinal = window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 1;
+    const id = seccionActiva(posiciones, alFinal);
+    if (id !== null) alCambiar(id);
+  };
+  const pedir = () => {
+    cuadro ||= window.requestAnimationFrame(medir);
+  };
+  const esperarReposo = () => {
+    clearTimeout(saltando);
+    saltando = setTimeout(() => {
+      saltando = undefined;
+    }, REPOSO_SALTO);
+  };
+  const alDesplazar = () => {
+    if (saltando !== undefined) esperarReposo();
+    else pedir();
+  };
+
+  // En captura: también el desplazamiento de un contenedor propio, que no burbujea.
+  window.addEventListener("scroll", alDesplazar, { capture: true, passive: true });
+  window.addEventListener("resize", pedir);
+  // Contenido que llega tarde o se despliega mueve las secciones sin que nadie desplace.
+  const observador = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(pedir);
+  observador?.observe(document.body);
+  pedir();
+
+  return {
+    elegir: (id) => {
+      esperarReposo();
+      alCambiar(id);
+    },
+    detener: () => {
+      window.removeEventListener("scroll", alDesplazar, { capture: true });
+      window.removeEventListener("resize", pedir);
+      observador?.disconnect();
+      clearTimeout(saltando);
+      if (cuadro) window.cancelAnimationFrame(cuadro);
+    },
+  };
+}
+
+/**
+ * Lleva la sección a la vista y le pasa el foco, para que el teclado y el lector de pantalla sigan desde ahí. Con «reducir movimiento»
+ * salta sin animar. Respeta el `scroll-margin-top` que la sección ya tenga; sin él usa `margen` (la barra superior pegajosa).
+ */
+export function saltarASeccion(elemento: HTMLElement, margen: number): void {
+  if (!(parseFloat(window.getComputedStyle(elemento).scrollMarginTop) > 0)) elemento.style.scrollMarginTop = `${margen}px`;
+  const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  elemento.scrollIntoView({ behavior: reducido ? "auto" : "smooth", block: "start" });
+  if (!elemento.hasAttribute("tabindex")) elemento.setAttribute("tabindex", "-1");
+  elemento.focus({ preventScroll: true });
+}
