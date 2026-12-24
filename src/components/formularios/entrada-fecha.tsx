@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { useAtributosCampo } from "@/components/formularios/campo-contexto";
 import { Calendario } from "@/components/formularios/calendario";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CAMPO, CONTROL_FILTRO } from "@/lib/estilos";
+import { CAMPO, CONTROL_FILTRO, FOCO } from "@/lib/estilos";
 import { esLocaleFecha, formatearFecha, type LocaleFecha } from "@/lib/formato";
 import { PESO_ICONO } from "@/lib/iconos";
 import { cn } from "@/lib/utils";
@@ -127,7 +127,7 @@ export function EntradaFecha({
           aria-label={quitar}
           title={quitar}
           onClick={() => onCambio?.("")}
-          className="absolute top-1/2 right-2 grid size-5 -translate-y-1/2 place-items-center rounded-full text-texto-terciario transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring"
+          className={cn("absolute top-1/2 right-2 grid size-5 -translate-y-1/2 place-items-center rounded-full text-texto-terciario transition-colors hover:bg-secondary hover:text-foreground", FOCO)}
         >
           <XIcon weight="bold" className="size-3" />
         </button>

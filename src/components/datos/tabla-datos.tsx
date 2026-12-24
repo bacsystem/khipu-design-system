@@ -11,7 +11,7 @@ import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, Table
 import { ordenarFilas, type OrdenTabla } from "@/lib/ordenar";
 import { CURVA_SALIDA, DURACION } from "@/lib/movimiento";
 import { POR_PAGINA_DEFECTO } from "@/lib/paginacion";
-import { CASILLA, FOCO_CONTORNO } from "@/lib/estilos";
+import { CASILLA, FOCO, FOCO_CONTORNO, FOCO_INVERTIDO } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 // Fila activa (`filaActiva`): la banda toma `accent` y la primera celda lleva el filo de acento (§12).
@@ -221,7 +221,7 @@ export function TablaDatos<T>({
             {columnas.map((c, i) => (
               <TableHead key={c.id} style={{ width: c.ancho }} className={cn(CABECERA_TABLA, i === 0 && !seleccion && "pl-4", i === columnas.length - 1 && "pr-4", c.alinear === "derecha" && "text-right")}>
                 {c.ordenable ? (
-                  <button type="button" onClick={() => alternar(c.id)} className={cn("inline-flex items-center gap-1 hover:text-foreground", orden?.id === c.id && "text-foreground")}>
+                  <button type="button" onClick={() => alternar(c.id)} className={cn("inline-flex items-center gap-1 rounded-sm hover:text-foreground", FOCO, orden?.id === c.id && "text-foreground")}>
                     {c.titulo}
                     {orden?.id === c.id ? orden.dir === "asc" ? <ArrowUpIcon weight="bold" className="size-3" /> : <ArrowDownIcon weight="bold" className="size-3" /> : <ArrowsDownUpIcon weight="bold" className="size-3 opacity-50" />}
                   </button>
@@ -364,7 +364,7 @@ export function TablaDatos<T>({
               aria-label={textos.quitarSeleccion}
               title={textos.quitarSeleccion}
               onClick={() => seleccion.onCambio([])}
-              className="grid size-8 shrink-0 place-items-center rounded-full text-background/70 transition-colors hover:bg-background/12 hover:text-background focus-visible:ring-2 focus-visible:ring-acento focus-visible:outline-none"
+              className={cn("grid size-8 shrink-0 place-items-center rounded-full text-background/70 transition-colors hover:bg-background/12 hover:text-background", FOCO_INVERTIDO)}
             >
               <XIcon weight="bold" className="size-4" />
             </button>

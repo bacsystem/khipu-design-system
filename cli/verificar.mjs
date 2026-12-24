@@ -13,7 +13,7 @@
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ALTURA as ALTURA_COMPARTIDA, nombreAlturaControl, RECETAS, TIPOGRAFIA as TIPOGRAFIA_COMPARTIDA } from "./reglas.mjs";
+import { alturasFijas, nombreAlturaControl, RECETAS, TIPOGRAFIA as TIPOGRAFIA_COMPARTIDA } from "./reglas.mjs";
 
 export const GRUPOS = ["tipografia", "alturas", "estilos", "iconos"];
 const EXTENSIONES = /\.(tsx?|jsx?|mjs|cjs)$/;
@@ -67,7 +67,6 @@ const DURACION = /(?<![\w-])duration-\d+(?![\w-])/g;
 const STYLE_VARIABLE = /style=\{([A-Za-z_$][\w$.]*)\}/g;
 
 const TIPOGRAFIA = TIPOGRAFIA_COMPARTIDA.map((r) => ({ ...r, patron: new RegExp(r.patron.source, "g") }));
-const ALTURA = new RegExp(ALTURA_COMPARTIDA.source, "g");
 const CONTROLES = "Button|Boton|Input|Entrada|SelectTrigger|SelectCampo|Toggle|Buscador|GrupoEntrada";
 const ETIQUETA_CONTROL = new RegExp(`<(?:${CONTROLES})\\b`, "g");
 const PAQUETES_ICONOS = /\bfrom\s+["'](lucide-react(?:\/[\w-]+)?|@heroicons\/react[\w/-]*|react-icons[\w/-]*|@radix-ui\/react-icons|@tabler\/icons-react|@mui\/icons-material[\w/-]*)["']/g;
@@ -353,10 +352,10 @@ export function analizarTexto(original, { grupos = GRUPOS, monto = null } = {}) 
   if (activos.has("alturas")) {
     const mensaje = `altura/size sobre un control: todos miden ${nombreAlturaControl(temaDelKit())}, sin sobrescribir`;
     for (const m of texto.matchAll(RECETAS)) {
-      for (const h of m[2].matchAll(ALTURA)) agregar(lineaDe(texto, m.index), "alturas", "receta", mensaje, h[1]);
+      for (const h of alturasFijas(m[2])) agregar(lineaDe(texto, m.index), "alturas", "receta", mensaje, h);
     }
     for (const { indice, valor } of clasesDeControles(texto)) {
-      for (const h of valor.matchAll(ALTURA)) agregar(lineaDe(texto, indice), "alturas", "componente", mensaje, h[1]);
+      for (const h of alturasFijas(valor)) agregar(lineaDe(texto, indice), "alturas", "componente", mensaje, h);
     }
   }
   return hallazgos.sort((a, b) => a.linea - b.linea);

@@ -3,6 +3,7 @@
 import { CloudArrowUpIcon, FileIcon, XIcon } from "@phosphor-icons/react";
 import { useRef, useState, type DragEvent } from "react";
 import { useAtributosCampo, useCampo } from "@/components/formularios/campo-contexto";
+import { FOCO } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 function tamano(bytes: number): string {
@@ -74,7 +75,7 @@ export function ZonaArchivos({
           aria-describedby={a["aria-describedby"]}
           disabled={disabled}
           onClick={() => onCambio(null)}
-          className="rounded p-1 text-muted-foreground/70 transition-colors hover:bg-secondary hover:text-foreground"
+          className={cn("rounded p-1 text-muted-foreground/70 transition-colors hover:bg-secondary hover:text-foreground", FOCO)}
         >
           <XIcon weight="bold" className="size-4" />
         </button>

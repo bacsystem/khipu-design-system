@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { alturasFijas } from "../../cli/reglas.mjs";
 import { analizarTexto } from "../../cli/verificar.mjs";
 import { revisarRecetas } from "../verificar-alturas.mjs";
 
@@ -27,4 +28,63 @@ test("las variantes [&…] que apuntan al propio control cuentan; las que bajan 
   const enRecetas = ["conPseudoclase", "conClase", "doble", "conAtributo", "conParentesis", "enLista", "enListaConEspacio", "trasVarianteSuelta"];
   assert.deepEqual(revisarRecetas(texto).map(nombre), enRecetas);
   assert.deepEqual(analizarTexto(texto, { grupos: ["alturas"] }).map(nombre), [...enRecetas, "enComponente"]);
+});
+
+test("data-*, aria-*, has-*, group-*, peer-* y [.foo_&] cuentan; lo que va a otro elemento no, tampoco con `!` (#265)", () => {
+  const texto = readFileSync(new URL("./fixtures/altura-selectores.tsx", import.meta.url), "utf8");
+  const porLinea = texto.split("\n");
+  const nombre = (h) => porLinea[h.linea - 1].match(/^export const (\w+)/)[1];
+  const enRecetas = [
+    "data", "dataSinCorchetes", "dataConValor", "aria", "ariaSinCorchetes", "has", "grupo", "par",
+    "soporta", "dentro", "hermanoAnterior", "consulta", "importante",
+    "sinAmpersandClase", "sinAmpersandEstado", "sinAmpersandAtributo",
+  ];
+  assert.deepEqual(revisarRecetas(texto).map(nombre), enRecetas);
+  assert.deepEqual(analizarTexto(texto, { grupos: ["alturas"] }).map(nombre), [...enRecetas, "enComponente"]);
+});
+
+// La baseline guarda la coincidencia: si cambia, la deuda ya anotada de un consumidor pasa a contar como nueva.
+test("la coincidencia sigue siendo la de siempre: la clase con sus variantes simples", () => {
+  const casos = {
+    "md:hover:h-9": ["md:hover:h-9"],
+    "2xl:h-9 max-md:size-9": ["h-9", "max-md:size-9"],
+    "!h-9 md:!h-9 h-9!": ["h-9", "h-9", "h-9!"],
+    "[&]:md:h-9 data-[x]:h-(--alto) after:h-0.5": ["md:h-9", "h-(--alto)", "after:h-0.5"],
+    // Variantes que no son solo letras: la clave se queda con su cola simple, como la guardaban las versiones anteriores.
+    "@md:h-9 @max-md:h-9 md:@lg:h-9": ["md:h-9", "max-md:h-9", "lg:h-9"],
+    "group-hover/fila:size-8 group-hover/fila:md:size-8": ["fila:size-8", "fila:md:size-8"],
+    // Tras una variante entre corchetes que no es `[&…]`, la primera simple no entraba en la clave.
+    "data-[x]:md:h-9 data-[x]:md:hover:h-9 [.foo_&]:md:h-9": ["h-9", "hover:h-9", "h-9"],
+    "[&:hover]:md:h-9 [&.a,_&.b]:md:h-9": ["md:h-9", "md:h-9"],
+  };
+  for (const [clases, esperado] of Object.entries(casos)) assert.deepEqual(alturasFijas(clases), esperado, clases);
+  // Los argumentos de un `cn` son código: comillas, ternarios, arreglos y plantillas no esconden la clase.
+  for (const codigo of [' abierto ? "h-9" : ""', ' ["h-9", x].join(" ")', ' [x,"h-9"]', " `${base} h-9`", ' { "h-9": abierto }']) {
+    assert.deepEqual(alturasFijas(codigo), ["h-9"], codigo);
+  }
+  assert.deepEqual(alturasFijas(" `${base}md:h-9`"), ["md:h-9"]);
+  assert.deepEqual(alturasFijas(" `${base}[&_svg]:size-4`"), []);
+});
+
+test("la regla de altura sigue siendo lineal con clases patológicas", () => {
+  const cpu = (f) => {
+    const antes = process.cpuUsage();
+    f();
+    const { user, system } = process.cpuUsage(antes);
+    return user + system;
+  };
+  // Un solo token enorme: muchas variantes, corchetes sin cerrar y un selector largo.
+  const casos = [(n) => `${"[&_a]:".repeat(n)}h-9`, (n) => `${"[".repeat(n)}${":h-9".repeat(n)}`, (n) => `[${"&_".repeat(n)}&]:h-9`, (n) => `[.x]:${"md:".repeat(n)}h-9`, (n) => `${"a-".repeat(n)}1:h-9`];
+  for (const caso of casos) {
+    const corto = caso(4000);
+    const largo = caso(16000); // 4 veces más: ~4x si es lineal, ~16x si es cuadrático
+    const cortos = [];
+    const largos = [];
+    for (let ronda = 0; ronda < 3; ronda++) {
+      cortos.push(cpu(() => { for (let i = 0; i < 20; i++) alturasFijas(corto); }));
+      largos.push(cpu(() => { for (let i = 0; i < 20; i++) alturasFijas(largo); }));
+    }
+    const proporcion = Math.min(...largos) / Math.min(...cortos);
+    assert.ok(proporcion < 8, `4 veces más texto cuesta ${proporcion.toFixed(1)} veces más (${corto.slice(0, 12)}…)`);
+  }
 });
