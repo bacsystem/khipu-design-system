@@ -19,7 +19,7 @@ const CAMBIO = {
 };
 
 // Mientras la acción está pendiente los botones no usan `disabled`: el navegador sacaría el foco al `body`. Se ven y se portan igual.
-const EN_ESPERA = "aria-disabled:cursor-not-allowed aria-disabled:opacity-60";
+const EN_ESPERA = "aria-disabled:cursor-not-allowed aria-disabled:opacity-60 aria-disabled:active:scale-100";
 
 /** El bloque que sale sigue en el DOM mientras se anima: `inert` para que Tab no caiga en él. */
 function Bloque(props: ComponentProps<typeof m.div>) {
@@ -55,7 +55,9 @@ export function ConfirmacionEnLinea({
   onConfirmar: () => Promise<string | null | void>;
   /**
    * Adónde va el foco tras confirmar con éxito, cuando el consumidor desmonta este componente (la fila cambia y la acción desaparece).
-   * Se llama cuando el componente se desmonta tras resolver `onConfirmar` (antes o después de resolver); si devuelve un elemento, recibe el foco.
+   * Se llama cuando el componente, ya confirmado, sale de pantalla (antes de que `onConfirmar` resuelva o después), y solo con el foco
+   * dentro de él o en el `body`; si devuelve un elemento, recibe el foco. Tras un éxito sin desmontar sigue armado hasta la siguiente
+   * apertura: la función debe leer el estado del momento en que se la llama (el DOM, una `ref`), no el de cuando se confirmó.
    */
   focoTrasConfirmar?: () => HTMLElement | null | undefined;
 }) {

@@ -217,6 +217,24 @@ test("volver a abrir olvida la confirmación anterior", async () => {
   assert.equal(destino.focos, 0);
 });
 
+test("sigue armado hasta la siguiente apertura: un desmontaje posterior llama a la función, que dice el destino de ese momento", async () => {
+  const mundo = entorno();
+  const alConfirmar = mundo.elemento();
+  const alQuitar = mundo.elemento();
+  let actual = alConfirmar;
+  const c = instancia({ onConfirmar: async () => null, focoTrasConfirmar: () => actual });
+  const desmontar = c.montar();
+  clic(c.render().boton("Revocar"));
+  clic(c.render().boton("Sí"));
+  await Promise.all(c.acciones);
+  mundo.cuadro();
+  actual = alQuitar;
+  mundo.elemento().focus();
+  desmontar();
+  mundo.cuadro();
+  assert.deepEqual([alConfirmar.focos, alQuitar.focos], [0, 1]);
+});
+
 test("desmontado sin haber confirmado no llama a `focoTrasConfirmar`", () => {
   const mundo = entorno();
   const destino = mundo.elemento();
@@ -242,6 +260,10 @@ test("pendiente: sin `disabled`, con `aria-disabled` y `aria-busy`; un segundo c
   for (const t of ["Sí", "Cancelar"]) {
     assert.equal(r.boton(t).props.disabled, undefined, t);
     assert.equal(r.boton(t).props["aria-disabled"], true, t);
+    // Se ve como deshabilitado: atenuado, sin cambiar de fondo al pasar el mouse y sin encogerse al pulsarlo.
+    const clases = r.boton(t).props.className.split(" ");
+    const fondo = t === "Sí" ? "aria-disabled:hover:bg-destructive!" : "aria-disabled:hover:bg-card!";
+    for (const clase of ["aria-disabled:opacity-60", "aria-disabled:cursor-not-allowed", "aria-disabled:active:scale-100", fondo]) assert.ok(clases.includes(clase), `${t}: ${clase}`);
   }
   assert.ok(r.nodos.some((n) => n.props["aria-busy"] === true));
 });

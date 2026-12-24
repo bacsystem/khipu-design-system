@@ -106,8 +106,11 @@ export function TablaEjemplo() {
                       pregunta="¿Revocar de forma permanente?"
                       confirmar="Sí, revocar"
                       focoTrasConfirmar={() => {
-                        const siguiente = data.slice(i + 1).find((x) => x.activa);
-                        return (siguiente && tabla.current?.querySelector<HTMLElement>(`[data-llave="${siguiente.id}"] button`)) || titulo.current;
+                        // Lee las filas que hay al llamarla, no las de cuando se confirmó: puede llegar después de filtrar o paginar.
+                        const filas = [...(tabla.current?.querySelectorAll<HTMLElement>("[data-llave]") ?? [])];
+                        const propia = filas.findIndex((fila) => fila.dataset.llave === k.id);
+                        const siguientes = filas.slice(propia < 0 ? i : propia + 1);
+                        return siguientes.map((fila) => fila.querySelector("button")).find((boton) => boton !== null) ?? titulo.current;
                       }}
                       onConfirmar={async () => {
                         setLlaves((prev) => prev.map((x) => (x.id === k.id ? { ...x, activa: false } : x)));
