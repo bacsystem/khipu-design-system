@@ -14,6 +14,6 @@ export const trasVarianteSuelta = cn(CAMPO, "[&[data-x=a_b]]:md:h-10");
 export const enComponente = <Button className="[&:not([data-x])]:h-10" />;
 
 export const icono = cn(CAMPO, "[&_svg]:size-4 [&>span]:h-4 [&~p]:h-4 [&+p]:h-4 [&_.icono]:size-4 [&>[data-slot=icono]]:h-4 [&~:last-child]:h-4");
-export const iconoConEstado = cn(CAMPO, "[&:hover_svg]:size-4 [&.activo>span]:h-4 [&.activo_svg]:h-4 [&_svg]:[&:hover]:size-4 [&_svg]:hover:size-4 [&>span]:md:hover:h-4 [&::after]:hover:h-1 [&_svg]:[&]:size-4");
+export const iconoConEstado = cn(CAMPO, "[&:hover_svg]:size-4 [&.activo>span]:h-4 [&.activo_svg]:h-4 [&_svg]:[&:hover]:size-4 [&_svg]:hover:size-4 [&>span]:md:hover:h-4 [&::after]:hover:h-1 [&_svg]:[&]:size-4 [&+p]:md:h-4 [&~p]:md:h-4 [&:before]:hover:size-2 [&:after]:md:h-1");
 export const pseudoelemento = cn(CAMPO, "[&::after]:h-0.5 [&:before]:size-2");
 export const crece = <Button className="[&]:h-auto [&:hover]:h-auto [&&]:h-control" />;
