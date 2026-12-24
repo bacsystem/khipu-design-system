@@ -76,7 +76,7 @@ export const PESTANA_LINEA_BASE =
 export const CONTADOR_PESTANA = "rounded-full bg-secondary px-1.5 py-px text-etiqueta font-semibold text-muted-foreground tabular-nums";
 
 // ── Formularios: el campo y su CTA ──
-/** Foco de un campo: borde y anillo del acento de la paleta (en claro, el texto del acento para que el borde llegue a 3:1). `CAMPO` y `SELECT_NATIVO` lo llevan escrito (las recetas de control van en texto plano: las revisa verificar-alturas). */
+/** Foco de un campo: borde y anillo del acento de la paleta (en claro, el texto del acento para que el borde llegue a 3:1). `CAMPO_BASE` (de la que se compone `CAMPO`) y `SELECT_NATIVO` lo llevan escrito (las recetas de control van en texto plano: las revisa verificar-alturas). */
 export const FOCO_CAMPO =
   "focus:border-acento-texto focus:ring-3 focus:ring-acento/55 dark:focus:border-acento dark:focus:ring-acento/25";
 /** Lo mismo con `focus-visible` (controles que reciben foco al hacer clic, como el disparador de un select). */
@@ -91,10 +91,10 @@ export const ERROR_CAMPO =
 /** Caja de una casilla (checkbox), sin etiqueta: `Casilla` (formularios) y la columna de selección de `TablaDatos`. Mide 18 px a propósito: va dentro de una fila con texto, no forma fila con otros controles. */
 export const CASILLA =
   "flex size-[18px] shrink-0 items-center justify-center rounded-[6px] border-[1.5px] border-input bg-card transition-colors duration-(--duracion-rapida) ease-salida outline-none focus-visible:ring-3 focus-visible:ring-acento/55 data-checked:border-primary data-checked:bg-primary data-indeterminate:border-primary data-indeterminate:bg-primary";
+// `text-campo` (16 px) hasta `md`: con menos, iOS Safari amplía la página al enfocar el campo.
 /** Todo lo de `CAMPO` menos la altura: para un área de texto, que crece con `rows` o con su contenido y no forma fila con otros controles. Nunca para un control de una línea: esos usan `CAMPO`. */
 export const CAMPO_BASE =
   "w-full cursor-text rounded-lg border border-input bg-card px-3 text-campo md:text-control text-foreground transition-[border-color,box-shadow] duration-(--duracion-rapida) ease-salida outline-none placeholder:text-texto-terciario focus:border-acento-texto focus:ring-3 focus:ring-acento/55 dark:focus:border-acento dark:focus:ring-acento/25 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/15 disabled:cursor-not-allowed disabled:opacity-60 dark:aria-invalid:focus:border-destructive dark:aria-invalid:focus:ring-destructive/15 aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-solid aria-invalid:focus-visible:outline-offset-2 aria-invalid:focus-visible:outline-ring";
-// `text-campo` (16 px) hasta `md`: con menos, iOS Safari amplía la página al enfocar el campo.
 export const CAMPO = `h-control ${CAMPO_BASE}`;
 /** Caja de `GrupoEntrada`: el borde, el fondo y el anillo de `CAMPO`, pero en `focus-within` y leyendo el estado del control marcado con `data-grupo-control`. */
 export const GRUPO_CAMPO =
