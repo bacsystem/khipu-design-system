@@ -58,9 +58,10 @@ export function EntradaFecha(props: PropsEntradaFecha) {
   return <EntradaFechaBase {...props} />;
 }
 
-/** @internal Lo usan `EntradaFecha` y `EntradaRangoFechas`. No es API pública: puede cambiar o desaparecer en cualquier versión, sin deprecación previa (ADR 0001); usa `EntradaFecha`. */
+/** @internal Lo usan `EntradaFecha`, `EntradaRangoFechas` y `EntradaMes`. No es API pública: puede cambiar o desaparecer en cualquier versión, sin deprecación previa (ADR 0001); usa `EntradaFecha`. */
 export function EntradaFechaBase({
   contenido,
+  formatear,
   id,
   valor,
   onCambio,
@@ -77,7 +78,11 @@ export function EntradaFechaBase({
   describidoPor,
   etiqueta,
   className,
-}: PropsEntradaFecha & { contenido?: (cerrar: () => void) => ReactNode }) {
+}: PropsEntradaFecha & {
+  contenido?: (cerrar: () => void) => ReactNode;
+  /** Cómo se escribe `valor` en el disparador; `""` muestra el `placeholder`. */
+  formatear?: (valor: string) => string;
+}) {
   const a = useAtributosCampo({ id, invalido, describidoPor });
   const idioma = esLocaleFecha(locale) ? locale : "es";
   const elegir = placeholder ?? TEXTOS[idioma].elegir;
@@ -85,6 +90,7 @@ export function EntradaFechaBase({
   const [abierto, setAbierto] = useState(false);
   const caja = useRef<HTMLDivElement>(null);
   const conValor = !!valor;
+  const texto = valor ? (formatear ? formatear(valor) : formatearFecha(valor, idioma)) : "";
   const conLimpiar = limpiable && conValor && !disabled;
 
   return (
@@ -108,7 +114,7 @@ export function EntradaFechaBase({
         >
           {etiqueta ? <span className="sr-only">{etiqueta}: </span> : null}
           <CalendarBlankIcon weight={PESO_ICONO} className="size-4 shrink-0 text-muted-foreground" />
-          <span className={cn("min-w-0 flex-1 truncate tabular-nums", !conValor && "text-texto-terciario")}>{conValor ? formatearFecha(valor, idioma) : elegir}</span>
+          <span className={cn("min-w-0 flex-1 truncate tabular-nums", !texto && "text-texto-terciario")}>{texto || elegir}</span>
           {conLimpiar ? null : (
             <CaretDownIcon weight="bold" className="size-3.5 shrink-0 text-texto-terciario transition-transform duration-(--duracion-rapida) ease-salida group-data-popup-open:rotate-180" />
           )}

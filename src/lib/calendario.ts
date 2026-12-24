@@ -140,3 +140,11 @@ export function primerMesVisible(vista: string, mesFoco: string, cuantos: number
   const sobra = !!max && sumarAlMes(primero, cuantos - 1) > max.slice(0, 7);
   return sobra && (!min || sumarAlMes(primero, -1) >= min.slice(0, 7)) ? sumarAlMes(primero, -1) : primero;
 }
+
+/** ¿Es un mes `YYYY-MM`? */
+export const esMesIso = (mes: unknown): mes is string => typeof mes === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(mes);
+
+/** `mes` llevado al límite más cercano si cae fuera de `min`/`max` (`YYYY-MM`); un límite que no es un mes no cuenta. */
+export function acotarMes(mes: string, min?: string, max?: string): string {
+  return acotarFecha(mes, esMesIso(min) ? min : undefined, esMesIso(max) ? max : undefined);
+}
