@@ -1,2 +1,0 @@
-### Fixed
-- Con «reducir movimiento», los gráficos (líneas y área, barras, dona, anillos y el sparkline) se veían vacíos en la primera carga hasta que la página se hidrataba. Ahora el HTML del servidor ya se ve completo. Sin la preferencia no cambia nada. Para tenerlo con la CLI, re-copia `datos/grafico` y `datos/trazo-animado`. ([#212](https://github.com/bacsystem/khipu-design-system/issues/212))

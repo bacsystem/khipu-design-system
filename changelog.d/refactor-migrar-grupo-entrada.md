@@ -1,5 +1,0 @@
-### Changed
-- **`EntradaMonto`, `EntradaDecimal`, `Contrasena` y `Buscador variante="campo"` son ahora un `GrupoEntrada`, con tres cambios de comportamiento:** al enfocar el selector de moneda o el ojo se enciende además el borde de la caja, el control deshabilitado se atenúa entero y el botón de limpiar del `Buscador` es un `Button` `icon-xs` (24 px, antes 22). Conservan sus props. Vuelve a copiar `entrada-monto`, `entrada-decimal`, `contrasena`, `buscador`, `entrada` y `lib/estilos`: `npx github:bacsystem/khipu-design-system add entrada-monto entrada-decimal contrasena buscador entrada lib/estilos --force`.
-- El símbolo de moneda de `EntradaMonto` y la lupa del `Buscador variante="campo"` llevan `aria-hidden`: el lector de pantalla ya no los lee (el código de moneda y el selector, sí).
-- `Buscador variante="campo"`: el ancho lo da el contenedor; un `w-*` en `className` ya no lo cambia (`className` y las demás props siguen yendo al `<input>`).
-- `Buscador variante="campo"` dentro de un `Campo` con el mismo `id` recibe ahora su error o su ayuda (`aria-invalid`, `aria-describedby`).
