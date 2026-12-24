@@ -24,7 +24,7 @@ test("las variantes [&…] que apuntan al propio control cuentan; las que bajan 
   const texto = readFileSync(new URL("./fixtures/altura-variantes.tsx", import.meta.url), "utf8");
   const porLinea = texto.split("\n");
   const nombre = (h) => porLinea[h.linea - 1].match(/^export const (\w+)/)[1];
-  const enRecetas = ["conPseudoclase", "conClase", "doble", "conAtributo", "conParentesis"];
+  const enRecetas = ["conPseudoclase", "conClase", "doble", "conAtributo", "conParentesis", "enLista", "enListaConEspacio", "trasVarianteSuelta"];
   assert.deepEqual(revisarRecetas(texto).map(nombre), enRecetas);
   assert.deepEqual(analizarTexto(texto, { grupos: ["alturas"] }).map(nombre), [...enRecetas, "enComponente"]);
 });
