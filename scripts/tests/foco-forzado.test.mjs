@@ -123,5 +123,7 @@ test("toda opción escrita a mano lleva el contorno forzado en la activa", () =>
 test("en la paleta, la opción enfocada pasa a ser la activa y el mouse no la cambia con el foco en la lista", () => {
   const fuente = readFileSync(join(RAIZ, "src/components/navegacion/paleta.tsx"), "utf8");
   assert.match(fuente, /onFocus=\{\(\) => setIdx\(i\)\}/);
+  // Y pulsar una opción no le da el foco: solo llega a ella con el teclado.
+  assert.match(fuente, /onMouseDown=\{\(e\) => e\.preventDefault\(\)\}/);
   assert.match(fuente, /onMouseEnter=\{\(\) => \{\s*if \(!lista\.current\?\.contains\(document\.activeElement\)\) setIdx\(i\);\s*\}\}/);
 });
