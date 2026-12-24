@@ -4,6 +4,7 @@ import { useId } from "react";
 import { useAtributosCampo, useCampo } from "@/components/formularios/campo-contexto";
 import { EntradaFecha } from "@/components/formularios/entrada-fecha";
 import { isoHoy, sumarDias } from "@/lib/formato";
+import { FOCO } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 export type RangoFechas = { desde?: string; hasta?: string };
@@ -65,7 +66,7 @@ export function EntradaRangoFechas({
             type="button"
             disabled={disabled}
             onClick={() => onCambio(p.rango())}
-            className="rounded-md border border-border/60 bg-secondary/80 px-2 py-1 text-etiqueta font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-60"
+            className={cn("rounded-md border border-border/60 bg-secondary/80 px-2 py-1 text-etiqueta font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-60", FOCO)}
           >
             {p.etiqueta}
           </button>

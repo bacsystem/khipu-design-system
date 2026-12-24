@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { useAtributosCampo } from "@/components/formularios/campo-contexto";
 import { Entrada } from "@/components/formularios/entrada";
 import { GrupoEntrada } from "@/components/formularios/grupo-entrada";
+import { FOCO } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 type TonoFuerza = "destructive" | "warning" | "success";
@@ -87,7 +88,7 @@ export function Contrasena({
             disabled={disabled}
             aria-label={visible ? etiquetaOcultar : etiquetaMostrar}
             // Deshabilitado lo atenúa el grupo entero.
-            className="me-1.25 rounded p-0.5 text-muted-foreground/70 transition-colors hover:bg-secondary hover:text-foreground disabled:pointer-events-none"
+            className={cn("me-1.25 rounded p-0.5 text-muted-foreground/70 transition-colors hover:bg-secondary hover:text-foreground disabled:pointer-events-none", FOCO)}
           >
             {visible ? <EyeSlashIcon className="size-4" /> : <EyeIcon className="size-4" />}
           </button>
