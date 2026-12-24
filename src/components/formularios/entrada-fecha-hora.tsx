@@ -103,7 +103,8 @@ export function EntradaFechaHora({
           locale={locale}
           invalido={a.invalido || (actual.fecha !== "" && !dentroDeRango(actual.fecha, desde, hasta))}
           describidoPor={ids}
-          className="min-w-40 flex-1"
+          // Con `basis` la hora baja de línea antes de que la fecha se recorte, y en un hueco más estrecho la fecha encoge sin desbordar.
+          className="grow basis-48 md:basis-44"
         />
         <EntradaHora
           id={`${id}-hora`}

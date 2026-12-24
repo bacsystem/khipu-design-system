@@ -140,7 +140,8 @@ export function EntradaRangoFechas({
       disabled={disabled}
       invalido={a.invalido}
       describidoPor={a["aria-describedby"]}
-      className="w-40"
+      // Entra entera la fecha más larga con el texto de 16 px de móvil (`CAMPO`); desde `md` el texto es menor.
+      className="w-48 md:w-44"
       contenido={(cerrar) => <CalendarioExtremo extremoInicial={extremo} valor={valor} onCambio={onCambio} cerrar={cerrar} min={min} max={max} locale={idioma} textos={textosCalendario} />}
     />
   );
