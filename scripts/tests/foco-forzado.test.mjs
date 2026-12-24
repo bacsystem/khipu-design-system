@@ -103,10 +103,14 @@ test("toda opción resaltada con fondo (`data-highlighted:bg-*`) lleva también 
 // un contorno en todas: solo la resaltada (`data-highlighted`) puede llevarlo.
 test("en colores forzados solo la opción resaltada de `Select` lleva contorno", () => {
   const select = componentes.find((c) => c.archivo === "src/components/ui/select.tsx").fuente;
-  const item = select.match(/data-slot="select-item"\s+className=\{cn\(\s+`([^`]*)`/)?.[1] ?? "";
-  const lista = clases(item);
+  // Toda la llamada a `cn`, no solo su primer argumento: un contorno añadido en otro también las pintaría todas.
+  const llamada = select.match(/data-slot="select-item"\s+className=\{cn\(([\s\S]*?)\)\}\s+\{\.\.\.props\}/)?.[1] ?? "";
+  const literal = /"([^"]*)"|'([^']*)'|`([^`]*)`/g;
+  const lista = [...llamada.matchAll(literal)].flatMap((m) => clases(m[1] ?? m[2] ?? m[3]));
+  // Fuera de los literales solo queda `className`: una receta pasada por nombre no se podría revisar aquí.
+  assert.equal(llamada.replace(/"[^"]*"|`[^`]*`/g, "").replace(/[\s,]/g, ""), "className");
   assert.ok(lista.includes("${OPCION_FORZADA}"), "la resaltada no lleva OPCION_FORZADA");
-  assert.ok(lista.includes("outline-none"), item);
+  assert.ok(lista.includes("outline-none"), llamada);
   // Ni `outline-hidden` ni un contorno sin condicionar a `data-highlighted`.
   assert.deepEqual(lista.filter((c) => /(^|:)outline-(hidden|solid|\d)/.test(c) && !c.includes("data-highlighted:")), []);
 });
