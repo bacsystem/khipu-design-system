@@ -104,6 +104,7 @@ test("alturas: llaves de cualquier nivel antes de className (#219)", () => {
   // La `className` de lo que va dentro de otra prop es de ese elemento, no del control de fuera.
   assert.deepEqual(alturas('<GrupoEntrada accionInicio={<Icono className="size-4" />}>a</GrupoEntrada>'), []);
   assert.deepEqual(alturas('<Entrada onChange={f} />\n<div className="h-9" />'), []);
+  assert.deepEqual(alturas('<Button data-className="h-9" />'), []);
   // El apóstrofo de un texto JSX dentro de una prop no abre una cadena.
   assert.deepEqual(alturas('<Button icono={<span>\n  l\'eau\n</span>} className="h-9">a</Button>'), ["1|h-9"]);
 });
@@ -137,6 +138,30 @@ test("un consumidor recién creado con add pasa verificar; lo que cambie en lo c
   assert.match(sucio.stderr, /p-\[7px\]/);
   assert.match(sucio.stderr, /max-w-\[1520px\]/);
   assert.match(sucio.stdout, /2 violaciones, 2 nuevas/);
+});
+
+test("lo del kit reescrito como código propio sí cuenta (#219)", () => {
+  const raiz = app({});
+  assert.equal(spawnSync(process.execPath, [CLI, "add", "grupo-entrada"], { cwd: raiz }).status, 0);
+  const estilos = join(raiz, "src/lib/estilos.ts");
+  const lineas = readFileSync(estilos, "utf8").split("\n");
+  const i = lineas.findIndex((l) => l.includes("max-w-[1520px]"));
+  assert.ok(i >= 0);
+  // La misma clase, tantas veces como en el original, pero en una línea que es del consumidor.
+  lineas[i] = 'export const MIO = "max-w-[1520px]";';
+  writeFileSync(estilos, lineas.join("\n"));
+  const r = correr(raiz);
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stderr, /max-w-\[1520px\]/);
+});
+
+test("en el propio kit no se descuenta nada, se corra desde donde se corra (#219)", () => {
+  const kit = fileURLToPath(new URL("../../", import.meta.url));
+  for (const [cwd, args] of [[kit, []], [join(kit, "scripts"), ["--dir", "../src"]], [join(kit, "src"), ["--dir", "."]]]) {
+    const r = correr(cwd, ...args);
+    assert.match(r.stdout, /[1-9]\d* violaciones/, `${cwd}: ${r.stderr}`);
+    assert.doesNotMatch(r.stdout, /del kit sin cambios/, cwd);
+  }
 });
 
 test("iconos: otras librerías", () => {

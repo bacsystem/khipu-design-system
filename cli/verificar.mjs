@@ -367,12 +367,13 @@ export function analizarTexto(original, { grupos = GRUPOS, monto = null } = {}) 
 /**
  * Quita los hallazgos que el original del kit también tiene: es código que `add` copió y el consumidor no tocó, y no le toca
  * arreglarlo. Se compara por regla, coincidencia y texto de la línea (tantas veces como estén en el original), así que lo que
- * cambie o añada en esos archivos se sigue revisando. `ruta` es relativa a la raíz del consumidor.
+ * cambie o añada en esos archivos se sigue revisando. `archivo` es absoluto; `raiz` es la del consumidor.
+ * Si el archivo es el propio original (se verifica el kit, desde cualquier carpeta), no se quita nada.
  */
-export function sinLoDelKit(ruta, texto, hallazgos, opciones, raizKit = RAIZ_DEL_KIT) {
-  const copia = ruta.split(sep).join("/").match(/^(?:.*\/)?(src\/(?:components|lib)\/.+)$/)?.[1];
+export function sinLoDelKit(archivo, texto, hallazgos, opciones, { raiz, raizKit = RAIZ_DEL_KIT }) {
+  const copia = relative(raiz, archivo).split(sep).join("/").match(/^(?:.*\/)?(src\/(?:components|lib)\/.+)$/)?.[1];
   const original = copia && join(raizKit, copia);
-  if (!hallazgos.length || !original || !existsSync(original)) return hallazgos;
+  if (!hallazgos.length || !original || !existsSync(original) || realpathSync(archivo) === realpathSync(original)) return hallazgos;
   const fuente = readFileSync(original, "utf8");
   const firma = (lineas) => (h) => `${h.regla}|${h.coincidencia}|${lineas[h.linea - 1].trim()}`;
   const delKit = new Map();
@@ -619,13 +620,9 @@ export function ejecutarVerificar(argv, { cwd = process.cwd(), salida = console.
       archivos++;
       const texto = readFileSync(ruta, "utf8");
       const opciones = { grupos: o.grupos, monto };
-      let hallazgos = analizarTexto(texto, opciones);
-      // En el propio kit el archivo es su original: ahí no se descuenta nada.
-      if (realpathSync(cwd) !== realpathSync(RAIZ_DEL_KIT)) {
-        const propios = sinLoDelKit(relative(cwd, ruta), texto, hallazgos, opciones);
-        delKit += hallazgos.length - propios.length;
-        hallazgos = propios;
-      }
+      const todos = analizarTexto(texto, opciones);
+      const hallazgos = sinLoDelKit(ruta, texto, todos, opciones, { raiz: cwd });
+      delKit += todos.length - hallazgos.length;
       if (hallazgos.length) porArchivo[k] = hallazgos;
     }
   }
