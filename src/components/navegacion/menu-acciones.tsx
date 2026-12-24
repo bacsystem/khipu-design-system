@@ -3,7 +3,7 @@
 import { useId } from "react";
 import { DotsThreeIcon } from "@phosphor-icons/react";
 import type { IconoComponente } from "@/lib/iconos";
-import { Menu, MenuContent, MenuItem, MenuLinkItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
+import { Menu, MenuContent, MenuItem, MenuLinkItem, MenuSeparator, MenuSubmenu, MenuSubmenuContent, MenuSubmenuTrigger, MenuTrigger } from "@/components/ui/menu";
 import { OBJETIVO_TACTIL } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
@@ -19,7 +19,22 @@ export type AccionFila = {
   ayuda?: string;
   /** Pinta un separador antes de esta acción. */
   separador?: boolean;
+  /**
+   * Acciones de un submenú. Con al menos una, el ítem abre un submenú y se ignoran `href`, `onClick` y `destructiva` (la destructiva es la
+   * acción de dentro, no el disparador). `[]` es una acción normal. Usa un solo nivel: en un móvil, más no se puede manejar.
+   */
+  hijos?: AccionFila[];
 };
+
+/**
+ * Qué se pinta para una acción.
+ *
+ * @internal Se exporta para poder probarla; no es API.
+ */
+export function tipoAccion(a: AccionFila): "submenu" | "enlace" | "boton" {
+  if (a.hijos?.length) return "submenu";
+  return a.href ? "enlace" : "boton";
+}
 
 /** Texto de ayuda de una acción deshabilitada, fuera del ítem para que no herede su opacidad y se lea con contraste normal. */
 export function AyudaAccion({ id, children }: { id: string; children: string }) {
@@ -33,13 +48,28 @@ export function AyudaAccion({ id, children }: { id: string; children: string }) 
 function ItemAccion({ accion: a }: { accion: AccionFila }) {
   const idAyuda = useId();
   const Icono = a.icon;
+  const tipo = tipoAccion(a);
+  const contenido = (
+    <>
+      {Icono ? <Icono /> : null}
+      {a.label}
+    </>
+  );
   return (
     <>
       {a.separador ? <MenuSeparator /> : null}
-      {a.href ? (
+      {tipo === "submenu" ? (
+        <MenuSubmenu>
+          <MenuSubmenuTrigger disabled={a.disabled} title={a.title} aria-describedby={a.ayuda ? idAyuda : undefined}>
+            {contenido}
+          </MenuSubmenuTrigger>
+          <MenuSubmenuContent className="min-w-44">
+            <ItemsAccion acciones={a.hijos ?? []} />
+          </MenuSubmenuContent>
+        </MenuSubmenu>
+      ) : tipo === "enlace" ? (
         <MenuLinkItem href={a.href} title={a.title}>
-          {Icono ? <Icono /> : null}
-          {a.label}
+          {contenido}
         </MenuLinkItem>
       ) : (
         <MenuItem
@@ -49,13 +79,20 @@ function ItemAccion({ accion: a }: { accion: AccionFila }) {
           aria-describedby={a.ayuda ? idAyuda : undefined}
           onClick={a.onClick}
         >
-          {Icono ? <Icono /> : null}
-          {a.label}
+          {contenido}
         </MenuItem>
       )}
       {a.ayuda ? <AyudaAccion id={idAyuda}>{a.ayuda}</AyudaAccion> : null}
     </>
   );
+}
+
+function ItemsAccion({ acciones }: { acciones: AccionFila[] }) {
+  return acciones.map((a) => (
+    <span key={a.label} className="contents">
+      <ItemAccion accion={a} />
+    </span>
+  ));
 }
 
 /** Botón "⋯" de fila que abre un menú con las acciones secundarias (ver, duplicar, descargar, eliminar…). */
@@ -74,11 +111,7 @@ export function MenuAcciones({ acciones, etiqueta = "Más acciones", className }
         <DotsThreeIcon weight="bold" className="size-4" />
       </MenuTrigger>
       <MenuContent side="bottom" align="end" className="min-w-44">
-        {acciones.map((a) => (
-          <span key={a.label} className="contents">
-            <ItemAccion accion={a} />
-          </span>
-        ))}
+        <ItemsAccion acciones={acciones} />
       </MenuContent>
     </Menu>
   );

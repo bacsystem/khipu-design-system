@@ -297,7 +297,7 @@ El selector de tema **no** está en la top bar: vive en el menú de usuario.
 ## 8b. Notificaciones y pestañas de ruta (`nav/centro-notificaciones.tsx`, `navegacion/tabs-ruta.tsx`)
 
 **`CentroNotificaciones`** — la campana de la top bar. Todo es dato de la app: `notificaciones: Notificacion[]` (`{ id, titulo, descripcion?, fecha /* ISO */, tono?, icono?, href?, categoria?, acciones?, leida }`), `categorias?: { id, etiqueta }[]`, `onLeer(id)`, `onLeerTodas()`, `verTodas?: { href, etiqueta }`, `textos?` (`Partial<TextosNotificaciones>`, valores en `TEXTOS_NOTIFICACIONES_ES`) y `locale?` para las fechas. El kit no guarda el estado de lectura: la app lo actualiza (o llama a su API) en los callbacks y vuelve a pasar la lista.
-- **Disparador:** `size-control` redondo (receta `CONTROL_FILTRO`), `aria-label` «Notificaciones, 3 sin leer» (`textos.etiquetaBoton`) y un punto `bg-destructive` solo si hay sin leer (decorativo: lo que anuncia el lector es el `aria-label`). Con `mostrarCuenta`, en lugar del punto va la cifra con `IndicadorBadge` (tono `error`; «99+» por encima de 99), también solo visual: el nombre accesible no cambia. La cifra va centrada en la esquina del botón y sobresale de él; desde dos cifras («10» a «99+») va 6 px más adentro para caber en los 12 px de margen del `TopBar` en un teléfono, también con una fuente ancha. `data-sin-leer` está en los dos casos mientras haya pendientes; con la cifra marca un envoltorio sin caja, así que un selector CSS pensado para el punto no la pinta (la marca es `[data-slot="indicador-badge-marca"]`).
+- **Disparador:** `size-control` redondo (receta `CONTROL_FILTRO`), `aria-label` «Notificaciones, 3 sin leer» (`textos.etiquetaBoton`) y un punto `bg-destructive` solo si hay sin leer (`IndicadorBadge punto="metido"`, 8 px; decorativo: lo que anuncia el lector es el `aria-label`). Con `mostrarCuenta`, en lugar del punto va la cifra con `IndicadorBadge` (tono `error`; «99+» por encima de 99), también solo visual: el nombre accesible no cambia. La cifra va centrada en la esquina del botón y sobresale de él; desde dos cifras («10» a «99+») va 6 px más adentro para caber en los 12 px de margen del `TopBar` en un teléfono, también con una fuente ancha. `data-sin-leer` está en los dos casos mientras haya pendientes; con el punto va en la marca, y con la cifra marca un envoltorio sin caja, así que un selector CSS pensado para el punto no la pinta (la marca es `[data-slot="indicador-badge-marca"]`).
 - **Panel:** `Popover` de 360 px (`md:w-90`; ancho completo menos 1 rem bajo `md`), diálogo nombrado por su título, con «N sin leer» como descripción (`aria-live="polite"`). «Marcar todas como leídas» solo con `onLeerTodas` y pendientes. Más de 4 notificaciones visibles → `ScrollArea` de `min(24rem, 60svh)`; con menos, el panel mide su contenido. Vacío → `EstadoVacio` compacto.
 - **Fila:** icono en caja del tono (el icono cambia con el tono: no depende solo del color), título (semibold si no leída), descripción a 2 líneas, `<time dateTime>` con `formatearFechaHora` (hora de Lima). Con `href` es un `Link`; sin `href` y sin leer, un `<button>` que la marca en el sitio; leída y sin enlace, texto. Las sin leer llevan un punto y «Sin leer» (`sr-only`). Abrir una sin leer llama a `onLeer(id)`; un clic simple en un enlace cierra el panel (⌘/Ctrl-clic abre otra pestaña y lo deja abierto).
 - **Acciones por notificación** (`acciones: { etiqueta, href?, onClick? }[]`): botones `ACCION_SECUNDARIA` bajo la fila, **fuera** de su enlace (no se anidan controles). Con `href` seguro son enlaces, sin él llaman a `onClick`; una sin ninguno de los dos se ignora. Usarlas marca la notificación como leída (`onLeer`).
@@ -319,7 +319,7 @@ El selector de tema **no** está en la top bar: vive en el menú de usuario.
 ## 9. Botones
 
 ### `ui/button.tsx` (cva)
-Base: `inline-flex items-center rounded-full text-control font-medium transition-all focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px disabled:opacity-50`.
+Base (resumida; la lista completa está en `buttonVariants` de `src/components/ui/button.tsx`): `inline-flex items-center rounded-full text-control font-medium`, foco `focus-visible:ring-2 focus-visible:ring-ring/50` con separación del fondo y `disabled:opacity-50`. Al pulsar se hunde un 2 % con escala (`motion-safe:active:scale-[0.98]`, lo mismo que la receta `PRESION` de `src/lib/estilos.ts`), salvo si abre un menú (`aria-haspopup`); con «reducir movimiento» no se mueve.
 
 | Variante | Estilo | Uso |
 |---|---|---|
@@ -903,6 +903,16 @@ Props nuevas, todas opcionales: `icono`, `tono` (`ok | aviso | error | neutro | 
 
 **`Avatar estado`** (`en-linea`, `ausente`, `ocupado`): punto abajo a la derecha que se distingue por color y por forma (pleno, anillo hueco, barra), con su texto para el lector de pantalla, traducible en `textosEstado`. Sin `estado` el avatar no cambia. **Fíjalo desde el primer render:** pasar de sin estado a con estado (o al revés) vuelve a montar el avatar y la foto se recarga con las iniciales a la vista; cambiar de un estado a otro no. Un control con `aria-label` que envuelva al avatar tapa ese texto: inclúyelo en la etiqueta.
 
+### Tarjeta enlace (`patrones/tarjeta-enlace`)
+
+Para tarjetas de módulo, de empresa o de registro que llevan a otra página. El enlace es el título y su área se estira con un `::after` hasta cubrir la tarjeta («stretched link»): no se anida ningún control dentro del enlace y el lector de pantalla oye un enlace con el nombre del título.
+
+- **Destino:** `href` para un `<a>`, o `render={<Link href="/modulos" />}` para el enlace del router. Sirve en un Server Component.
+- **Controles propios:** van en `accion` (o en `children`); funcionan por encima del enlace y tienen su propio tabulador, después del de la tarjeta. El resto del contenido queda debajo y también navega.
+- **Foco:** el anillo rodea la tarjeta entera.
+- **Título:** `h3` por defecto; `nivel` lo ajusta a la jerarquía de la página.
+- El texto de la tarjeta no se puede seleccionar con el ratón. Si hace falta copiar un dato (un RUC), ponlo con `BotonCopiar` en `accion`.
+
 ### Botón de cerrar (`ui/boton-cerrar`) y alerta descartable
 
 `BotonCerrar` es la X de todo el kit: `Dialog`, `Sheet` y `PanelLateral` usan `tamano="default"` (32 px); `Popover`, `Toast`, `Banner` y `Alerta`, `tamano="sm"` (18 px, para no hacer más alta la banda). Con `heredarColor` toma el color del tono. Es un `<button type="button">` que reenvía sus props y la `ref`, así que sirve en el `render` de un `Close` de base-ui. Su nombre es `etiqueta` («Cerrar»); cada componente lo pasa desde su propia `etiquetaCerrar` (`ToastProvider` incluido). Para una X propia, usa este componente en vez de pintar otra.
@@ -926,6 +936,17 @@ Para detalles y formularios largos. `secciones={[{ id, titulo, nivel? }]}` apunt
 - **`contador`** (con `maxLength`; sin él no pinta nada): «120/250» debajo, en rojo solo si un `value` puesto por código se pasa. El lector de pantalla oye «120 de 250 caracteres» al entrar y, en el último 10 %, lo que queda, un segundo después de dejar de escribir. `textosContador` traduce los tres textos.
 - **Qué cuenta:** lo mismo que `maxLength`, unidades UTF-16 (un emoji suele valer 2). Si tu API cuenta otra cosa, valida también en el servidor.
 - **Maquetación:** con contador, el área y la cifra van en un `div`; `className` y `ref` siguen siendo del `textarea`.
+
+### Submenús (`ui/menu`, `navegacion/menu-acciones`)
+Para agrupar variantes de una misma acción («Exportar ▸ PDF / XML / CSV»). **Un solo nivel**: en un móvil, más no se puede manejar.
+
+- En `ui/menu`: `MenuSubmenu` envuelve un `MenuSubmenuTrigger` (un ítem con caret) y un `MenuSubmenuContent`. El panel sale en `inline-end` y se voltea o reubica si no cabe.
+- En `MenuAcciones`: `AccionFila.hijos`. Con al menos una, el ítem abre el submenú y se ignoran `href`, `onClick` y `destructiva` (marca destructiva la acción de dentro); `disabled`, `ayuda`, `icon`, `title` y `separador` siguen valiendo. `[]` es una acción normal.
+- Teclado (base-ui): → abre con el foco en el primer ítem, ← o Escape cierran el submenú y devuelven el foco al disparador. En RTL envuelve la app en el `DirectionProvider` de `@base-ui/react`: las flechas y el lado salen de él.
+
+```tsx
+<MenuAcciones acciones={[{ label: "Exportar", hijos: [{ label: "PDF", onClick: pdf }, { label: "XML", onClick: xml }] }]} />
+```
 
 ### Pendientes
 

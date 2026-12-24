@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import fs, { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { analizarTexto, comparar, agrupar } from "../../cli/verificar.mjs";
-import { revisarRecetas } from "../verificar-alturas.mjs";
+import { analizarTexto, comparar, agrupar, ejecutarVerificar } from "../../cli/verificar.mjs";
+import { avisoAlturas, revisarRecetas } from "../verificar-alturas.mjs";
+import { nombreAlturaControl } from "../../cli/reglas.mjs";
 import { revisarTexto } from "../verificar-tipografia.mjs";
 
 const CLI = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "cli", "khipu.mjs");
@@ -94,6 +96,73 @@ test("alturas: GrupoEntrada, por su receta y por su etiqueta (#193)", () => {
   assert.deepEqual(reglas('cn(GRUPO_CAMPO, "h-9")', { grupos: ["alturas"] }), ["alturas/receta"]);
   assert.deepEqual(reglas('<GrupoEntrada prefijo={<Globe />} className="h-9">a</GrupoEntrada>', { grupos: ["alturas"] }), ["alturas/componente"]);
   assert.deepEqual(reglas('<GrupoEntrada className="w-full">a</GrupoEntrada>', { grupos: ["alturas"] }), []);
+});
+
+test("alturas: llaves de cualquier nivel antes de className (#219)", () => {
+  const alturas = (texto) => analizarTexto(texto, { grupos: ["alturas"] }).map((h) => `${h.linea}|${h.coincidencia}`);
+  assert.deepEqual(alturas('<GrupoEntrada accionInicio={<SelectCampo value={pais} />} className="h-9">a</GrupoEntrada>'), ["1|h-9"]);
+  assert.deepEqual(alturas('<Button\n  onClick={() => { if (a) { guardar({ b: { c: "}" } }); } }}\n  className={cn("x", { "h-9": a })}\n/>'), ["1|h-9"]);
+  // La `className` de lo que va dentro de otra prop es de ese elemento, no del control de fuera.
+  assert.deepEqual(alturas('<GrupoEntrada accionInicio={<Icono className="size-4" />}>a</GrupoEntrada>'), []);
+  assert.deepEqual(alturas('<Entrada onChange={f} />\n<div className="h-9" />'), []);
+  assert.deepEqual(alturas('<Button data-className="h-9" />'), []);
+  // El apóstrofo de un texto JSX dentro de una prop no abre una cadena.
+  assert.deepEqual(alturas('<Button icono={<span>\n  l\'eau\n</span>} className="h-9">a</Button>'), ["1|h-9"]);
+});
+
+test("alturas: el aviso dice la altura del token (#219)", () => {
+  const tema = readFileSync(new URL("../../src/styles/theme.css", import.meta.url), "utf8");
+  const px = Number(tema.match(/--spacing-control:\s*([\d.]+)rem/)[1]) * 16;
+  assert.equal(px, 32);
+  const [hallazgo] = analizarTexto('<Button className="h-9">a</Button>', { grupos: ["alturas"] });
+  assert.match(hallazgo.mensaje, /h-control \(32 px\)/);
+  assert.match(avisoAlturas(), /h-control \(32 px\)/);
+  assert.equal(nombreAlturaControl("@theme { --spacing-control: 2.5rem; }"), "h-control (40 px)");
+  assert.equal(nombreAlturaControl(""), "h-control");
+});
+
+test("un consumidor recién creado con add pasa verificar; lo que cambie en lo copiado se sigue revisando (#219)", () => {
+  const raiz = app({});
+  const add = spawnSync(process.execPath, [CLI, "add", "grupo-entrada"], { cwd: raiz, encoding: "utf8" });
+  assert.equal(add.status, 0, add.stderr);
+  const limpio = correr(raiz);
+  assert.equal(limpio.status, 0, limpio.stdout);
+  assert.match(limpio.stdout, /0 violaciones, 0 nuevas.*\d+ más, del kit sin cambios/);
+
+  const estilos = join(raiz, "src/lib/estilos.ts");
+  const original = readFileSync(estilos, "utf8");
+  const repetida = original.split("\n").find((l) => l.includes("max-w-[1520px]"));
+  // Una línea nueva y una copia de más de una del kit: las dos son del consumidor.
+  writeFileSync(estilos, `${original}\nexport const MIA = "p-[7px]";\n${repetida}\n`);
+  const sucio = correr(raiz);
+  assert.equal(sucio.status, 1, sucio.stdout);
+  assert.match(sucio.stderr, /p-\[7px\]/);
+  assert.match(sucio.stderr, /max-w-\[1520px\]/);
+  assert.match(sucio.stdout, /2 violaciones, 2 nuevas/);
+});
+
+test("lo del kit reescrito como código propio sí cuenta (#219)", () => {
+  const raiz = app({});
+  assert.equal(spawnSync(process.execPath, [CLI, "add", "grupo-entrada"], { cwd: raiz }).status, 0);
+  const estilos = join(raiz, "src/lib/estilos.ts");
+  const lineas = readFileSync(estilos, "utf8").split("\n");
+  const i = lineas.findIndex((l) => l.includes("max-w-[1520px]"));
+  assert.ok(i >= 0);
+  // La misma clase, tantas veces como en el original, pero en una línea que es del consumidor.
+  lineas[i] = 'export const MIO = "max-w-[1520px]";';
+  writeFileSync(estilos, lineas.join("\n"));
+  const r = correr(raiz);
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stderr, /max-w-\[1520px\]/);
+});
+
+test("en el propio kit no se descuenta nada, se corra desde donde se corra (#219)", () => {
+  const kit = fileURLToPath(new URL("../../", import.meta.url));
+  for (const [cwd, args] of [[kit, []], [join(kit, "scripts"), ["--dir", "../src"]], [join(kit, "src"), ["--dir", "."]]]) {
+    const r = correr(cwd, ...args);
+    assert.match(r.stdout, /[1-9]\d* violaciones/, `${cwd}: ${r.stderr}`);
+    assert.doesNotMatch(r.stdout, /del kit sin cambios/, cwd);
+  }
 });
 
 test("iconos: otras librerías", () => {
@@ -184,14 +253,61 @@ test("CLI: errores de uso salen con 2", () => {
   assert.equal(correr(raiz, "--monto", "(").status, 2);
 });
 
-test("CLI: rápido en una app de ~400 archivos", () => {
-  const archivos = {};
-  for (let i = 0; i < 400; i++) archivos[`src/f${i}.tsx`] = LIMPIO.repeat(40);
-  const raiz = app(archivos);
-  const t = Date.now();
-  const r = correr(raiz, "--dir", "src");
-  assert.equal(r.status, 0, r.stderr);
-  assert.ok(Date.now() - t < 5000, `tardó ${Date.now() - t} ms`);
+// Rendimiento (#241): sin límites de tiempo de pared, que fallaban con la máquina cargada. Se mide lo que no depende
+// de la carga: cuántas veces se lee cada archivo y el tiempo de CPU frente a una referencia medida en el mismo proceso.
+const cpu = (f) => {
+  const antes = process.cpuUsage();
+  f();
+  const { user, system } = process.cpuUsage(antes);
+  return user + system;
+};
+const CALLADO = { salida: () => {}, error: () => {} };
+const app400 = () => app(Object.fromEntries(Array.from({ length: 400 }, (_, i) => [`src/f${i}.tsx`, LIMPIO.repeat(40)])));
+
+test("CLI: en una app de ~400 archivos lee cada uno una sola vez", () => {
+  const raiz = app400();
+  const original = fs.readFileSync;
+  const leidos = [];
+  fs.readFileSync = (ruta, ...resto) => {
+    if (String(ruta).startsWith(join(raiz, "src"))) leidos.push(String(ruta));
+    return original(ruta, ...resto);
+  };
+  syncBuiltinESMExports();
+  try {
+    assert.equal(ejecutarVerificar(["--dir", "src"], { cwd: raiz, ...CALLADO }), 0);
+  } finally {
+    fs.readFileSync = original;
+    syncBuiltinESMExports();
+  }
+  assert.equal(new Set(leidos).size, 400);
+  assert.equal(leidos.length, 400, "algún archivo se leyó más de una vez");
+});
+
+test("CLI: en una app de ~400 archivos cuesta una sola pasada de análisis", () => {
+  const raiz = app400();
+  const rutas = Array.from({ length: 400 }, (_, i) => join(raiz, `src/f${i}.tsx`));
+  const referencia = [];
+  const cli = [];
+  // Intercaladas y quedándose con la mejor de cada una: la carga de la máquina afecta por igual a las dos.
+  for (let ronda = 0; ronda < 3; ronda++) {
+    referencia.push(cpu(() => rutas.forEach((r) => analizarTexto(readFileSync(r, "utf8")))));
+    cli.push(cpu(() => assert.equal(ejecutarVerificar(["--dir", "src"], { cwd: raiz, ...CALLADO }), 0)));
+  }
+  const proporcion = Math.min(...cli) / Math.min(...referencia);
+  assert.ok(proporcion < 1.5, `verificar cuesta ${proporcion.toFixed(2)} veces analizar cada archivo una vez`);
+});
+
+test("analizarTexto: el coste crece en proporción al tamaño del archivo", () => {
+  const corto = LIMPIO.repeat(160);
+  const largo = LIMPIO.repeat(640); // 4 veces más: ~4x si es lineal, ~16x si es cuadrático
+  const cortos = [];
+  const largos = [];
+  for (let ronda = 0; ronda < 3; ronda++) {
+    cortos.push(cpu(() => { for (let i = 0; i < 16; i++) analizarTexto(corto); }));
+    largos.push(cpu(() => { for (let i = 0; i < 16; i++) analizarTexto(largo); }));
+  }
+  const proporcion = Math.min(...largos) / Math.min(...cortos);
+  assert.ok(proporcion < 8, `4 veces más texto cuesta ${proporcion.toFixed(1)} veces más`);
 });
 
 test("khipu-ds sin comando lista verificar en la ayuda", () => {
