@@ -54,10 +54,10 @@ Cada archivo de `src/components/**` y `src/lib/*.ts` es una subruta pública del
    - La galería no muestra un `@internal`.
    - La prosa de `docs/design-system.md` no documenta sus props ni su uso. Puede nombrarlo cuando explica una decisión de diseño de un componente público, marcado «(interno, ADR 0001)».
    - Las listas generadas de archivos (§19) los incluyen porque son subrutas reales, y no se tocan.
-5. **Guard (issue para devops):** un test que emita los `.d.ts` de `src/components` y `src/lib` con `--stripInternal` en una carpeta temporal y los compile con `tsc --noEmit`. Falla si un tipo público referencia uno interno.
+5. **Guard (#285, devops):** un test que emita los `.d.ts` de `src/components` y `src/lib` con `--stripInternal` en una carpeta temporal y los compile con `tsc --noEmit`. Falla si un tipo público referencia uno interno.
    - Con el código de #280 tal como estaba en `27612dd`, fallaría por `EntradaFecha`.
    - El build del paquete sigue sin `stripInternal`: el guard solo comprueba.
-6. **Transición (issue para los dueños de cada carpeta):** `main` (1cb4a62) incumple las reglas 1 y 4 en estos puntos, que se adaptan en un issue propio, antes o junto con el guard:
+6. **Transición (#284, va antes que #285):** `main` (1cb4a62) incumple las reglas 1 y 4 en estos puntos, que se adaptan en un issue propio, antes o junto con el guard:
    - los siete JSDoc `@internal` pasan al formato del punto 1, en cada declaración;
    - en `rechazo-decimal.ts`, `TextosAvisoDecimal` queda público y el resto se marca;
    - `docs/design-system.md:603` (`rechazo-decimal`) y `:852` (`useNaceQuieto`) se marcan «(interno, ADR 0001)».
