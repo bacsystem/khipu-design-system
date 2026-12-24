@@ -107,7 +107,8 @@ for (const [key, desde, destino] of [["ArrowRight", "2026-12", "2027-01"], ["Arr
 test("un mes deshabilitado que recibe el foco no pasa a ser el del tabulador ni el origen de las teclas", () => {
   const props = { valor: "2025-03", min: "2025-03" };
   const enfocar = (mes) => (a) => elementos(a, (e) => e.props["data-iso"] === mes)[0].props.onFocus();
-  assert.deepEqual(tabulable(tras(enfocar("2025-02"), props)), ["2025-03"]);
+  // El del tabulador se queda donde estaba: ni el deshabilitado ni el límite más cercano.
+  assert.deepEqual(tabulable(tras(enfocar("2025-02"), { ...props, valor: "2025-09" })), ["2025-09"]);
   assert.deepEqual(tabulable(tras(enfocar("2025-05"), props)), ["2025-05"]);
   assert.deepEqual(tabulable(tras(tecla("ArrowRight", "2025-02"), props)), ["2025-04"]);
 });
