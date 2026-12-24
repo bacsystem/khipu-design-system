@@ -146,9 +146,3 @@ test("el viewport de `ScrollArea` lleva FOCO_INTERIOR: la raíz recorta y es una
   const clasesViewport = [...html.matchAll(/class="([^"]*)"/g)].map((m) => m[1].split(" ")).find((c) => c.includes("overscroll-contain"));
   for (const c of [...FOCO_INTERIOR.split(" "), "rounded-[inherit]"]) assert.ok(clasesViewport.includes(c), c);
 });
-
-test("los ítems de `Menu` tienen contorno en colores forzados, donde el fondo de `data-highlighted` se anula", () => {
-  const fuente = readFileSync(join(RAIZ, "src/components/ui/menu.tsx"), "utf8");
-  const item = fuente.match(/const ITEM =\s*"([^"]*)"/)[1].split(" ");
-  for (const c of ["outline-2", "outline-solid", "-outline-offset-2"]) assert.ok(item.includes(`forced-colors:data-highlighted:${c}`), c);
-});

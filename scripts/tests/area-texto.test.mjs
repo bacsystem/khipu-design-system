@@ -28,7 +28,7 @@ test("CAMPO es la altura más CAMPO_BASE, y CAMPO_BASE no fija ninguna", () => {
   assert.equal(CAMPO, `h-control ${CAMPO_BASE}`);
   assert.equal(
     CAMPO,
-    "h-control w-full cursor-text rounded-lg border border-input bg-card px-3 text-campo md:text-control text-foreground transition-[border-color,box-shadow] duration-(--duracion-rapida) ease-salida outline-none placeholder:text-texto-terciario focus:border-acento-texto focus:ring-3 focus:ring-acento/55 dark:focus:border-acento dark:focus:ring-acento/25 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/15 disabled:cursor-not-allowed disabled:opacity-60 dark:aria-invalid:focus:border-destructive dark:aria-invalid:focus:ring-destructive/15 aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-solid aria-invalid:focus-visible:outline-offset-2 aria-invalid:focus-visible:outline-ring",
+    "h-control w-full cursor-text rounded-lg border border-input bg-card px-3 text-campo md:text-control text-foreground transition-[border-color,box-shadow] duration-(--duracion-rapida) ease-salida outline-none placeholder:text-texto-terciario focus:border-acento-texto focus:ring-3 focus:ring-acento/55 dark:focus:border-acento dark:focus:ring-acento/25 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/15 disabled:cursor-not-allowed disabled:opacity-60 dark:aria-invalid:focus:border-destructive dark:aria-invalid:focus:ring-destructive/15 aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-solid aria-invalid:focus-visible:outline-offset-2 aria-invalid:focus-visible:outline-ring forced-colors:focus:outline-2 forced-colors:focus:outline-solid",
   );
   assert.doesNotMatch(CAMPO_BASE, /(^| |:)h-/);
 });
