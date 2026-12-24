@@ -24,9 +24,24 @@ export function nombreAlturaControl(tema = "") {
   return m ? `h-control (${Number(m[1]) * (m[2] === "rem" ? 16 : 1)} px)` : "h-control";
 }
 
+// `[&…]:` cuyo selector se queda en el propio elemento: tras `&`, solo otro `&`, clases, ids, atributos y pseudo-clases
+// (con paréntesis anidados, como `:has(>svg)`). Un combinador (`_`, `>`, `+`, `~`) lleva a otro elemento y no casa
+// (por eso los nombres no admiten `_`: en una clase de Tailwind es un espacio). En una lista (`[&:hover,&:focus]`) todos los
+// selectores tienen que quedarse en el elemento.
+const PARENTESIS = String.raw`\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)`;
+const PARTE_PROPIA = String.raw`(?:&|[.#][a-zA-Z0-9-]+|:(?!:|(?:before|after|first-letter|first-line)\b)[a-zA-Z0-9-]+(?:${PARENTESIS})?|\[(?:[^\[\]]|\[[^\[\]]*\])*\])`;
+const VARIANTE_PROPIA = String.raw`\[&${PARTE_PROPIA}*(?:,_*&${PARTE_PROPIA}*)*\]:`;
+// El principio de una variante que se va a otra caja: un descendiente, un hermano o un pseudo-elemento. Si está en la cadena
+// (`[&_svg]:hover:`, `[&_svg]:[&:hover]:`), la altura no es la del control, aunque detrás vengan otras variantes.
+const VARIANTE_AJENA = String.raw`\[&${PARTE_PROPIA}*(?:[_>+~]|::|:(?:before|after|first-letter|first-line)\b)`;
+
 /**
  * Clase que fija altura o `size` (todo control mide `h-control`; `h-auto` sí se permite). Grupo 1 = la clase completa.
  * Cuenta cualquier valor distinto de auto/control (`h-9`, `h-[40px]`, `h-(--alto)`, `size-14`). No cuenta `[&_svg]:size-4`: esa clase apunta al icono, no al control.
- * `[&]:h-40` sí cuenta: `&` a secas es el propio control (#244).
+ * También cuenta una variante arbitraria que apunta al propio control (`[&]:h-40`, #244; `[&:hover]`, `[&.activo]`, `[&&]`,
+ * `[&[data-x]]`, #262). No cuenta la que baja a otro elemento (`[&_svg]`, `[&>span]`, `[&~p]`) ni la de un pseudo-elemento (`[&::after]`), tampoco
+ * si detrás lleva más variantes.
  */
-export const ALTURA = /(?<![\w-]|(?<!\[&)\]:)((?:[a-z-]+:)*(?:h|size)-(?!auto\b|control\b)(?:\([^)\s]*\)|[^\s"'`,)}])+)/;
+export const ALTURA = new RegExp(
+  `(?<![\\w-]|\\]:(?<!${VARIANTE_PROPIA}))(?<!${VARIANTE_AJENA}[^\\s"'\`]*:)((?:[a-z-]+:)*(?:h|size)-(?!auto\\b|control\\b)(?:\\([^)\\s]*\\)|[^\\s"'\`,)}])+)`,
+);
