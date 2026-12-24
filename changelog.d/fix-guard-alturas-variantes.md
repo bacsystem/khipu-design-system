@@ -4,4 +4,4 @@
 
 ### Fixed
 
-- `khipu-ds verificar` y `check:alturas` ya no marcan lo que no es la altura del control: `[&_svg]:!size-4` (con `!` delante) y `*:h-7` o `**:…:h-7` (los hijos) (#265). Si lo tenías en la baseline, la entrada queda sobrante (`--podar` la quita).
+- `khipu-ds verificar` y `check:alturas` ya no marcan lo que no es la altura del control: `[&_svg]:!size-4` (con `!` delante) y `*:h-7` o `**:…:h-7` (los hijos) (#265). Si lo tenías en la baseline, la entrada queda sobrante y con `--estricto` sale con 1 («Entradas de baseline sin uso»): pasa una vez `--podar`.
