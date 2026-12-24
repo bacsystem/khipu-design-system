@@ -300,9 +300,9 @@ test("CLI: en una app de ~400 archivos cuesta una sola pasada de análisis", () 
 // Se comparan dos mediciones del MISMO total de texto: 16 pasadas sobre un archivo corto frente a una sobre uno 16 veces más
 // largo. Lineal: cuestan lo mismo (~1); cuadrático: el largo cuesta ~16 veces más. El umbral, 4, queda a 4x de cada lado, y las
 // dos duran parecido y se miden intercaladas, así que la carga les pega por igual (#301, como #294). El texto no tiene hallazgos:
-// numerar la línea de cada uno sí cuesta hoy en proporción a hallazgos por tamaño.
+// numerar la línea de cada uno (`lineaDe`) cuesta hoy en proporción a hallazgos por tamaño (#303).
 // Asíncrono y con pausas: a un test síncrono el `timeout` no lo corta, y una mutación muy cuadrática colgaría la suite.
-test("analizarTexto: el coste crece en proporción al tamaño del archivo", { timeout: 30_000 }, async (t) => {
+test("analizarTexto: sin hallazgos, el coste crece en proporción al tamaño del archivo", { timeout: 30_000 }, async (t) => {
   const corto = LIMPIO.repeat(80);
   const largo = LIMPIO.repeat(1280);
   const cortos = [];
@@ -314,7 +314,7 @@ test("analizarTexto: el coste crece en proporción al tamaño del archivo", { ti
     t.signal.throwIfAborted();
   }
   const proporcion = Math.min(...largos) / Math.min(...cortos);
-  assert.ok(proporcion < 4, `un archivo 16 veces más largo cuesta ${proporcion.toFixed(1)} veces más por carácter`);
+  assert.ok(proporcion < 4, `sin hallazgos, un archivo 16 veces más largo cuesta ${proporcion.toFixed(1)} veces más por carácter`);
 });
 
 test("khipu-ds sin comando lista verificar en la ayuda", () => {
