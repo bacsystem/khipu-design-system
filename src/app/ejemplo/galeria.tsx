@@ -653,6 +653,11 @@ export function Galeria() {
                 <FileTextIcon className="size-4" />
               </a>
             </IndicadorBadge>
+            <IndicadorBadge punto="metido" etiqueta={() => "con mensajes sin leer"} atributosMarca={{ "data-demo": "metido" }}>
+              <Button variant="outline" size="icon" aria-label="Avisos" onClick={() => toast.info("Tienes avisos nuevos")}>
+                <BellIcon />
+              </Button>
+            </IndicadorBadge>
             <IndicadorBadge cuenta={5} tono="neutro" etiqueta={(n) => `${n} tareas asignadas`}>
               <Avatar nombre="Rosa Quispe" />
             </IndicadorBadge>
