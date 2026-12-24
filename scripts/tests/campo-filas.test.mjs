@@ -11,5 +11,7 @@ test("Campo apila sus filas arriba aunque su contenedor lo estire", () => {
   const clases = (p) => renderToStaticMarkup(h(Campo, { id: "x", etiqueta: "E", ...p }, h(Entrada, { id: "x" }))).match(/^<div class="([^"]*)"/)[1].split(" ");
   assert.ok(clases({}).includes("content-start"));
   assert.ok(clases({ className: "md:col-span-2" }).includes("content-start"));
-  assert.ok(!clases({ className: "content-end" }).includes("content-start"), "quien necesite otra alineación la pide por className");
+  // La vía de escape que documenta el fragmento: tiene que sustituir a `content-start`, no convivir con ella.
+  const estirado = clases({ className: "content-stretch" });
+  assert.ok(estirado.includes("content-stretch") && !estirado.includes("content-start"));
 });
