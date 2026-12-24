@@ -23,7 +23,8 @@ export function Acordeon({ items, defaultAbiertos = [], multiple = false, classN
               <CaretDownIcon weight="bold" className="size-4 shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:duration-(--duracion-media) motion-safe:ease-salida group-data-panel-open:rotate-180" />
             </AccordionPrimitive.Trigger>
           </AccordionPrimitive.Header>
-          <AccordionPrimitive.Panel className="h-(--accordion-panel-height) overflow-hidden text-control text-muted-foreground data-ending-style:h-0 data-starting-style:h-0 motion-safe:transition-[height] motion-safe:duration-(--duracion-media) motion-safe:ease-salida">
+          {/* Sin duración de animación: la regla global de «reducir movimiento» se la pondría y base-ui avisa de que hay transición y animación (#162). */}
+          <AccordionPrimitive.Panel className="h-(--accordion-panel-height) overflow-hidden text-control text-muted-foreground data-ending-style:h-0 data-starting-style:h-0 motion-safe:transition-[height] motion-safe:duration-(--duracion-media) motion-safe:ease-salida [animation-duration:0s]!">
             <div className="px-4 pb-4">{it.contenido}</div>
           </AccordionPrimitive.Panel>
         </AccordionPrimitive.Item>
