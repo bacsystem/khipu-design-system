@@ -134,5 +134,5 @@ for (const [ruta, uso] of Object.entries(CONSUMIDORES)) {
 test("ToastProvider: `etiquetaCerrar` («Cerrar» por defecto) llega a la lista", () => {
   const codigo = fuente("feedback/toast");
   assert.match(codigo, /etiquetaCerrar = "Cerrar"/);
-  assert.match(codigo, /<Lista etiquetaCerrar=\{etiquetaCerrar\} \/>/);
+  assert.match(codigo, /<Lista [^>]*etiquetaCerrar=\{etiquetaCerrar\}/);
 });

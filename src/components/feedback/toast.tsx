@@ -26,10 +26,7 @@ function Lista({ etiqueta, etiquetaCerrar }: { etiqueta: string; etiquetaCerrar:
   const { toasts } = ToastPrimitive.useToastManager();
   return (
     <ToastPrimitive.Portal>
-      <ToastPrimitive.Viewport
-        aria-label={etiqueta}
-        className={cn("fixed inset-x-0 mx-auto md:inset-x-auto md:right-4 md:mx-0 bottom-[calc(1rem+var(--khipu-reserva-inferior,0px))] z-60 flex w-[min(360px,calc(100vw-2rem))] flex-col gap-2 rounded-xl", FOCO)}
-      >
+      <ToastPrimitive.Viewport aria-label={etiqueta} className={cn("fixed inset-x-0 mx-auto md:inset-x-auto md:right-4 md:mx-0 bottom-[calc(1rem+var(--khipu-reserva-inferior,0px))] z-60 flex w-[min(360px,calc(100vw-2rem))] flex-col gap-2 rounded-xl", FOCO)}>
         {toasts.map((t) => {
           const tono = tonoDe(t.type);
           const Icono = ICONOS[tono];
