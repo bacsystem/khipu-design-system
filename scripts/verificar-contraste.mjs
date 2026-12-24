@@ -75,6 +75,7 @@ export const PARES_NO_TEXTO = [
   ["--ring", "--secondary"], // `FOCO_INTERIOR` y los focos sin separación caen sobre el propio control: segmentos, chips, filas (#260)
   ["--ring", "--accent"],
   ["--ring", "--sidebar"], // disparadores del sidebar (`SelectorContexto`, `MenuUsuario`)
+  ["--background", "--foreground"], // `FOCO_INVERTIDO`: el contorno sobre la barra de selección invertida (#270)
   ["--info-foreground", "--info"], // punto de la PillEstado info
   ["--chart-trazo-base", "--card"],
   ["--chart-trazo-destacado", "--card"],
