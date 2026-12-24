@@ -90,6 +90,12 @@ test("alturas: receta con h-N y control JSX con className", () => {
   assert.deepEqual(reglas('<Button className="h-control">a</Button>', { grupos: ["alturas"] }), []);
 });
 
+test("alturas: GrupoEntrada, por su receta y por su etiqueta (#193)", () => {
+  assert.deepEqual(reglas('cn(GRUPO_CAMPO, "h-9")', { grupos: ["alturas"] }), ["alturas/receta"]);
+  assert.deepEqual(reglas('<GrupoEntrada prefijo={<Globe />} className="h-9">a</GrupoEntrada>', { grupos: ["alturas"] }), ["alturas/componente"]);
+  assert.deepEqual(reglas('<GrupoEntrada className="w-full">a</GrupoEntrada>', { grupos: ["alturas"] }), []);
+});
+
 test("iconos: otras librerías", () => {
   assert.deepEqual(reglas('import { X } from "lucide-react";', { grupos: ["iconos"] }), ["iconos/paquete"]);
   assert.deepEqual(reglas('import { X } from "@phosphor-icons/react";', { grupos: ["iconos"] }), []);

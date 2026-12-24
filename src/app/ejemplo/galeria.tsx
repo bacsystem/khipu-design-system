@@ -50,6 +50,7 @@ import { Pasos, TarjetaPaso } from "@/components/navegacion/pasos";
 import { Tabs } from "@/components/navegacion/tabs";
 import { DemoAcciones } from "./demo-acciones";
 import { DemoAvisos } from "./demo-avisos";
+import { DemoBotonCerrar } from "./demo-boton-cerrar";
 import { DemoEscena } from "./demo-escena";
 import { DemoTarjetaEnlace } from "./demo-tarjeta-enlace";
 import { DemoIndice } from "./demo-indice";
@@ -291,6 +292,8 @@ export function Galeria() {
       {/* Paso 5.5: entra entre las dos vecinas sin renumerar el resto. */}
       <DemoAcciones className={SECCION} style={pasoEntrada(5.5)} />
 
+      {/* Paso 5.8: entra antes de Feedback sin renumerar el resto. */}
+      <DemoBotonCerrar className={SECCION} style={pasoEntrada(5.8)} />
       {/* Paso 5.9: entra antes de Feedback sin renumerar el resto. */}
       <DemoTarjetaEnlace className={SECCION} style={pasoEntrada(5.9)} />
 
@@ -537,13 +540,13 @@ export function Galeria() {
             <BotonGoogle clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID} texto="continue_with" idioma="es" onCredencial={() => toast.ok("Google respondió", "El ID token se manda al backend para verificarlo.")} />
           </div>
           <Campo id="g-rango" etiqueta="Rango de emisión">
-            <EntradaRangoFechas valor={rango} onCambio={setRango} />
+            <EntradaRangoFechas id="g-rango" valor={rango} onCambio={setRango} />
           </Campo>
           <Campo id="g-descuento-deslizador" etiqueta="Descuento" ayuda="Aplica sobre el subtotal">
-            <Deslizador etiqueta="Descuento" valor={descuento} onCambio={(v) => setDescuento(v as number)} min={0} max={50} formato={(v) => `${v}%`} />
+            <Deslizador id="g-descuento-deslizador" etiqueta="Descuento" valor={descuento} onCambio={(v) => setDescuento(v as number)} min={0} max={50} formato={(v) => `${v}%`} />
           </Campo>
           <Campo id="g-montos" etiqueta="Rango de montos" ayuda="Filtra la tabla por total">
-            <Deslizador etiqueta="Monto" valor={rangoMonto} onCambio={(v) => setRangoMonto(v as [number, number])} min={0} max={3000} paso={50} formato={(v) => formatearMonto("PEN", v)} />
+            <Deslizador id="g-montos" etiqueta="Monto" valor={rangoMonto} onCambio={(v) => setRangoMonto(v as [number, number])} min={0} max={3000} paso={50} formato={(v) => formatearMonto("PEN", v)} />
           </Campo>
           <div className="grid gap-3">
             <Casilla id="g-auto" etiqueta="Enviar automáticamente a SUNAT" descripcion="Si no, queda firmado hasta que lo envíes" defaultChecked />

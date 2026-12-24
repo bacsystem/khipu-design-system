@@ -1,7 +1,8 @@
 // Los textos en castellano que un componente escribía a mano (nombres accesibles, «Cancelar», «Copiado») ahora llegan por una prop opcional con el castellano como valor por
 // defecto: sin pasarla no cambia nada, y una app en otro idioma la traduce.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createElement } from "react";
@@ -54,5 +55,13 @@ test("lo que solo se ve tras una acción (BotonCopiar «Copiado», ConfirmacionE
 
   const popover = fuente("components/ui/popover.tsx");
   assert.match(popover, /etiquetaCerrar = "Cerrar"/);
-  assert.match(popover, /aria-label=\{etiquetaCerrar\}/);
+  assert.match(popover, /<BotonCerrar etiqueta=\{etiquetaCerrar\}/);
+});
+
+test("ningún componente escribe a mano el nombre «Cerrar» de su X", () => {
+  const raiz = fileURLToPath(new URL("../../src/components", import.meta.url));
+  const fijos = readdirSync(raiz, { recursive: true })
+    .filter((archivo) => archivo.endsWith(".tsx"))
+    .filter((archivo) => /aria-label="Cerrar( aviso)?"/.test(readFileSync(join(raiz, archivo), "utf8")));
+  assert.deepEqual(fijos, []);
 });

@@ -2,6 +2,7 @@
 
 import { Autocomplete as AutocompletePrimitive } from "@base-ui/react/autocomplete";
 import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
+import { useAtributosCampo } from "@/components/formularios/campo-contexto";
 import { CAMPO, POPUP_LISTA } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +19,8 @@ export function Autocomplete({
   placeholder = "Buscar…",
   vacio = "Sin sugerencias",
   disabled,
+  invalido,
+  describidoPor,
   className,
 }: {
   id: string;
@@ -27,12 +30,16 @@ export function Autocomplete({
   placeholder?: string;
   vacio?: string;
   disabled?: boolean;
+  /** Marca el campo con error y lo une a su mensaje; dentro de un `Campo` con el mismo `id` se enlazan solos. */
+  invalido?: boolean;
+  describidoPor?: string;
   className?: string;
 }) {
+  const a = useAtributosCampo({ id, invalido, describidoPor });
   return (
     <AutocompletePrimitive.Root items={items} value={valor} onValueChange={(v) => onCambio?.(v)} disabled={disabled}>
       <div className="relative flex h-fit items-center">
-        <AutocompletePrimitive.Input id={id} placeholder={placeholder} className={cn(CAMPO, "pr-9", className)} />
+        <AutocompletePrimitive.Input id={id} aria-invalid={a["aria-invalid"]} aria-describedby={a["aria-describedby"]} placeholder={placeholder} className={cn(CAMPO, "pr-9", className)} />
         <AutocompletePrimitive.Clear aria-label="Limpiar" className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-muted-foreground/70 hover:text-foreground">
           <XIcon weight="bold" className="size-4" />
         </AutocompletePrimitive.Clear>
