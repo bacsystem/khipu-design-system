@@ -32,10 +32,12 @@ for (const variante of ["filtro", "campo"]) {
     assert.deepEqual(pasos, ["", "foco"]);
   });
 
-  test(`Buscador ${variante}: deshabilitado no hay nada que pulsar para limpiar`, () => {
-    const html = renderToStaticMarkup(h(Buscador, { variante, valor: "ACME", disabled: true, onCambio() {} }));
-    assert.doesNotMatch(html, /<button/);
-    assert.match(html, /<input[^>]* disabled=""/);
-    assert.match(renderToStaticMarkup(h(Buscador, { variante, valor: "ACME", onCambio() {} })), /<button/);
-  });
+  for (const [estado, atributo] of [["disabled", "disabled"], ["readOnly", "readOnly"]]) {
+    test(`Buscador ${variante}: con ${estado} no hay nada que pulsar para limpiar`, () => {
+      const html = renderToStaticMarkup(h(Buscador, { variante, valor: "ACME", [estado]: true, onCambio() {} }));
+      assert.doesNotMatch(html, /<button/);
+      assert.match(html, new RegExp(`<input[^>]* ${atributo}=""`, "i"));
+      assert.match(renderToStaticMarkup(h(Buscador, { variante, valor: "ACME", onCambio() {} })), /<button/);
+    });
+  }
 }

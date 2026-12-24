@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
  * `variante="filtro"` (por defecto, en una barra) o `"campo"` (dentro de un `Formulario`): las dos miden h-control, como todo control.
  * La variante `"campo"` es una `Entrada` dentro de un `GrupoEntrada`: dentro de un `Campo` con el mismo `id` recibe su error o su ayuda,
  * y el ancho lo da el contenedor. En las dos, `className` y las demás props van al `<input>`.
- * Limpiar devuelve el foco al campo; con `disabled` no hay botón de limpiar.
+ * Limpiar devuelve el foco al campo; con `disabled` o `readOnly` no hay botón de limpiar.
  */
 export function Buscador({
   id,
@@ -44,7 +44,7 @@ export function Buscador({
 } & Omit<InputHTMLAttributes<HTMLInputElement>, "id" | "value" | "onChange" | "placeholder" | "className" | "type">) {
   const nombre = etiqueta ?? (id ? undefined : placeholder);
   const campo = useRef<HTMLInputElement>(null);
-  const conLimpiar = !!valor && !props.disabled;
+  const conLimpiar = !!valor && !props.disabled && !props.readOnly;
   // El botón desaparece al limpiar: sin devolver el foco al campo, caería en <body>.
   const limpiar = () => {
     onCambio("");
