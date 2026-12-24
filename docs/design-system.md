@@ -917,6 +917,15 @@ Para detalles y formularios largos. `secciones={[{ id, titulo, nivel? }]}` apunt
 - **Colocación:** en su propia columna (`md:grid-cols-[12rem_minmax(0,1fr)]`); desde `md` queda pegado a `margenSuperior`. En `Shell`, el `main` deja de desplazar en horizontal desde `md` en las páginas que tienen un índice (si no, nada se quedaría pegado): el contenido ancho necesita su propio contenedor con scroll, como ya hacen las tablas del kit. Sin `Shell`, ningún ancestro entre el índice y la ventana puede tener `overflow` distinto de `visible` o `clip`. Debajo de `md` va en el flujo, arriba del contenido. Cuenta con que se desplaza la página entera: dentro de un contenedor con scroll propio marca bien las secciones, pero no detecta su final.
 - Las secciones pueden montarse tarde o cambiar de alto: se vuelve a medir.
 
+### Área de texto que crece y contador (`formularios/campo`)
+
+`AreaTexto` mide 3 líneas como mínimo y se redimensiona a mano. Dos props opcionales, independientes:
+
+- **`autoAjuste`:** crece y encoge con el texto, entre `minFilas` (3) y `maxFilas` (sin tope); al llegar se desplaza por dentro. Usa `field-sizing: content` y, donde no existe, mide por JS (al escribir, al cambiar `value`, al cambiar el ancho y en `form.reset()`), sin mover el scroll. Un valor puesto por código sin evento `input` (el `setValue` de react-hook-form) se recoge en el siguiente render del componente. Quita el tirador.
+- **`contador`** (con `maxLength`; sin él no pinta nada): «120/250» debajo, en rojo solo si un `value` puesto por código se pasa. El lector de pantalla oye «120 de 250 caracteres» al entrar y, en el último 10 %, lo que queda, un segundo después de dejar de escribir. `textosContador` traduce los tres textos.
+- **Qué cuenta:** lo mismo que `maxLength`, unidades UTF-16 (un emoji suele valer 2). Si tu API cuenta otra cosa, valida también en el servidor.
+- **Maquetación:** con contador, el área y la cifra van en un `div`; `className` y `ref` siguen siendo del `textarea`.
+
 ### Pendientes
 
 Lo pendiente vive en los issues, no en esta lista: el catálogo de v1.0 está en el milestone [«v1.0 — catálogo completo»](https://github.com/bacsystem/khipu-design-system/milestone/1) y el resto en los [issues abiertos](https://github.com/bacsystem/khipu-design-system/issues). Por ejemplo, el nombre repetido `movimiento` en el registro de la CLI es [#135](https://github.com/bacsystem/khipu-design-system/issues/135). Las apps que usan el DS adoptan los cambios al subir de versión, con las notas de cada release.
