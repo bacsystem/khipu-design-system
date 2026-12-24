@@ -32,6 +32,8 @@ export type OpcionesContador = { decimales?: number; prefijo?: string; sufijo?: 
 
 /** Texto de un número animado: separador de miles en-US (como lib/formato.ts), decimales fijos, prefijo y sufijo. Lo que redondea a cero va sin signo, nunca «-0». */
 export function textoContador(valor: number, { decimales = 0, prefijo = "", sufijo = "" }: OpcionesContador = {}): string {
-  const numero = valor.toLocaleString("en-US", { minimumFractionDigits: decimales, maximumFractionDigits: decimales, signDisplay: "negative" });
-  return `${prefijo}${numero}${sufijo}`;
+  const numero = valor.toLocaleString("en-US", { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
+  // Sin `signDisplay: "negative"`: en Node 18 lanza RangeError. Con el locale fijo en en-US, un «-0» solo trae signo, ceros y punto.
+  const sinMenosCero = /^-[0.]+$/.test(numero) ? numero.slice(1) : numero;
+  return `${prefijo}${sinMenosCero}${sufijo}`;
 }

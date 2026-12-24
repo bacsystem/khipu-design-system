@@ -40,3 +40,20 @@ test("textoContador mantiene el signo de los negativos que no redondean a cero",
   assert.equal(textoContador(-0.06, { decimales: 1 }), "-0.1");
   assert.equal(textoContador(-1200, { prefijo: "S/ " }), "S/ -1,200");
 });
+
+test("textoContador quita el signo también con decimales y con varios ceros", () => {
+  assert.equal(textoContador(-0.004, { decimales: 2 }), "0.00");
+  assert.equal(textoContador(-0.0004, { decimales: 3, sufijo: "%" }), "0.000%");
+  assert.equal(textoContador(-0.005, { decimales: 2 }), "-0.01");
+  assert.equal(textoContador(-1000), "-1,000");
+});
+
+// `signDisplay: "negative"` lanza RangeError en Node 18, que admite el peer `next ^15.5`: solo las opciones que existen en él.
+test("textoContador solo pide a toLocaleString opciones que Node 18 entiende", (t) => {
+  const original = Number.prototype.toLocaleString;
+  t.mock.method(Number.prototype, "toLocaleString", function (locale, opciones) {
+    assert.deepEqual(Object.keys(opciones).sort(), ["maximumFractionDigits", "minimumFractionDigits"]);
+    return original.call(this, locale, opciones);
+  });
+  assert.equal(textoContador(-0.3), "0");
+});
