@@ -1,6 +1,6 @@
 ### Added
 
-- `Calendario` admite `modo="rango"` (tramo pintado, dos meses desde `md` con `meses={2}`), `textos` y `focoInicial`; `EntradaRangoFechas` admite `min`, `max`, `locale`, `textosAtajos` y `textosCalendario`; `isoHoy` de `lib/formato` queda obsoleta en favor de `hoyIso` de `lib/calendario` (#120).
+- `Calendario` admite `modo="rango"` (tramo pintado, dos meses desde `md` con `meses={2}`), `textos` y `focoInicial`; `EntradaRangoFechas` admite `min`, `max`, `locale`, `textosAtajos` y `textosCalendario`; `entrada-fecha` exporta el tipo `PropsEntradaFecha`; `isoHoy` de `lib/formato` queda obsoleta en favor de `hoyIso` de `lib/calendario` (#120).
 
 ### Changed
 

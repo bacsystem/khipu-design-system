@@ -58,7 +58,7 @@ export function EntradaFecha(props: PropsEntradaFecha) {
   return <EntradaFechaBase {...props} />;
 }
 
-/** @internal Base compartida de `EntradaFecha` y `EntradaRangoFechas`. Puede cambiar o desaparecer sin deprecación previa; usa `EntradaFecha`. */
+/** @internal Lo usan `EntradaFecha` y `EntradaRangoFechas`. No es API pública: puede cambiar o desaparecer en cualquier versión, sin deprecación previa (ADR 0001); usa `EntradaFecha`. */
 export function EntradaFechaBase({
   contenido,
   id,
