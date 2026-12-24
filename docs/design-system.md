@@ -874,6 +874,16 @@ Props nuevas, todas opcionales: `icono`, `tono` (`ok | aviso | error | neutro | 
 
 **`Avatar estado`** (`en-linea`, `ausente`, `ocupado`): punto abajo a la derecha que se distingue por color y por forma (pleno, anillo hueco, barra), con su texto para el lector de pantalla, traducible en `textosEstado`. Sin `estado` el avatar no cambia. **Fíjalo desde el primer render:** pasar de sin estado a con estado (o al revés) vuelve a montar el avatar y la foto se recarga con las iniciales a la vista; cambiar de un estado a otro no. Un control con `aria-label` que envuelva al avatar tapa ese texto: inclúyelo en la etiqueta.
 
+### Tarjeta enlace (`patrones/tarjeta-enlace`)
+
+Para tarjetas de módulo, de empresa o de registro que llevan a otra página. El enlace es el título y su área se estira con un `::after` hasta cubrir la tarjeta («stretched link»): no se anida ningún control dentro del enlace y el lector de pantalla oye un enlace con el nombre del título.
+
+- **Destino:** `href` para un `<a>`, o `render={<Link href="/modulos" />}` para el enlace del router. Sirve en un Server Component.
+- **Controles propios:** van en `accion` (o en `children`); funcionan por encima del enlace y tienen su propio tabulador, después del de la tarjeta. El resto del contenido queda debajo y también navega.
+- **Foco:** el anillo rodea la tarjeta entera.
+- **Título:** `h3` por defecto; `nivel` lo ajusta a la jerarquía de la página.
+- El texto de la tarjeta no se puede seleccionar con el ratón. Si hace falta copiar un dato (un RUC), ponlo con `BotonCopiar` en `accion`.
+
 ### Pendientes
 
 Lo pendiente vive en los issues, no en esta lista: el catálogo de v1.0 está en el milestone [«v1.0 — catálogo completo»](https://github.com/bacsystem/khipu-design-system/milestone/1) y el resto en los [issues abiertos](https://github.com/bacsystem/khipu-design-system/issues). Por ejemplo, el nombre repetido `movimiento` en el registro de la CLI es [#135](https://github.com/bacsystem/khipu-design-system/issues/135) y la cuenta de `NumeroAnimado` al cambiar `valor` es [#136](https://github.com/bacsystem/khipu-design-system/issues/136). Las apps que usan el DS adoptan los cambios al subir de versión, con las notas de cada release.

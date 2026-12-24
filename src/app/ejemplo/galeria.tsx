@@ -51,6 +51,7 @@ import { Tabs } from "@/components/navegacion/tabs";
 import { DemoAcciones } from "./demo-acciones";
 import { DemoAvisos } from "./demo-avisos";
 import { DemoEscena } from "./demo-escena";
+import { DemoTarjetaEnlace } from "./demo-tarjeta-enlace";
 import { DemoMenuUsuario } from "./demo-menu-usuario";
 import { DemoNotificaciones, DemoTabsRuta } from "./demo-navegacion-ruta";
 import { BotonAsync } from "@/components/patrones/boton-async";
@@ -287,6 +288,9 @@ export function Galeria() {
       {/* ── Acciones agrupadas ──────────────────────────────────── */}
       {/* Paso 5.5: entra entre las dos vecinas sin renumerar el resto. */}
       <DemoAcciones className={SECCION} style={pasoEntrada(5.5)} />
+
+      {/* Paso 5.9: entra antes de Feedback sin renumerar el resto. */}
+      <DemoTarjetaEnlace className={SECCION} style={pasoEntrada(5.9)} />
 
       {/* ── Feedback ─────────────────────────────────────────────── */}
       <section className={SECCION} style={pasoEntrada(6)}>
