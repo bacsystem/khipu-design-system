@@ -32,6 +32,11 @@ export const FOCO = "outline-none focus-visible:outline-2 focus-visible:outline-
  * filas de una lista con scroll): con separación hacia fuera, el contorno se cortaría. `SEGMENTO_BASE` y `PESTANA_LINEA_BASE` lo llevan escrito.
  */
 export const FOCO_INTERIOR = "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring";
+/**
+ * Foco sobre una superficie invertida (`bg-foreground`: la barra de selección de `TablaDatos`): contorno hacia dentro en `--background`, que
+ * contrasta con la barra en claro y en oscuro (`check:contraste`, par `--background`/`--foreground`); `--ring` es del tema de la página, no de la barra.
+ */
+export const FOCO_INVERTIDO = "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-background";
 
 /**
  * Objetivo táctil: con puntero grueso (dedo) amplía el área que acepta el toque a 44×44 px (`--spacing-objetivo-tactil`) con un
@@ -55,7 +60,7 @@ export const ACCION_PRINCIPAL = `inline-flex h-control items-center gap-1.5 roun
 export const ACCION_FLOTANTE = `inline-flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ${TRANSICION_CONTROL} not-disabled:hover:bg-primary/85 ${FOCO} ${PRESION} ${DESHABILITADO}`;
 export const ACCION_SECUNDARIA = `inline-flex h-control items-center gap-1.5 rounded-full bg-card px-3.5 text-control font-medium whitespace-nowrap text-foreground ring-1 ring-border ${TRANSICION_CONTROL} not-disabled:hover:bg-secondary ${FOCO} ${PRESION} ${DESHABILITADO}`;
 // Select, buscador y refrescar de una barra de filtros: la misma altura que las acciones de arriba.
-export const CONTROL_FILTRO = "h-control rounded-full border border-border bg-card text-control font-medium text-foreground";
+export const CONTROL_FILTRO = `h-control rounded-full border border-border bg-card text-control font-medium text-foreground ${FOCO}`;
 /**
  * Fila que se desplaza en horizontal cuando su contenido no entra, sin barra a la vista (pestañas, segmentos): `Tabs` (línea y segmentado) y `TabsRuta`.
  * `overscroll-x-contain` evita que el desplazamiento al llegar al borde arrastre la página; `scroll-px-1` deja un margen al llevar el foco a la pestaña
@@ -143,10 +148,10 @@ export const ROTULO = "text-etiqueta font-semibold uppercase tracking-[0.04em] t
 // ── Tablas ──
 // Acciones de la barra que aparece al seleccionar filas en `TablaDatos` (barra oscura: `foreground` de fondo).
 /** Botón de acción masiva: píldora clara sobre la barra oscura de selección. */
-export const ACCION_MASIVA = `inline-flex h-control items-center gap-1.5 rounded-full px-3 text-control font-medium whitespace-nowrap text-background/90 ${TRANSICION_CONTROL} not-disabled:hover:bg-background/12 not-disabled:hover:text-background focus-visible:ring-2 focus-visible:ring-acento focus-visible:outline-none ${DESHABILITADO}`;
+export const ACCION_MASIVA = `inline-flex h-control items-center gap-1.5 rounded-full px-3 text-control font-medium whitespace-nowrap text-background/90 ${TRANSICION_CONTROL} not-disabled:hover:bg-background/12 not-disabled:hover:text-background ${FOCO_INVERTIDO} ${DESHABILITADO}`;
 /** Acción masiva destructiva (anular, eliminar). La barra invierte el tema (oscura en claro, clara en oscuro), así que el rojo
  * también: rosa claro sobre la barra oscura (9.2:1) y rojo oscuro sobre la clara (6.2:1). Hex a propósito: no hay token invertido. */
-export const ACCION_MASIVA_PELIGRO = `inline-flex h-control items-center gap-1.5 rounded-full px-3 text-control font-medium whitespace-nowrap text-[#ff9fb0] ${TRANSICION_CONTROL} not-disabled:hover:bg-[#ff9fb0]/15 focus-visible:ring-2 focus-visible:ring-acento focus-visible:outline-none dark:text-[#a3263c] dark:not-disabled:hover:bg-[#a3263c]/10 ${DESHABILITADO}`;
+export const ACCION_MASIVA_PELIGRO = `inline-flex h-control items-center gap-1.5 rounded-full px-3 text-control font-medium whitespace-nowrap text-[#ff9fb0] ${TRANSICION_CONTROL} not-disabled:hover:bg-[#ff9fb0]/15 ${FOCO_INVERTIDO} dark:text-[#a3263c] dark:not-disabled:hover:bg-[#a3263c]/10 ${DESHABILITADO}`;
 
 // Celda de cabecera de la tabla estándar (`TableHead`). `patrones/pie-tabla` la re-exporta para no romper a quien la importa desde allí.
 export const CABECERA_TABLA = `h-auto px-3 pt-2.5 pb-1 ${ROTULO}`;
