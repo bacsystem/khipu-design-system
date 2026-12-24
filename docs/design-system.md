@@ -131,14 +131,14 @@ Tintado depende de la paleta: sus superficies se tiñen con el acento, y el veri
 
 ### Contraste
 
-Texto ≥ 4.5:1 y anillo de foco ≥ 3:1 en las **20 combinaciones** (5 paletas × claro + 3 tonos oscuros). `npm run check:contraste` (`scripts/verificar-contraste.mjs`, dentro de `npm run lint`) lee cada bloque de `src/styles/tokens.css`, resuelve los `color-mix` y mide 26 pares por combinación (520 en total): `fg/bg`, `fg/card`, `muted/bg|card|popover|soft`, `terciario/bg|card|soft|popover`, `primary-foreground/primary`, `accent-foreground/accent`, `acento-texto/acento`, `acento-2-texto/acento-2`, `acento-superficie-texto/acento-superficie`, los estados, el sidebar, `codigo` y el anillo `ring/card`. Falla con la combinación, el par y la razón si alguno baja del mínimo.
+Texto ≥ 4.5:1 y anillo de foco ≥ 3:1 en las **20 combinaciones** (5 paletas × claro + 3 tonos oscuros). `npm run check:contraste` (`scripts/verificar-contraste.mjs`, dentro de `npm run lint`) lee cada bloque de `src/styles/tokens.css`, resuelve los `color-mix` y mide 49 pares por combinación (980 en total): `fg/bg`, `fg/card`, `muted/bg|card|popover|soft`, `terciario/bg|card|soft|popover`, `primary-foreground/primary`, `accent-foreground/accent`, `acento-texto/acento`, `acento-2-texto/acento-2`, `acento-superficie-texto/acento-superficie`, los estados, el par invertido `bg/fg`, el sidebar, `codigo`, el valor con tono de `Metrica`/`Kpi` sobre `card|soft`, el anillo `ring/card|background|popover`, el punto de la pill `info`, los bordes `chart-trazo-*/card` de los gráficos y la distancia de color entre series contiguas. Falla con la combinación, el par y la razón si alguno baja del mínimo.
 
-| Combinación | Par más bajo | Razón | Anillo de foco |
+| Combinación | Par más bajo | Razón | Anillo de foco (mínimo) |
 |---|---|---|---|
-| Claro (las 5 paletas) | `texto-terciario` / lienzo | 4.65 | 12.05–14.48 |
-| Medianoche (las 5) | `texto-terciario` / `soft` | 5.12 | 10.92–13.64 |
-| Grafito (las 5) | `texto-terciario` / `soft` | 4.82 | 10.81–13.50 |
-| Tintado | `texto-terciario` / `soft` | 4.81 (Lima) – 4.92 (Índigo) | 10.02–12.33 |
+| Claro (las 5 paletas) | `texto-terciario` / lienzo | 4.65 | 10.37 (lienzo) |
+| Medianoche (las 5) | `texto-terciario` / `soft` | 5.12 | 10.13 (popover) |
+| Grafito (las 5) | `texto-terciario` / `soft` | 4.82 | 10.09 (popover) |
+| Tintado | `texto-terciario` / `soft` | 4.81 (Lima) – 4.92 (Índigo) | 9.21 (popover) |
 
 Los rellenos pastel de superficie (1.3–1.6 sobre blanco) son decorativos: todo estado que transmiten también va en texto o icono con color AA.
 
