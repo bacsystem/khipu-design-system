@@ -3,6 +3,8 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { createElement as h } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { cargarTsx } from "./cargar-tsx.mjs";
 
 // #273: en colores forzados el sistema anula el color del borde, el fondo y `box-shadow`; el foco de un campo y la opción resaltada
@@ -47,12 +49,6 @@ test("ninguna receta de estilos.ts marca el foco solo con borde o halo de acento
   assert.deepEqual(malas, []);
 });
 
-// Pendientes de las partes de `formularios/` (#273, otro PR). Cada PR quita sus líneas: el caso falla si sobran o faltan.
-const CAMPOS_PENDIENTES = [
-  "src/components/formularios/combobox.tsx",
-  "src/components/formularios/stepper-numerico.tsx",
-];
-
 test("todo componente que escriba a mano el foco de un campo lleva también su contorno forzado", () => {
   // `focus-within` se cubre con el foco del control de dentro (`has-[input:focus]`), para no doblar el contorno de los botones.
   const CUBRE = { focus: /^focus$/, "focus-visible": /^focus-visible$/, "focus-within": /^has-\[.*:focus\]$/ };
@@ -66,7 +62,7 @@ test("todo componente que escriba a mano el foco de un campo lleva también su c
       );
     })
     .map((c) => c.archivo);
-  assert.deepEqual(malos, CAMPOS_PENDIENTES);
+  assert.deepEqual(malos, []);
 });
 
 test("`ui/Input` y los ítems de `Menu` usan las recetas", () => {
@@ -75,11 +71,8 @@ test("`ui/Input` y los ítems de `Menu` usan las recetas", () => {
   assert.match(leer("src/components/ui/menu.tsx"), /const ITEM =\s*`\$\{OPCION_FORZADA\} /);
 });
 
-// Pendientes de `formularios/` y `nav/` (#273, otros PRs).
+// Pendientes de `nav/` (#273, otro PR).
 const OPCIONES_PENDIENTES = [
-  "src/components/formularios/autocomplete.tsx",
-  "src/components/formularios/combobox.tsx",
-  "src/components/formularios/entrada-hora.tsx",
   "src/components/nav/selector-contexto.tsx",
 ];
 
@@ -98,4 +91,21 @@ test("toda opción resaltada con fondo (`data-highlighted:bg-*`) lleva también 
     .filter(({ archivo, fuente }) => archivo !== "src/components/ui/select.tsx" && /data-highlighted:bg-/.test(fuente) && !aplicaOpcionForzada(fuente))
     .map((c) => c.archivo);
   assert.deepEqual(malos, OPCIONES_PENDIENTES);
+});
+
+// #273, parte de `formularios/`: la guarda de arriba es por archivo; aquí va cada sitio.
+test("StepperNumerico: los dos botones llevan el contorno forzado hacia dentro", async () => {
+  const { StepperNumerico } = await cargarTsx("components/formularios/stepper-numerico");
+  const html = renderToStaticMarkup(h(StepperNumerico, { id: "s", etiqueta: "Cantidad", valor: 1, onCambio() {} }));
+  const botones = [...html.matchAll(/<button[^>]*class="([^"]*)"/g)].map((m) => clases(m[1]));
+  assert.equal(botones.length, 2);
+  for (const b of botones) for (const c of [...clases(estilos.FOCO_FORZADO_VISIBLE), "forced-colors:focus-visible:-outline-offset-2"]) assert.ok(b.includes(c), c);
+});
+
+test("EntradaHora: la ✕ y el botón de la lista llevan FOCO", async () => {
+  const { EntradaHora } = await cargarTsx("components/formularios/entrada-hora");
+  const html = renderToStaticMarkup(h(EntradaHora, { id: "h", valor: "10:00", limpiable: true, onCambio() {} }));
+  const botones = [...html.matchAll(/<button[^>]*class="([^"]*)"/g)].map((m) => clases(m[1]));
+  assert.equal(botones.length, 2);
+  for (const b of botones) for (const c of clases(estilos.FOCO)) assert.ok(b.includes(c), c);
 });
