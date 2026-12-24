@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { cargarTsx } from "./cargar-tsx.mjs";
 
 const { Campo, AreaTexto } = await cargarTsx("components/formularios/campo");
+const { CAMPO, CAMPO_BASE } = await cargarTsx("lib/estilos");
 const { ajustarAltura } = await cargarTsx("lib/ajustar-altura");
 const { avisoRestantes, TEXTOS_CONTADOR } = await cargarTsx("lib/contador-texto");
 
@@ -22,6 +23,27 @@ test("el aviso solo sale en el último 10 % del límite", () => {
   assert.equal(avisoRestantes(4, 5, TEXTOS_CONTADOR.restantes), "Queda 1 carácter", "un límite corto redondea hacia arriba");
 });
 
+// #244: con `h-control` (de `CAMPO`) el área ignoraba `rows`.
+test("CAMPO es la altura más CAMPO_BASE, y CAMPO_BASE no fija ninguna", () => {
+  assert.equal(CAMPO, `h-control ${CAMPO_BASE}`);
+  assert.equal(
+    CAMPO,
+    "h-control w-full cursor-text rounded-lg border border-input bg-card px-3 text-campo md:text-control text-foreground transition-[border-color,box-shadow] duration-(--duracion-rapida) ease-salida outline-none placeholder:text-texto-terciario focus:border-acento-texto focus:ring-3 focus:ring-acento/55 dark:focus:border-acento dark:focus:ring-acento/25 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/15 disabled:cursor-not-allowed disabled:opacity-60 dark:aria-invalid:focus:border-destructive dark:aria-invalid:focus:ring-destructive/15 aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-solid aria-invalid:focus-visible:outline-offset-2 aria-invalid:focus-visible:outline-ring",
+  );
+  assert.doesNotMatch(CAMPO_BASE, /(^| |:)h-/);
+});
+
+test("el área no fija la altura: mandan `rows` y el `className` de quien la usa", () => {
+  const clases = (p) => area(pintar(p)).match(/ class="([^"]*)"/)[1].split(" ");
+  for (const p of [{ rows: 10 }, { autoAjuste: true }]) {
+    const c = clases(p);
+    assert.ok(c.includes("min-h-20"));
+    assert.deepEqual(c.filter((x) => /(^|:)h-/.test(x)), [], JSON.stringify(p));
+  }
+  assert.match(area(pintar({ rows: 10 })), / rows="10"/);
+  assert.ok(clases({ className: "h-40" }).includes("h-40"));
+});
+
 test("sin autoAjuste ni contador es el textarea de siempre", () => {
   const html = pintar({ maxLength: 250, defaultValue: "hola" });
   assert.match(html, /^<textarea/);
@@ -31,7 +53,7 @@ test("sin autoAjuste ni contador es el textarea de siempre", () => {
 
 test("autoAjuste: field-sizing, sin tirador y con los topes de filas", () => {
   const html = area(pintar({ autoAjuste: true, maxFilas: 6 }));
-  assert.match(html, / class="[^"]*field-sizing-content resize-none \[&amp;\]:h-auto/);
+  assert.match(html, / class="[^"]*field-sizing-content resize-none/);
   assert.doesNotMatch(html, /resize-y/);
   assert.match(html, /style="min-height:calc\(3lh \+ 1rem \+ 2px\);max-height:calc\(6lh \+ 1rem \+ 2px\)"/);
   const sinTope = area(pintar({ autoAjuste: true, minFilas: 2, style: { color: "red" } }));
