@@ -1,3 +1,0 @@
-### Changed
-
-- **La marca de sin leer de `CentroNotificaciones` la pinta `IndicadorBadge punto="metido"` y cambia el HTML:** la campana va dentro de un `<span data-slot="indicador-badge">`, así que `button > svg`, `button > [data-sin-leer]` y las capturas de marcado (snapshots) dejan de coincidir. El punto mide y se ve igual, con `data-sin-leer` en la marca; la diferencia es que con colores forzados (alto contraste de Windows) ahora se ve, y antes desaparecía. Con la CLI: `npx github:bacsystem/khipu-design-system add centro-notificaciones indicador-badge --force` (sin `--force`, `add` no actualiza un `indicador-badge` copiado en la 0.16 y falla el tipo) (#171).

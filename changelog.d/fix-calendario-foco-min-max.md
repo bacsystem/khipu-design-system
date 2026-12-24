@@ -1,2 +1,0 @@
-### Fixed
-- `Calendario` con `min`/`max` (y el de `EntradaFecha`): una tecla que iba más allá del límite cambiaba de mes sin mover el foco. Ahora flechas, Inicio/Fin y RePág/AvPág (también con Shift) se detienen en el primer o el último día habilitado. Y, con límites o sin ellos, una tecla que no mueve el foco (Inicio sobre un lunes, Fin sobre un domingo del mes vecino) ya no cambia el mes mostrado. Para volver a copiarlo: `npx github:bacsystem/khipu-design-system add calendario lib/calendario --force`.
