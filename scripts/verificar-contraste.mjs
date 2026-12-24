@@ -70,6 +70,8 @@ export const TRAZO_POR_INDICE = ["--chart-trazo-base", "--chart-trazo-destacado"
 // Indicadores no textuales (≥ 3:1): el anillo de foco y el borde de las marcas de gráfico (sus rellenos pastel no llegan).
 export const PARES_NO_TEXTO = [
   ["--ring", "--card"],
+  ["--ring", "--background"],
+  ["--ring", "--popover"], // contorno de foco de un campo con error, dentro de un popover (#197)
   ["--info-foreground", "--info"], // punto de la PillEstado info
   ["--chart-trazo-base", "--card"],
   ["--chart-trazo-destacado", "--card"],
@@ -227,11 +229,10 @@ function medir(combo, texto, fondo) {
   return razon(sobre(resolverColor(texto, combo.vars), f), f);
 }
 
-function principal() {
-  const css = readFileSync(join(ROOT, "src", "styles", "tokens.css"), "utf8");
+/** Mide todos los pares de `css` (tokens.css) en las 20 combinaciones: `{ pares, errores }`. */
+export function revisar(css, orden) {
   const errores = [];
   let pares = 0;
-  const orden = leerOrdenComposicion(readFileSync(join(ROOT, "src", "lib", "escala-grafico.ts"), "utf8"));
   for (const combo of combinaciones(css)) {
     const claro = combo.nombre.startsWith("claro");
     for (const [i, j] of paresContiguos(orden)) {
@@ -252,6 +253,13 @@ function principal() {
       }
     }
   }
+  return { pares, errores };
+}
+
+function principal() {
+  const css = readFileSync(join(ROOT, "src", "styles", "tokens.css"), "utf8");
+  const orden = leerOrdenComposicion(readFileSync(join(ROOT, "src", "lib", "escala-grafico.ts"), "utf8"));
+  const { pares, errores } = revisar(css, orden);
   if (errores.length > 0) {
     console.error(`Contraste fuera de WCAG AA (docs/design-system.md §2):\n${errores.join("\n")}`);
     process.exit(1);

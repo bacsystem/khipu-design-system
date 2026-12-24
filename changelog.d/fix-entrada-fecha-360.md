@@ -1,0 +1,2 @@
+### Changed
+- **`EntradaFecha` ocupa ahora el ancho de su contenedor, como `Entrada`:** antes medía lo que su texto y se salía de una celda estrecha (166 px en una de 160). En un contenedor de bloque, o en medio de una línea de texto, pasa a ocupar la línea entera; en una fila `flex` no cambia, y con `enBarra` sigue midiendo su texto, sin pasar del contenedor. Para recuperar el ancho de antes, `className="inline-flex"`. Vuelve a copiar `entrada-fecha`: `npx github:bacsystem/khipu-design-system add entrada-fecha --force`.

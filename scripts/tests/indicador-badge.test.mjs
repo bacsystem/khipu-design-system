@@ -179,3 +179,50 @@ test("un rol que no admite nombre deja la cifra como texto legible", () => {
     assert.match(html, /class="sr-only">3 novedades</, role);
   }
 });
+
+test("punto metido: 8 px, 4 px hacia dentro y sin sobresalir", () => {
+  const clases = marca(pintar({ punto: "metido" }))[1].split(" ");
+  for (const clase of ["absolute", "top-1", "right-1", "size-2", "ring-2", "ring-card", "bg-destructive", "pointer-events-none"]) assert.ok(clases.includes(clase), `falta ${clase}`);
+  for (const clase of clases) assert.doesNotMatch(clase, /translate|^top-0$|^right-0$|size-2\.5/);
+  const porDefecto = marca(pintar({ punto: true }))[1].split(" ");
+  for (const clase of ["top-0", "right-0", "size-2.5", "translate-x-1/4", "-translate-y-1/4"]) assert.ok(porDefecto.includes(clase), `punto: falta ${clase}`);
+  assert.ok(!porDefecto.includes("size-2"));
+});
+
+test("punto metido: sin cifra, con su texto y sumado al nombre del control", () => {
+  const html = pintar({ punto: "metido", cuenta: 7 }, h("button", { "aria-label": "Avisos" }));
+  assert.equal(marca(html)[2], "");
+  assert.equal(oculto(html)[3], "Con novedades");
+  assert.match(html, /aria-labelledby="/);
+});
+
+test("atributosMarca llega a la marca visible sin quitarle lo suyo", () => {
+  for (const props of [{ punto: "metido" }, { punto: true }, { cuenta: 3 }]) {
+    const html = pintar({ ...props, atributosMarca: { "data-sin-leer": "", title: "Sin leer", className: "mi-marca", "aria-hidden": false, "data-slot": "otro" } });
+    const [etiqueta] = html.match(/<span[^>]*data-slot="indicador-badge-marca"[^>]*>/);
+    assert.match(etiqueta, / data-sin-leer=""/);
+    assert.match(etiqueta, / title="Sin leer"/);
+    assert.match(etiqueta, / aria-hidden="true"/);
+    assert.match(etiqueta, / class="pointer-events-none [^"]*mi-marca"/);
+    assert.doesNotMatch(html, /data-slot="otro"/);
+  }
+  assert.doesNotMatch(pintar({ cuenta: 0, atributosMarca: { "data-sin-leer": "" } }), /data-sin-leer/);
+});
+
+test("un punto null, 0 o vacío (desde JavaScript) no pinta nada", () => {
+  for (const punto of [null, 0, "", false, undefined]) {
+    assert.equal(pintar({ punto }, h("i")), '<span data-slot="indicador-badge" class="relative inline-flex w-fit shrink-0"><i></i></span>', `punto ${JSON.stringify(punto)}`);
+  }
+});
+
+// HTML que ya pintaba el componente antes de `punto="metido"` y `atributosMarca`: cambiarlo rompe los snapshots de quien lo usa.
+test("sin las props nuevas el HTML es el mismo de siempre, byte a byte", () => {
+  const sinId = (html) => html.replace(/id="[^"]+"/, 'id="ID"');
+  const html = (clases, texto, decir) =>
+    `<span data-slot="indicador-badge" class="relative inline-flex w-fit shrink-0"><i></i><span aria-hidden="true" data-slot="indicador-badge-marca" class="pointer-events-none absolute top-0 right-0 rounded-full border border-transparent ring-2 ring-card ${clases} bg-destructive text-destructive-foreground">${texto}</span><span id="ID" class="sr-only">${decir}</span></span>`;
+  assert.equal(sinId(pintar({ punto: true }, h("i"))), html("size-2.5 translate-x-1/4 -translate-y-1/4", "", "Con novedades"));
+  assert.equal(
+    sinId(pintar({ cuenta: 3 }, h("i"))),
+    html("flex h-4 min-w-4 translate-x-1/2 -translate-y-1/2 items-center justify-center px-1 text-etiqueta leading-none font-semibold tabular-nums", "3", "3 novedades"),
+  );
+});
