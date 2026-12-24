@@ -105,7 +105,7 @@ const SOMBRAS_PENDIENTES = ["src/components/formularios/calendario.tsx"];
 test("ningún foco de teclado es una sombra `ring-acento` (desaparece en modo de colores forzados)", () => {
   // El halo de un campo (`ring-acento/55` y `/25`) acompaña al cambio de borde de `FOCO_CAMPO`; no es esta sombra.
   const conSombra = archivos(join(RAIZ, "src"))
-    .filter((a) => /focus-visible:ring-acento(?!\/)/.test(readFileSync(a, "utf8")))
+    .filter((a) => /focus-visible:ring-acento(?!\/(?:55|25)(?!\d))/.test(readFileSync(a, "utf8")))
     .map((a) => a.slice(RAIZ.length));
   assert.deepEqual(conSombra, SOMBRAS_PENDIENTES);
 });
