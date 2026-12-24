@@ -5,14 +5,15 @@ import React from "react";
  * hooks resueltos como React lo hace; en particular `useSyncExternalStore` lee el snapshot del cliente y no el del servidor. Cada llamada a
  * lo devuelto es un render de la misma instancia (`useState` y `useRef` se conservan). Los efectos no se ejecutan: se devuelven, aparte los
  * de layout (antes de pintar) y los pasivos (después).
+ * `sustitutos` reemplaza los hooks que la prueba quiera observar (p. ej. `useEffect` para ejecutar los efectos).
  * Usa un interno privado de React: si cambia, o el componente pasa a usar otro hook, se arregla solo aquí.
  */
-export function instanciaEnCliente(Componente) {
+export function instanciaEnCliente(Componente, sustitutos = {}) {
   const internos = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
-  const ganchos = [];
+  const estado = [];
   return (props) => {
     let i = 0;
-    const gancho = (crear) => (ganchos[i] ??= crear()) && ganchos[i++];
+    const gancho = (crear) => (estado[i] ??= crear()) && estado[i++];
     const layout = [];
     const pasivos = [];
     const anterior = internos.H;
@@ -23,6 +24,7 @@ export function instanciaEnCliente(Componente) {
       useId: () => "id",
       useLayoutEffect: (f, deps) => layout.push({ f, deps }),
       useEffect: (f, deps) => pasivos.push({ f, deps }),
+      ...sustitutos,
     };
     try {
       return { salida: Componente(props), layout, pasivos };
@@ -33,6 +35,6 @@ export function instanciaEnCliente(Componente) {
 }
 
 /** El árbol de un primer montaje en el cliente. */
-export function montarEnCliente(Componente, props) {
-  return instanciaEnCliente(Componente)(props).salida;
+export function montarEnCliente(Componente, props, sustitutos) {
+  return instanciaEnCliente(Componente, sustitutos)(props).salida;
 }
