@@ -53,7 +53,7 @@ jobs:
         run: node scripts/verificar-dev-limpio.mjs
 
   next15:
-    # The repo develops on Next 16 but the peer also promises 15.5: install next@15.5.28
+    # The repo develops on Next 16 but the peer also promises 15.5: install next@15.5.31
     # (--no-save), then verify:paquete + npm test. It mutates node_modules only, which is
     # discarded with the runner, so there is nothing to restore (locally, run 'npm ci' after).
     name: next15 (peer contract)
