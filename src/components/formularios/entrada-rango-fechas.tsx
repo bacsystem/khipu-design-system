@@ -29,6 +29,8 @@ export function EntradaRangoFechas({
   disabled,
   invalido,
   describidoPor,
+  etiquetaDesde = "Fecha de inicio",
+  etiquetaHasta = "Fecha de fin",
   className,
 }: {
   id?: string;
@@ -38,6 +40,9 @@ export function EntradaRangoFechas({
   /** Error del rango: marca las dos fechas. Dentro de un `Campo` con el mismo `id` se enlaza solo, y su etiqueta nombra el grupo. */
   invalido?: boolean;
   describidoPor?: string;
+  /** Nombres accesibles de cada fecha, para traducirlos. */
+  etiquetaDesde?: string;
+  etiquetaHasta?: string;
   className?: string;
 }) {
   const a = useAtributosCampo({ id, invalido, describidoPor });
@@ -49,9 +54,9 @@ export function EntradaRangoFechas({
   return (
     <div id={idEtiqueta ? id : undefined} role={idEtiqueta ? "group" : undefined} aria-labelledby={idEtiqueta} className={cn("grid gap-2", className)}>
       <div className="flex flex-wrap items-center gap-2">
-        <EntradaFecha id={`${baseId}-desde`} valor={valor.desde} max={valor.hasta} disabled={disabled} invalido={a.invalido} describidoPor={a["aria-describedby"]} onCambio={(iso) => onCambio({ ...valor, desde: iso })} className="w-40" />
+        <EntradaFecha id={`${baseId}-desde`} etiqueta={etiquetaDesde} valor={valor.desde} max={valor.hasta} disabled={disabled} invalido={a.invalido} describidoPor={a["aria-describedby"]} onCambio={(iso) => onCambio({ ...valor, desde: iso })} className="w-40" />
         <span className="text-control text-muted-foreground">–</span>
-        <EntradaFecha id={`${baseId}-hasta`} valor={valor.hasta} min={valor.desde} disabled={disabled} invalido={a.invalido} describidoPor={a["aria-describedby"]} onCambio={(iso) => onCambio({ ...valor, hasta: iso })} className="w-40" />
+        <EntradaFecha id={`${baseId}-hasta`} etiqueta={etiquetaHasta} valor={valor.hasta} min={valor.desde} disabled={disabled} invalido={a.invalido} describidoPor={a["aria-describedby"]} onCambio={(iso) => onCambio({ ...valor, hasta: iso })} className="w-40" />
       </div>
       <div className="flex flex-wrap gap-1.5">
         {PRESETS.map((p) => (
