@@ -14,8 +14,11 @@ const FILA = {
  * Lista clave/valor (ficha de un registro): etiqueta a la izquierda, valor a la derecha; `columnas=2` para fichas anchas.
  *
  * Se reparte según **su propio ancho**, no el de la ventana: apilada en un contenedor estrecho (un panel, una pestaña) y en línea cuando
- * hay sitio. Los valores largos sin espacios se parten. Dentro de un padre que se ajusta al contenido (`w-fit`, `items-start`) mide 16rem y va apilada:
- * dale un ancho si quieres otro.
+ * hay sitio. Los valores largos sin espacios se parten.
+ *
+ * Dentro de un padre que se ajusta al contenido (`w-fit`, `items-start` o `justify-items-start`, un hijo de fila flex sin `flex-1`, una celda
+ * de tabla, una pista de grid `auto`, un popover `absolute`) mide 16rem y va apilada. Si quieres otro ancho, dáselo **al padre** (`w-full`,
+ * `flex-1`) o pon un ancho fijo en la lista: un `w-full` en la propia lista no basta.
  */
 export function ListaDatos({ datos, columnas = 1, className }: { datos: DatoLista[]; columnas?: 1 | 2; className?: string }) {
   return (

@@ -831,7 +831,7 @@ export function Galeria() {
               </Campo>
             </div>
           </Colapsable>
-          <Colapsable titulo="Datos adicionales del comprobante" defaultAbierto>
+          <Colapsable titulo="Datos adicionales del comprobante" defaultAbierto className="w-full">
             <ListaDatos datos={[{ etiqueta: "Orden de compra", valor: "OC-000482", mono: true }, { etiqueta: "Guía de remisión", valor: "T001-00000021", mono: true }]} />
           </Colapsable>
           <Colapsable titulo={detalleTecnico ? "Ocultar detalle técnico" : "Detalle técnico"} abierto={detalleTecnico} onCambio={setDetalleTecnico}>
