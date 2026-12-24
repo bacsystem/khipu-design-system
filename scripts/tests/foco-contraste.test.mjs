@@ -4,6 +4,8 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { combinaciones, contraste, PARES_NO_TEXTO, resolverColor } from "../verificar-contraste.mjs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { cargarTsx } from "./cargar-tsx.mjs";
 
 // #260: el foco de teclado (`FOCO`, `FOCO_INTERIOR`, `FOCO_CONTORNO` y sus copias) tiene que llegar a 3:1 contra cualquier superficie
@@ -100,7 +102,22 @@ test("FOCO_INVERTIDO es el contorno hacia dentro en `--background`, lo usan las 
 });
 
 // Un `ring-<color>` en el foco, salvo los halos de campo (`/55`, `/25` y `/15`), que acompañan al cambio de borde de `FOCO_CAMPO` y `ERROR_CAMPO`.
-const SOMBRA_DE_FOCO = /focus(?:-visible|-within)?:ring-(?!inset|offset)(?:[a-z][\w-]*|\[[^\]]*\]|\([^)]*\))(?![\w-])(?!\/(?:55|25|15)(?!\d))/;
+// Entre `focus*:` y `ring-` puede haber variantes, también arbitrarias con `:` o corchetes anidados (`has-[input:invalid]:`).
+const VARIANTE = String.raw`(?:[^\s"'\x60:\[\]]|\[(?:[^\[\]\s"\x60]|\[[^\[\]\s"\x60]*\])*\])+:`;
+const SOMBRA_DE_FOCO = new RegExp(String.raw`focus(?:-visible|-within)?:(?:${VARIANTE})*ring-(?!inset|offset)(?:[a-z][\w-]*|\[[^\]]*\]|\([^)]*\))(?![\w-])(?!\/(?:55|25|15)(?!\d))`);
+
+test("el guardián ve el color del anillo tras cualquier cadena de variantes y solo exime los halos", () => {
+  for (const clase of [
+    "focus-visible:dark:ring-primary",
+    "focus-visible:aria-[invalid=true]:ring-destructive",
+    "focus-visible:has-[input:invalid]:ring-destructive",
+    "focus-visible:data-[state=open]:ring-primary",
+    "focus-within:has-[[data-grupo-control][aria-invalid=true]]:ring-destructive",
+  ]) {
+    assert.match(clase, SOMBRA_DE_FOCO);
+    assert.doesNotMatch(`${clase}/15`, SOMBRA_DE_FOCO);
+  }
+});
 
 test("ningún foco es una sombra `ring-<color>` (desaparece en modo de colores forzados)", () => {
   const conSombra = archivos(join(RAIZ, "src"))
@@ -119,4 +136,19 @@ test("`CONTROL_FILTRO` y el botón de ordenar de `TablaDatos` llevan FOCO", asyn
   const { CONTROL_FILTRO, FOCO } = await cargarTsx("lib/estilos");
   for (const c of FOCO.split(" ")) assert.ok(CONTROL_FILTRO.split(" ").includes(c), c);
   assert.match(readFileSync(join(RAIZ, "src/components/datos/tabla-datos.tsx"), "utf8"), /rounded-sm hover:text-foreground", FOCO, orden/);
+});
+
+// #270: restos en `ui/`.
+test("el viewport de `ScrollArea` lleva FOCO_INTERIOR: la raíz recorta y es una parada de Tab", async () => {
+  const { FOCO_INTERIOR } = await cargarTsx("lib/estilos");
+  const { ScrollArea } = await cargarTsx("components/ui/scroll-area");
+  const html = renderToStaticMarkup(createElement(ScrollArea, { alto: "10px" }, "x"));
+  const clasesViewport = [...html.matchAll(/class="([^"]*)"/g)].map((m) => m[1].split(" ")).find((c) => c.includes("overscroll-contain"));
+  for (const c of [...FOCO_INTERIOR.split(" "), "rounded-[inherit]"]) assert.ok(clasesViewport.includes(c), c);
+});
+
+test("los ítems de `Menu` tienen contorno en colores forzados, donde el fondo de `data-highlighted` se anula", () => {
+  const fuente = readFileSync(join(RAIZ, "src/components/ui/menu.tsx"), "utf8");
+  const item = fuente.match(/const ITEM =\s*"([^"]*)"/)[1].split(" ");
+  for (const c of ["outline-2", "outline-solid", "-outline-offset-2"]) assert.ok(item.includes(`forced-colors:data-highlighted:${c}`), c);
 });

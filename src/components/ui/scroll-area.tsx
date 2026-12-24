@@ -2,6 +2,7 @@
 
 import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area";
 import type { ReactNode } from "react";
+import { FOCO_INTERIOR } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 const BARRA = "flex touch-none p-0.5 select-none";
@@ -24,7 +25,8 @@ export function ScrollArea({
 }) {
   return (
     <ScrollAreaPrimitive.Root className={cn("overflow-hidden", className)} style={{ height: alto }}>
-      <ScrollAreaPrimitive.Viewport className="size-full overscroll-contain outline-none">{children}</ScrollAreaPrimitive.Viewport>
+      {/* Con contenido que desborda, el viewport es una parada de Tab: foco hacia dentro porque la raíz recorta (#270). */}
+      <ScrollAreaPrimitive.Viewport className={cn("size-full overscroll-contain rounded-[inherit]", FOCO_INTERIOR)}>{children}</ScrollAreaPrimitive.Viewport>
       {orientacion !== "horizontal" ? (
         <ScrollAreaPrimitive.Scrollbar orientation="vertical" className={cn(BARRA, "h-full w-2.5")}>
           <ScrollAreaPrimitive.Thumb className="relative flex-1 rounded-full bg-border transition-colors hover:bg-muted-foreground/40" />
