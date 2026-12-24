@@ -68,7 +68,7 @@ export function GrupoOpciones<T extends string>({
             className={cn(
               "mt-px flex size-[18px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-input bg-card transition-colors duration-(--duracion-rapida) ease-salida outline-none data-checked:border-primary data-checked:bg-primary",
               FOCO_CONTORNO,
-              a.invalido && "border-destructive",
+              a.invalido && "border-destructive data-checked:border-destructive",
             )}
           >
             <Radio.Indicator className="size-[7px] rounded-full bg-primary-foreground" />

@@ -564,6 +564,8 @@ export function Galeria() {
           <div className="grid gap-3">
             <Casilla id="g-auto" etiqueta="Enviar automáticamente a SUNAT" descripcion="Si no, queda firmado hasta que lo envíes" defaultChecked />
             <Interruptor id="g-notif" etiqueta="Notificar por correo" descripcion="Cuando llegue el CDR" defaultChecked />
+            <Interruptor id="g-notif-error" etiqueta="Interruptor con error" invalido />
+            <Campo id="g-tipo-error" etiqueta="Opción con error" error="Elige otra opción."><GrupoOpciones id="g-tipo-error" nombre="tipo-error" valor="a" onCambio={() => {}} opciones={[{ valor: "a", etiqueta: "Radio marcado con error" }]} /></Campo>
           </div>
           <GrupoOpciones
             nombre="tipo"

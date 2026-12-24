@@ -114,7 +114,7 @@ export function Interruptor({
         disabled={disabled}
         aria-invalid={a["aria-invalid"]}
         aria-describedby={a["aria-describedby"]}
-        className={cn("relative h-[22px] w-9 shrink-0 rounded-full bg-input p-[3px] transition-colors duration-(--duracion-media) ease-salida outline-none data-checked:bg-primary aria-invalid:ring-2 aria-invalid:ring-destructive", FOCO_CONTORNO)}
+        className={cn("relative h-[22px] w-9 shrink-0 rounded-full bg-input p-[3px] transition-colors duration-(--duracion-media) ease-salida outline-none data-checked:bg-primary aria-invalid:ring-2 aria-invalid:ring-destructive aria-invalid:focus-visible:outline-offset-4", FOCO_CONTORNO)}
       >
         <SwitchPrimitive.Thumb className="block size-4 rounded-full bg-white shadow-sm transition-transform duration-(--duracion-media) ease-salida data-checked:translate-x-3.5 dark:data-checked:bg-primary-foreground" />
       </SwitchPrimitive.Root>
