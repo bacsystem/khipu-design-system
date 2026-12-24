@@ -127,11 +127,17 @@ export function Paleta({
                   type="button"
                   role="option"
                   aria-selected={i === idx}
-                  onMouseEnter={() => setIdx(i)}
+                  // El contorno de colores forzados sigue a la opción activa: con el foco en una opción, el mouse no la cambia, para que nunca haya dos.
+                  onFocus={() => setIdx(i)}
+                  onMouseEnter={() => {
+                    if (!lista.current?.contains(document.activeElement)) setIdx(i);
+                  }}
                   onClick={() => ejecutar(c)}
                   className={cn(
                     "flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-control font-medium",
                     FOCO_INTERIOR,
+                    // En colores forzados el fondo se anula: la activa lleva contorno (`OPCION_FORZADA` sobre `aria-selected`, #273).
+                    "forced-colors:aria-selected:outline-2 forced-colors:aria-selected:outline-solid forced-colors:aria-selected:-outline-offset-2",
                     i === idx ? "bg-accent/70 text-accent-foreground" : "text-foreground",
                   )}
                 >
