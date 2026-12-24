@@ -1,6 +1,6 @@
 # Errores conocidos: qué comprobar antes de abrir un PR
 
-La revisión (`/pr-review`) busca estas clases en todos los PRs, y cada una que se escapa cuesta una ronda entera. Cada entrada nombra el PR donde apareció. Las retros de `docs/retros/` añaden las nuevas.
+La revisión (`/pr-review`) busca estas clases en todos los PRs, y cada una que se escapa cuesta una ronda entera. Cada entrada nombra el PR o el issue donde apareció; un PR o issue que aún está abierto es del lote siguiente. Las retros de `docs/retros/` añaden las nuevas.
 
 ## Changelog
 
@@ -18,7 +18,7 @@ La revisión (`/pr-review`) busca estas clases en todos los PRs, y cada una que 
 ## Accesibilidad
 
 - **Una prop que da el nombre accesible no pasa a opcional sin un respaldo**: que tome el nombre de `Campo`, o un aviso en desarrollo si no lo tiene. (#236)
-- **El foco se escribe con `FOCO`, `FOCO_INTERIOR` o `FOCO_INVERTIDO`**, nunca con `ring-*` solo, y una receta vecina no lo anula (`ring-offset-0`, `outline-none` en un selector descendiente). (#267, #270)
+- **El foco se escribe con `FOCO`, `FOCO_INTERIOR` o `FOCO_INVERTIDO`**, nunca con `ring-*` solo, Al pasar un control de `ring` a `outline`, busca las recetas vecinas que retocaban la propiedad vieja (`ring-offset-0`, `ring-*` en un selector descendiente) y actualízalas: siguen ahí y ya no hacen lo que dicen. (#267, #270)
 
 ## Compatibilidad
 
