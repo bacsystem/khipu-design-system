@@ -11,7 +11,7 @@ import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, Table
 import { ordenarFilas, type OrdenTabla } from "@/lib/ordenar";
 import { CURVA_SALIDA, DURACION } from "@/lib/movimiento";
 import { POR_PAGINA_DEFECTO } from "@/lib/paginacion";
-import { CASILLA } from "@/lib/estilos";
+import { CASILLA, FOCO_CONTORNO } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 // Fila activa (`filaActiva`): la banda toma `accent` y la primera celda lleva el filo de acento (§12).
@@ -297,7 +297,7 @@ export function TablaDatos<T>({
           >
             {seleccion ? <CasillaCelda etiqueta={textos.seleccionarFila(id)} checked={marcada} onCheckedChange={() => alternarFila(id)} /> : null}
             {comoBoton ? (
-              <button type="button" onClick={() => onFila(f)} className="min-w-0 flex-1 rounded-lg text-left outline-none focus-visible:ring-3 focus-visible:ring-acento/55">
+              <button type="button" onClick={() => onFila(f)} className={cn("min-w-0 flex-1 rounded-lg text-left outline-none", FOCO_CONTORNO)}>
                 {contenido}
               </button>
             ) : (
