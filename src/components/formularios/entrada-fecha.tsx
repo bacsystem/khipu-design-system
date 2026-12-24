@@ -58,7 +58,7 @@ export function EntradaFecha(props: PropsEntradaFecha) {
   return <EntradaFechaBase {...props} />;
 }
 
-/** @internal Puede cambiar sin aviso; usa `EntradaFecha`. Es su disparador con otro contenido en el popover, para `EntradaRangoFechas`. */
+/** @internal Base compartida de `EntradaFecha` y `EntradaRangoFechas`. Puede cambiar o desaparecer sin deprecación previa; usa `EntradaFecha`. */
 export function EntradaFechaBase({
   contenido,
   id,
