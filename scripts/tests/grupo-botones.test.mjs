@@ -16,12 +16,12 @@ const pintar = (props) => renderToStaticMarkup(h(GrupoBotones, { opciones, ...pr
 const activos = (html) => [...html.matchAll(/aria-pressed="(true|false)"/g)].map((m) => m[1] === "true");
 const cambiar = (props, valores) => GrupoBotones({ opciones, ...props }).props.onValueChange(valores);
 
-// HTML del control antes de `multiple`: sin la prop nueva no puede cambiar ni un byte.
+// HTML del control: sin `multiple` no puede cambiar nada más que lo que se cambie a propósito.
 test("sin multiple el HTML es el de siempre", () => {
   const dos = opciones.slice(0, 2);
   const grupo = (extra, botones) => `<div data-orientation="horizontal" role="group"${extra} class="inline-flex w-fit items-center gap-1 rounded-lg border border-border/60 bg-secondary/80 h-control p-0.5">${botones}</div>`;
   const boton = (letra, activo, talla = "px-3 text-control", deshabilitado = false) =>
-    `<button type="button"${activo ? ' data-pressed=""' : ""}${deshabilitado ? ' data-disabled="" aria-disabled="true" disabled=""' : ' aria-disabled="false"'} tabindex="-1" aria-pressed="${activo}" class="inline-flex items-center gap-1.5 rounded-md font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50 hover:text-foreground data-pressed:bg-card data-pressed:text-foreground data-pressed:shadow-xs disabled:pointer-events-none disabled:opacity-50 h-7 ${talla}">${letra}</button>`;
+    `<button type="button"${activo ? ' data-pressed=""' : ""}${deshabilitado ? ' data-disabled="" aria-disabled="true" disabled=""' : ' aria-disabled="false"'} tabindex="-1" aria-pressed="${activo}" class="inline-flex items-center gap-1.5 rounded-md font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50 hover:text-foreground data-pressed:bg-card data-pressed:text-foreground data-pressed:shadow-xs dark:data-pressed:bg-input disabled:pointer-events-none disabled:opacity-50 h-7 ${talla}">${letra}</button>`;
   assert.equal(pintar({ opciones: dos, valor: "a", etiqueta: "Vista" }), grupo(' aria-label="Vista"', boton("A", true) + boton("B", false)));
   assert.equal(pintar({ opciones: dos, defaultValor: "b", tamano: "sm" }), grupo("", boton("A", false, "px-2 text-etiqueta") + boton("B", true, "px-2 text-etiqueta")));
   assert.equal(pintar({ opciones: [dos[0], { ...dos[1], disabled: true }], valor: "a" }), grupo("", boton("A", true) + boton("B", false, undefined, true)));
@@ -66,4 +66,12 @@ test("valoresSegunOpciones: orden de las opciones, sin repetidos ni ajenos", () 
   assert.deepEqual(valoresSegunOpciones(opciones, ["x", "b"]), ["b"]);
   assert.deepEqual(valoresSegunOpciones(opciones, []), []);
   assert.deepEqual(valoresSegunOpciones([...opciones, opciones[0]], ["a"]), ["a"]);
+});
+
+test("en oscuro el activo usa `input`, más claro que el fondo del grupo; en claro sigue en `card`", () => {
+  for (const props of [{ valor: "a" }, { multiple: true, valor: ["a"] }]) {
+    const clases = pintar(props).match(/<button[^>]*? class="([^"]*)"/)[1].split(" ");
+    assert.ok(clases.includes("dark:data-pressed:bg-input"));
+    assert.ok(clases.includes("data-pressed:bg-card"));
+  }
 });
