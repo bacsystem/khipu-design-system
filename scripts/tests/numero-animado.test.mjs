@@ -1,4 +1,4 @@
-// `NumeroAnimado` (#136) sin DOM: se llama al componente con los hooks resueltos como los resuelve React y se le da un nodo de mentira.
+// `NumeroAnimado` (#136) sin DOM: se llama al componente con `instanciaEnCliente` y se le da un nodo de mentira.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
@@ -9,14 +9,18 @@ const { hasReducedMotionListener, prefersReducedMotion } = await import("motion-
 const React = (await import("react")).default;
 const { renderToStaticMarkup } = await import("react-dom/server");
 const { cargarTsx } = await import("./cargar-tsx.mjs");
+const { instanciaEnCliente } = await import("./montar-en-cliente.mjs");
 const { NumeroAnimado } = await cargarTsx("components/patrones/numero-animado");
 
-const internos = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const DURA = 1100; // la cuenta dura 800 ms
 const numero = (texto) => Number(texto.replaceAll(",", "").replace(/[^\d.-]/g, ""));
 
-/** Una instancia montada: `actualizar` hace lo que hace React, en su orden (texto nuevo, limpieza del efecto, efecto). */
+/**
+ * Una instancia montada: cada render hace lo que hace React, en su orden: escribe el texto, corre los efectos de layout, **pinta** y corre los
+ * pasivos. `pintado` es lo que enseña el primer fotograma: con `useEffect` en vez de `useLayoutEffect` sería el valor nuevo, antes de
+ * volver al de partida para contar.
+ */
 function montar(props, { reducir = false } = {}) {
   hasReducedMotionListener.current = true;
   prefersReducedMotion.current = reducir;
@@ -29,57 +33,44 @@ function montar(props, { reducir = false } = {}) {
       return escrito.at(-1) ?? "";
     },
   };
-  const ganchos = [];
-  let limpiar, depsAnteriores;
+  const render = instanciaEnCliente(NumeroAnimado);
+  const hechos = [];
+  const correr = (efectos, clave) =>
+    efectos.forEach(({ f, deps }, n) => {
+      const k = `${clave}${n}`;
+      if (hechos[k] && !deps.some((d, x) => !Object.is(d, hechos[k].deps[x]))) return;
+      hechos[k]?.limpiar?.();
+      hechos[k] = { deps, limpiar: f() };
+    });
   const pintar = (p) => {
-    let i = 0;
-    let efecto;
-    const anterior = internos.H;
-    internos.H = {
-      useRef: (v) => {
-        ganchos[i] ??= { current: v };
-        return ganchos[i++];
-      },
-      useState: (v) => {
-        ganchos[i] ??= [typeof v === "function" ? v() : v, () => {}];
-        return ganchos[i++];
-      },
-      useLayoutEffect: (f, deps) => (efecto = { f, deps }),
-    };
-    let salida;
-    try {
-      salida = NumeroAnimado(p);
-    } finally {
-      internos.H = anterior;
-    }
+    const { salida, layout, pasivos } = render(p);
     const [lector, visible] = salida.props.children;
     visible.props.ref.current = nodo;
     nodo.textContent = visible.props.children; // React escribe el texto antes de los efectos
     assert.equal(visible.props.children, lector.props.children);
-    if (!depsAnteriores || efecto.deps.some((d, n) => !Object.is(d, depsAnteriores[n]))) {
-      limpiar?.();
-      limpiar = efecto.f();
-    }
-    depsAnteriores = efecto.deps;
+    correr(layout, "layout");
+    const pintado = nodo.textContent;
+    const sincrono = escrito.length;
+    correr(pasivos, "pasivo");
+    return { pintado, sincrono };
   };
-  pintar(props);
+  const primero = pintar(props);
   return {
     nodo,
     escrito,
-    /** Aplica props nuevas y devuelve lo que se escribe desde ese momento, sin contar lo que React y la limpieza dejan antes de pintar. */
+    pintado: primero.pintado,
+    /** Aplica props nuevas. `visible()` es lo que se ve desde el primer fotograma, sin lo que React y la limpieza dejan antes de pintar. */
     actualizar(p) {
-      const desde = escrito.length;
-      pintar(p);
-      const sincrono = escrito.length;
-      return { visible: () => [escrito.at(sincrono - 1), ...escrito.slice(sincrono)], todo: () => escrito.slice(desde) };
+      const { pintado, sincrono } = pintar(p);
+      return { pintado, visible: () => [pintado, ...escrito.slice(sincrono)] };
     },
-    desmontar: () => limpiar?.(),
+    desmontar: () => Object.values(hechos).forEach((e) => e.limpiar?.()),
   };
 }
 
 test("al montar cuenta desde 0 hasta el valor", async () => {
   const c = montar({ valor: 1200 });
-  assert.equal(c.nodo.textContent, "0");
+  assert.equal(c.pintado, "0");
   await espera(300);
   assert.ok(numero(c.nodo.textContent) > 0 && numero(c.nodo.textContent) < 1200, c.nodo.textContent);
   await espera(DURA);
@@ -90,7 +81,7 @@ test("al cambiar el valor cuenta desde el mostrado, sin bajar de él ni enseñar
   const c = montar({ valor: 1200 });
   await espera(DURA);
   const cambio = c.actualizar({ valor: 1250 });
-  assert.equal(c.nodo.textContent, "1,200");
+  assert.equal(cambio.pintado, "1,200", "el primer fotograma no enseña el valor nuevo");
   await espera(DURA);
   const vistos = cambio.visible().map(numero);
   assert.ok(vistos.length > 3, "cuenta");
@@ -98,7 +89,7 @@ test("al cambiar el valor cuenta desde el mostrado, sin bajar de él ni enseñar
   assert.equal(c.nodo.textContent, "1,250");
   // Y hacia abajo.
   const bajada = c.actualizar({ valor: 1100 });
-  assert.equal(c.nodo.textContent, "1,250");
+  assert.equal(bajada.pintado, "1,250");
   await espera(DURA);
   assert.ok(bajada.visible().map(numero).every((v) => v <= 1250 && v >= 1100));
   assert.equal(c.nodo.textContent, "1,100");
