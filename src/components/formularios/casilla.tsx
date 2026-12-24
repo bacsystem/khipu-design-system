@@ -5,6 +5,7 @@ import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
 import { CheckIcon, MinusIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { useAtributosCampo } from "@/components/formularios/campo-contexto";
+import { CASILLA } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 /**
@@ -59,7 +60,7 @@ export function Casilla({
         required={required}
         aria-invalid={a["aria-invalid"]}
         aria-describedby={a["aria-describedby"]}
-        className="mt-px flex size-[18px] shrink-0 items-center justify-center rounded-[6px] border-[1.5px] border-input bg-card aria-invalid:border-destructive transition-colors duration-(--duracion-rapida) ease-salida outline-none focus-visible:ring-3 focus-visible:ring-acento/55 data-checked:border-primary data-checked:bg-primary data-indeterminate:border-primary data-indeterminate:bg-primary"
+        className={cn(CASILLA, "mt-px aria-invalid:border-destructive")}
       >
         <CheckboxPrimitive.Indicator className="text-primary-foreground">
           {indeterminado ? <MinusIcon className="size-3" weight="bold" /> : <CheckIcon className="size-3" weight="bold" />}
