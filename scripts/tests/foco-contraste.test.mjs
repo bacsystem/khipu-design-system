@@ -130,7 +130,7 @@ test("`CONTROL_FILTRO` y el botón de ordenar de `TablaDatos` llevan FOCO", asyn
 test("el viewport de `ScrollArea` lleva FOCO_INTERIOR: la raíz recorta y es una parada de Tab", async () => {
   const { FOCO_INTERIOR } = await cargarTsx("lib/estilos");
   const { ScrollArea } = await cargarTsx("components/ui/scroll-area");
-  const html = renderToStaticMarkup(createElement(ScrollArea, { alto: "10px", children: "x" }));
+  const html = renderToStaticMarkup(createElement(ScrollArea, { alto: "10px" }, "x"));
   const clasesViewport = [...html.matchAll(/class="([^"]*)"/g)].map((m) => m[1].split(" ")).find((c) => c.includes("overscroll-contain"));
   for (const c of [...FOCO_INTERIOR.split(" "), "rounded-[inherit]"]) assert.ok(clasesViewport.includes(c), c);
 });
