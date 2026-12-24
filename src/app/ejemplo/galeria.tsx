@@ -533,7 +533,7 @@ export function Galeria() {
           <Campo id="g-rango" etiqueta="Rango de emisión">
             <EntradaRangoFechas valor={rango} onCambio={setRango} />
           </Campo>
-          <Campo id="g-descuento" etiqueta="Descuento" ayuda="Aplica sobre el subtotal">
+          <Campo id="g-descuento-deslizador" etiqueta="Descuento" ayuda="Aplica sobre el subtotal">
             <Deslizador etiqueta="Descuento" valor={descuento} onCambio={(v) => setDescuento(v as number)} min={0} max={50} formato={(v) => `${v}%`} />
           </Campo>
           <Campo id="g-montos" etiqueta="Rango de montos" ayuda="Filtra la tabla por total">
