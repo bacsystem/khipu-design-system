@@ -2,7 +2,7 @@
 
 import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup as ToggleGroupPrimitive } from "@base-ui/react/toggle-group";
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export type OpcionSegmentada<T extends string> = { valor: T; etiqueta: ReactNode; icon?: ReactNode; disabled?: boolean };
@@ -13,40 +13,67 @@ const TAMANOS = {
   default: { grupo: "h-control p-0.5", boton: "h-7 px-3 text-control" },
 } as const;
 
-/**
- * Control segmentado de una sola opción activa (sobre `base-ui/toggle-group`, con navegación de flechas entre
- * opciones): la versión genérica y con teclado del patrón que ya se armaba a mano en `SelectorPorPagina`,
- * `ThemeToggle` y `Tabs estilo="segmentado"` — para cualquier enum corto (vista, unidad, modo).
- * Úsalo controlado (`valor` + `onCambio`): al ser el value del grupo, evita que se pueda "apagar" la única
- * opción activa haciendo clic dos veces (que es el comportamiento por defecto de un toggle suelto).
- */
-export function GrupoBotones<T extends string>({
-  opciones,
-  valor,
-  defaultValor,
-  onCambio,
-  /** Nombre accesible del grupo (base-ui ya le da `role="group"`, pero sin etiqueta un lector de pantalla no
-   * sabe qué controla). Pásala salvo que un `<label>` visible ya describa el control (p. ej. dentro de `Campo`). */
-  etiqueta,
-  tamano = "default",
-  className,
-}: {
+type PropsComunes<T extends string> = {
   opciones: OpcionSegmentada<T>[];
-  valor?: T;
-  defaultValor?: T;
-  onCambio?: (v: T) => void;
+  /** Nombre accesible del grupo (base-ui ya le da `role="group"`, pero sin etiqueta un lector de pantalla no sabe qué controla). Pásala
+   * salvo que un `<label>` visible ya describa el control (p. ej. dentro de `Campo`). */
   etiqueta?: string;
   tamano?: keyof typeof TAMANOS;
   className?: string;
-}) {
+};
+
+type PropsSimple<T extends string> = PropsComunes<T> & {
+  multiple?: false;
+  valor?: T;
+  defaultValor?: T;
+  onCambio?: (v: T) => void;
+};
+
+type PropsMultiple<T extends string> = PropsComunes<T> & {
+  /** Varias opciones activas a la vez (filtros combinables). Se puede dejar sin ninguna. */
+  multiple: true;
+  valor?: readonly T[];
+  defaultValor?: readonly T[];
+  /** Los valores activos en el orden de `opciones`, no en el del clic. */
+  onCambio?: (v: T[]) => void;
+};
+
+// base-ui habla en listas en los dos modos.
+const lista = <T extends string>(v: T | readonly T[] | undefined): T[] | undefined => (v == null ? undefined : typeof v === "string" ? [v] : [...new Set(v)]);
+
+/**
+ * Los `valores` en el orden de `opciones`, sin repetidos y sin los que no están en `opciones`.
+ *
+ * @internal Se exporta para poder probarla; no es API.
+ */
+export function valoresSegunOpciones<T extends string>(opciones: readonly OpcionSegmentada<T>[], valores: readonly string[]): T[] {
+  return [...new Set(opciones.map((o) => o.valor))].filter((v) => valores.includes(v));
+}
+
+/**
+ * Control segmentado (sobre `base-ui/toggle-group`, con navegación de flechas entre opciones): la versión genérica y con teclado del patrón
+ * que ya se armaba a mano en `SelectorPorPagina`, `ThemeToggle` y `Tabs estilo="segmentado"` — para cualquier enum corto (vista, unidad, modo).
+ *
+ * - Sin `multiple`, **una sola opción activa**. Úsalo controlado (`valor` + `onCambio`): al ser el value del grupo, evita que se pueda
+ *   "apagar" la única opción activa haciendo clic dos veces (que es el comportamiento por defecto de un toggle suelto).
+ * - Con `multiple`, `valor` y `onCambio` hablan en listas, se puede dejar sin ninguna y `onCambio` entrega los valores en el orden de
+ *   `opciones`, sin los que ya no estén en ellas. `multiple` va escrito tal cual: un `boolean` variable no tipa.
+ * - Una opción deshabilitada que ya estaba activa sigue activa y no se puede cambiar.
+ */
+export function GrupoBotones<T extends string>(props: PropsMultiple<T>): ReactElement;
+export function GrupoBotones<T extends string>(props: PropsSimple<T>): ReactElement;
+export function GrupoBotones<T extends string>(props: PropsSimple<T> | PropsMultiple<T>) {
+  const { opciones, etiqueta, tamano = "default", className } = props;
   const t = TAMANOS[tamano];
   return (
     <ToggleGroupPrimitive
       aria-label={etiqueta}
-      value={valor != null ? [valor] : undefined}
-      defaultValue={defaultValor != null ? [defaultValor] : undefined}
+      multiple={props.multiple}
+      value={lista(props.valor)}
+      defaultValue={lista(props.defaultValor)}
       onValueChange={(v) => {
-        if (v[0] != null) onCambio?.(v[0] as T);
+        if (props.multiple) props.onCambio?.(valoresSegunOpciones(opciones, v));
+        else if (v[0] != null) props.onCambio?.(v[0] as T);
       }}
       className={cn("inline-flex w-fit items-center gap-1 rounded-lg border border-border/60 bg-secondary/80", t.grupo, className)}
     >
