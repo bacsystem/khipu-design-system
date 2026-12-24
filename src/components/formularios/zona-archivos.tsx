@@ -2,6 +2,7 @@
 
 import { CloudArrowUpIcon, FileIcon, XIcon } from "@phosphor-icons/react";
 import { useRef, useState, type DragEvent } from "react";
+import { useAtributosCampo } from "@/components/formularios/campo-contexto";
 import { cn } from "@/lib/utils";
 
 function tamano(bytes: number): string {
@@ -23,6 +24,8 @@ export function ZonaArchivos({
   ayuda,
   etiquetaQuitar = "Quitar archivo",
   disabled,
+  invalido,
+  describidoPor,
   className,
 }: {
   id: string;
@@ -34,8 +37,12 @@ export function ZonaArchivos({
   /** Nombre accesible del botón que quita el archivo, para traducirlo. */
   etiquetaQuitar?: string;
   disabled?: boolean;
+  /** Marca el campo con error y lo une a su mensaje; dentro de un `Campo` con el mismo `id` se enlazan solos. */
+  invalido?: boolean;
+  describidoPor?: string;
   className?: string;
 }) {
+  const a = useAtributosCampo({ id, invalido, describidoPor });
   const [sobre, setSobre] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
@@ -49,7 +56,7 @@ export function ZonaArchivos({
 
   if (archivo) {
     return (
-      <div className={cn("flex items-center gap-3 rounded-lg border border-border bg-muted px-3 py-2.5", className)}>
+      <div className={cn("flex items-center gap-3 rounded-lg border border-border bg-muted px-3 py-2.5", a.invalido && "border-destructive", className)}>
         <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
           <FileIcon className="size-4" />
         </div>
@@ -60,6 +67,8 @@ export function ZonaArchivos({
         <button
           type="button"
           aria-label={etiquetaQuitar}
+          // Con un archivo elegido no hay `<input>`: el mensaje se lee en el botón (que no admite `aria-invalid`).
+          aria-describedby={a["aria-describedby"]}
           disabled={disabled}
           onClick={() => onCambio(null)}
           className="rounded p-1 text-muted-foreground/70 transition-colors hover:bg-secondary hover:text-foreground"
@@ -82,6 +91,7 @@ export function ZonaArchivos({
       className={cn(
         "flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border-[1.5px] border-dashed px-4 py-8 text-center transition-colors",
         sobre ? "border-primary bg-accent/40" : "border-border bg-muted hover:bg-accent/30",
+        a.invalido && "border-destructive",
         disabled && "cursor-not-allowed opacity-60",
         className,
       )}
@@ -89,7 +99,7 @@ export function ZonaArchivos({
       <CloudArrowUpIcon className={cn("size-6", sobre ? "text-primary" : "text-muted-foreground/70")} />
       <span className="text-control font-medium text-foreground">{titulo}</span>
       {ayuda ? <span className="text-etiqueta text-muted-foreground">{ayuda}</span> : null}
-      <input ref={input} id={id} type="file" accept={accept} disabled={disabled} className="sr-only" onChange={(e) => onCambio(e.target.files?.[0] ?? null)} />
+      <input ref={input} id={id} type="file" accept={accept} disabled={disabled} aria-invalid={a["aria-invalid"]} aria-describedby={a["aria-describedby"]} className="sr-only" onChange={(e) => onCambio(e.target.files?.[0] ?? null)} />
     </label>
   );
 }

@@ -2,6 +2,7 @@
 
 import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import { useRef, type InputHTMLAttributes } from "react";
+import { unirIds, useAtributosCampo } from "@/components/formularios/campo-contexto";
 import { Entrada } from "@/components/formularios/entrada";
 import { GrupoEntrada } from "@/components/formularios/grupo-entrada";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,10 @@ export function Buscador({
   etiquetaLimpiar = "Limpiar búsqueda",
   variante = "filtro",
   className,
+  invalido,
+  describidoPor,
+  "aria-invalid": ariaInvalid,
+  "aria-describedby": ariaDescribedby,
   ...props
 }: {
   id?: string;
@@ -40,9 +45,18 @@ export function Buscador({
   /** Nombre accesible del botón de limpiar, para traducirlo (por defecto «Limpiar búsqueda»). */
   etiquetaLimpiar?: string;
   variante?: "filtro" | "campo";
+  /** Marca el campo con error y lo une a su mensaje; dentro de un `Campo` con el mismo `id` se enlazan solos. */
+  invalido?: boolean;
+  describidoPor?: string;
   className?: string;
 } & Omit<InputHTMLAttributes<HTMLInputElement>, "id" | "value" | "onChange" | "placeholder" | "className" | "type">) {
   const nombre = etiqueta ?? (id ? undefined : placeholder);
+  // Lo que mira la píldora de filtro; en `"campo"` lo resuelve `Entrada`.
+  const a = useAtributosCampo({
+    id,
+    invalido: invalido ?? (ariaInvalid === undefined ? undefined : ariaInvalid === true || ariaInvalid === "true"),
+    describidoPor: unirIds(describidoPor, ariaDescribedby),
+  });
   const campo = useRef<HTMLInputElement>(null);
   const conLimpiar = !!valor && !props.disabled && !props.readOnly;
   // El botón desaparece al limpiar: sin devolver el foco al campo, caería en <body>.
@@ -67,6 +81,10 @@ export function Buscador({
           id={id}
           type="search"
           aria-label={nombre}
+          invalido={invalido}
+          describidoPor={describidoPor}
+          aria-invalid={ariaInvalid}
+          aria-describedby={ariaDescribedby}
           value={valor}
           onChange={(e) => onCambio(e.target.value)}
           placeholder={placeholder}
@@ -84,6 +102,8 @@ export function Buscador({
         id={id}
         type="search"
         aria-label={nombre}
+        aria-invalid={ariaInvalid ?? a["aria-invalid"]}
+        aria-describedby={a["aria-describedby"]}
         value={valor}
         onChange={(e) => onCambio(e.target.value)}
         placeholder={placeholder}
@@ -91,6 +111,7 @@ export function Buscador({
           CONTROL_FILTRO,
           // 16 px hasta `md`: iOS Safari amplía la página al enfocar un campo de menos.
           "w-full pr-8 pl-8 text-campo md:text-control placeholder:text-muted-foreground/70 [&::-webkit-search-cancel-button]:hidden",
+          a.invalido && "border-destructive ring-3 ring-destructive/15",
           className,
         )}
         {...props}

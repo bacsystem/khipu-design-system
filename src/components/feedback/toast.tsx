@@ -1,11 +1,11 @@
 "use client";
 
 import { Toast as ToastPrimitive } from "@base-ui/react/toast";
-import { CheckCircleIcon, InfoIcon, WarningCircleIcon, WarningIcon, XIcon } from "@phosphor-icons/react";
+import { CheckCircleIcon, InfoIcon, WarningCircleIcon, WarningIcon } from "@phosphor-icons/react";
 import { type ReactNode, useEffect } from "react";
 import { crearCola, crearToast, type Tono, tonoDe } from "@/lib/cola-toast";
 import { Spinner } from "@/components/feedback/spinner";
-import { OBJETIVO_TACTIL } from "@/lib/estilos";
+import { BotonCerrar } from "@/components/ui/boton-cerrar";
 import { cn } from "@/lib/utils";
 
 // Almacén del módulo: `toast` lo usa sin hooks y `ToastProvider` lo suscribe (ver `lib/cola-toast`).
@@ -21,7 +21,7 @@ const COLORES: Record<Tono, string> = {
 };
 
 /** Lista de toasts (abajo a la derecha). Va dentro de `ToastProvider`, una sola vez por app. */
-function Lista() {
+function Lista({ etiquetaCerrar }: { etiquetaCerrar: string }) {
   const { toasts } = ToastPrimitive.useToastManager();
   return (
     <ToastPrimitive.Portal>
@@ -46,9 +46,7 @@ function Lista() {
                   <ToastPrimitive.Action className="mt-2 inline-flex h-control items-center rounded-full border border-border bg-card px-2.5 text-control font-medium text-foreground shadow-xs hover:bg-muted" />
                 ) : null}
               </ToastPrimitive.Content>
-              <ToastPrimitive.Close aria-label="Cerrar" className={cn(OBJETIVO_TACTIL, "rounded p-0.5 text-muted-foreground/70 transition-colors hover:bg-secondary hover:text-foreground")}>
-                <XIcon weight="bold" className="size-3.5" />
-              </ToastPrimitive.Close>
+              <ToastPrimitive.Close render={<BotonCerrar etiqueta={etiquetaCerrar} tamano="sm" />} />
             </ToastPrimitive.Root>
           );
         })}
@@ -58,7 +56,16 @@ function Lista() {
 }
 
 /** Envuelve la app (dentro de `Providers`) para habilitar `toast` y `useToast()`. Una sola vez por app. */
-export function ToastProvider({ children, timeout = 5000 }: { children: ReactNode; timeout?: number }) {
+export function ToastProvider({
+  children,
+  timeout = 5000,
+  etiquetaCerrar = "Cerrar",
+}: {
+  children: ReactNode;
+  timeout?: number;
+  /** Nombre del botón de cerrar de cada aviso, para traducirlo (por defecto «Cerrar»). */
+  etiquetaCerrar?: string;
+}) {
   // Se conecta después de que el proveedor de base-ui se suscribe al `manager` (los efectos de los hijos corren antes).
   useEffect(() => {
     const desconectar = cola.conectar();
@@ -70,7 +77,7 @@ export function ToastProvider({ children, timeout = 5000 }: { children: ReactNod
   return (
     <ToastPrimitive.Provider timeout={timeout} limit={3} toastManager={manager}>
       {children}
-      <Lista />
+      <Lista etiquetaCerrar={etiquetaCerrar} />
     </ToastPrimitive.Provider>
   );
 }

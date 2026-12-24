@@ -1,7 +1,7 @@
-import { CheckCircleIcon, InfoIcon, WarningCircleIcon, WarningIcon, XIcon } from "@phosphor-icons/react/dist/ssr";
+import { CheckCircleIcon, InfoIcon, WarningCircleIcon, WarningIcon } from "@phosphor-icons/react/dist/ssr";
 import { PESO_ICONO, type IconoComponente } from "@/lib/iconos";
 import type { ReactNode } from "react";
-import { OBJETIVO_TACTIL } from "@/lib/estilos";
+import { BotonCerrar } from "@/components/ui/boton-cerrar";
 import { cn } from "@/lib/utils";
 
 type Tono = "info" | "ok" | "aviso" | "error";
@@ -45,9 +45,7 @@ export function Banner({
       {accion ? <div className="shrink-0">{accion}</div> : null}
       {onCerrar ? (
         // La X mide 18 px y su halo táctil sobresale 13 px: `ml-0.5` suma 2 px al `gap-3` (12) para que el halo no tape la acción.
-        <button type="button" onClick={onCerrar} aria-label={etiquetaCerrar} className={cn(OBJETIVO_TACTIL, "ml-0.5 shrink-0 rounded p-0.5 opacity-70 transition-opacity hover:opacity-100")}>
-          <XIcon weight="bold" className="size-3.5" />
-        </button>
+        <BotonCerrar onClick={onCerrar} etiqueta={etiquetaCerrar} tamano="sm" heredarColor className="ml-0.5" />
       ) : null}
     </div>
   );

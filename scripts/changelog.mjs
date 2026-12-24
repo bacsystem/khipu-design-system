@@ -6,7 +6,8 @@
 //   node scripts/changelog.mjs release [X.Y.Z] [--date YYYY-MM-DD]
 //                                                          arma `## [X.Y.Z] - fecha` en CHANGELOG.md y borra los fragmentos
 //   node scripts/changelog.mjs pr-check --base <ref> [--sin-changelog]
-//                                                          falla si el PR cambia src/ sin añadir un fragmento
+//                                                          falla si el PR cambia src/ sin añadir un fragmento, o si es de release
+//                                                          (cambia `version`) y a su sección le faltan viñetas de los fragmentos
 //
 // Formato de un fragmento: Markdown con una sección `### <Tipo>` por tipo (Added, Changed, Fixed, Removed,
 // Deprecated, Security) y debajo las viñetas tal como irán en el CHANGELOG. Sin dependencias.
@@ -119,6 +120,33 @@ export function necesitaFragmento(cambios, { sinChangelog = false, packageSoloVe
   };
 }
 
+/** Viñetas de primer nivel, sin contar las que hay dentro de un bloque de código. */
+export function contarVinetas(texto) {
+  let enCodigo = false;
+  let total = 0;
+  for (const linea of texto.replace(/\r\n/g, "\n").split("\n")) {
+    if (/^\s*(```|~~~)/.test(linea)) enCodigo = !enCodigo;
+    else if (!enCodigo && /^[-*]\s/.test(linea)) total++;
+  }
+  return total;
+}
+
+/**
+ * Regla del PR de release: la sección `## [version]` no puede tener menos viñetas que los fragmentos que consolida
+ * (`textos` = contenido de los fragmentos borrados). Se cuentan, no se comparan: el texto se puede retocar (CONTRIBUTING).
+ */
+export function revisarSeccionDeRelease(changelog, version, textos) {
+  const esperadas = textos.reduce((n, t) => n + contarVinetas(t), 0);
+  if (!esperadas) return { ok: true };
+  const inicio = changelog.indexOf(`## [${version}]`);
+  if (inicio === -1) return { ok: false, motivo: `CHANGELOG.md no tiene la sección ## [${version}] de los fragmentos borrados.` };
+  const resto = changelog.slice(inicio + 3);
+  const fin = resto.search(/^## \[/m);
+  const hay = contarVinetas(fin === -1 ? resto : resto.slice(0, fin));
+  if (hay >= esperadas) return { ok: true };
+  return { ok: false, motivo: `la sección ## [${version}] tiene ${hay} viñeta(s) y los fragmentos borrados suman ${esperadas}: falta alguna.` };
+}
+
 function hoy() {
   return new Date().toISOString().slice(0, 10);
 }
@@ -148,7 +176,19 @@ function ejecutar(argv) {
     if (!base) throw new Error("falta --base <ref>.");
     const salida = execFileSync("git", ["diff", "--name-status", `${base}...HEAD`], { cwd: ROOT, encoding: "utf8" });
     const git = (...args) => execFileSync("git", args, { cwd: ROOT, encoding: "utf8" });
-    const packageSoloVersion = soloCambiaVersion(git("show", `${base}:package.json`), readFileSync(join(ROOT, "package.json"), "utf8"));
+    const packageBase = git("show", `${base}:package.json`);
+    const packageCabeza = readFileSync(join(ROOT, "package.json"), "utf8");
+    const packageSoloVersion = soloCambiaVersion(packageBase, packageCabeza);
+    const { version } = JSON.parse(packageCabeza);
+    if (version !== JSON.parse(packageBase).version) {
+      const comun = git("merge-base", base, "HEAD").trim();
+      // --no-renames: un fragmento borrado no debe salir como renombrado a otro .md.
+      const borrados = git("diff", "--no-renames", "--diff-filter=D", "--name-only", comun, "HEAD", "--", DIR_FRAGMENTOS)
+        .split("\n")
+        .filter((r) => r.endsWith(".md") && !/\/readme\.md$/i.test(r));
+      const release = revisarSeccionDeRelease(readFileSync(ruta, "utf8"), version, borrados.map((r) => git("show", `${comun}:${r}`)));
+      if (!release.ok) throw new Error(release.motivo);
+    }
     const r = necesitaFragmento(salida.split("\n"), { sinChangelog: resto.includes("--sin-changelog"), packageSoloVersion });
     if (!r.ok) throw new Error(r.motivo);
     console.log("Changelog: OK.");

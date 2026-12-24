@@ -113,7 +113,7 @@ test("cada nivel pasa sus textos al de abajo", () => {
 test("PanelLateral traduce su botón de cerrar y PanelApariencia se lo pasa", () => {
   const panelLateral = leer("src/components/navegacion/panel-lateral.tsx");
   assert.match(panelLateral, /etiquetaCerrar = "Cerrar"/);
-  assert.match(panelLateral, /<SheetClose aria-label=\{etiquetaCerrar\}/);
+  assert.match(panelLateral, /<BotonCerrar etiqueta=\{etiquetaCerrar\}/);
   assert.doesNotMatch(panelLateral, /aria-label="Cerrar"/);
   assert.match(PANEL, /etiquetaCerrar=\{textos\.cerrar\}/);
 });
