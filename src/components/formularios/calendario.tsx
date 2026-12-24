@@ -4,7 +4,7 @@ import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { DIAS_SEMANA, DIAS_SEMANA_EN, acotarFecha, dentroDeRango, desdeIso, elegirEnRango, hoyIso, nombreMes, primerMesVisible, semanasDelMes, sumarAlMes, sumarDias, sumarMeses, type RangoFechas } from "@/lib/calendario";
 import { esLocaleFecha, formatearFecha, type LocaleFecha } from "@/lib/formato";
-import { FOCO, FOCO_CONTORNO, OBJETIVO_TACTIL } from "@/lib/estilos";
+import { ACTUAL_FORZADO, FOCO, FOCO_CONTORNO, OBJETIVO_TACTIL, SELECCION_FORZADA, TRAMO_FORZADO } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 // Deshabilitada, se atenúa el icono y no el botón: su anillo de foco tiene que seguir viéndose.
@@ -14,12 +14,6 @@ export const BOTON_MES = cn(
   FOCO_CONTORNO,
   "grid size-8 place-items-center rounded-full text-muted-foreground transition-colors duration-(--duracion-rapida) ease-salida outline-none hover:bg-secondary hover:text-foreground aria-disabled:cursor-not-allowed aria-disabled:[&_svg]:opacity-30 aria-disabled:hover:bg-transparent aria-disabled:hover:text-muted-foreground",
 );
-
-// En colores forzados el fondo y el color del texto se anulan: los estados de una fecha necesitan borde o subrayado.
-/** @internal Lo usan `Calendario` y `EntradaMes`. No es API pública: puede cambiar o desaparecer en cualquier versión, sin deprecación previa (ADR 0001); usa `Calendario`. */
-export const MARCA_ELEGIDA = "forced-colors:border-2";
-/** @internal Lo usan `Calendario` y `EntradaMes`. No es API pública: puede cambiar o desaparecer en cualquier versión, sin deprecación previa (ADR 0001); usa `Calendario`. */
-export const MARCA_ACTUAL = "forced-colors:underline forced-colors:underline-offset-4";
 
 export type TextosCalendario = {
   hoy: string;
@@ -243,10 +237,10 @@ export function Calendario(props: PropsCalendario) {
                               !elegido && "hover:bg-secondary",
                               esHoy && !elegido && "bg-acento-suave font-semibold text-acento-texto dark:text-acento",
                               elegido && "bg-primary font-semibold text-primary-foreground",
-                              elegido && MARCA_ELEGIDA,
+                              elegido && SELECCION_FORZADA,
                               // Un día intermedio del rango: punteado, distinto de los extremos y de los de fuera.
-                              enTramo && !elegido && "forced-colors:border forced-colors:border-dashed",
-                              esHoy && MARCA_ACTUAL,
+                              enTramo && !elegido && TRAMO_FORZADO,
+                              esHoy && ACTUAL_FORZADO,
                               !habilitado && "pointer-events-none opacity-30",
                             )}
                           >

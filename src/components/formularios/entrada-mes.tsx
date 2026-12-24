@@ -2,10 +2,10 @@
 
 import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { BOTON_MES, MARCA_ACTUAL, MARCA_ELEGIDA } from "@/components/formularios/calendario";
+import { BOTON_MES } from "@/components/formularios/calendario";
 import { EntradaFechaBase, type PropsEntradaFecha } from "@/components/formularios/entrada-fecha";
 import { acotarMes, esMesIso, hoyIso, nombreMes, sumarAlMes } from "@/lib/calendario";
-import { FOCO } from "@/lib/estilos";
+import { ACTUAL_FORZADO, FOCO, SELECCION_FORZADA } from "@/lib/estilos";
 import { esLocaleFecha, type LocaleFecha } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 
@@ -142,8 +142,8 @@ export function CalendarioMes({
                         !elegido && libre && "text-foreground hover:bg-secondary",
                         m.mes === hoy && !elegido && "bg-acento-suave font-semibold text-acento-texto dark:text-acento",
                         elegido && "bg-primary font-semibold text-primary-foreground",
-                        elegido && MARCA_ELEGIDA,
-                        m.mes === hoy && MARCA_ACTUAL,
+                        elegido && SELECCION_FORZADA,
+                        m.mes === hoy && ACTUAL_FORZADO,
                         !libre && "cursor-not-allowed text-foreground opacity-30",
                       )}
                     >

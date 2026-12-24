@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -8,6 +9,7 @@ import { cargarTsx } from "./cargar-tsx.mjs";
 const { Calendario } = await cargarTsx("components/formularios/calendario");
 const { CalendarioMes } = await cargarTsx("components/formularios/entrada-mes");
 const { hoyIso, sumarDias } = await cargarTsx("lib/calendario");
+const estilos = await cargarTsx("lib/estilos");
 
 /** Las clases `forced-colors:` de cada botón con fecha, sin el prefijo. */
 const marcas = (nodo) =>
@@ -18,7 +20,7 @@ const marcas = (nodo) =>
     ]),
   );
 
-const ELEGIDO = "border-2";
+const ELEGIDO = "border-2 border-solid";
 const ACTUAL = "underline underline-offset-4";
 const hoy = hoyIso();
 // Un día del mes de hoy que no es hoy.
@@ -49,4 +51,17 @@ test("EntradaMes: el mes elegido lleva borde y el actual subrayado", () => {
   assert.equal(pintar(elegido)[elegido], ELEGIDO);
   assert.equal(pintar(elegido)[actual], ACTUAL);
   assert.equal(pintar(actual)[actual], `${ELEGIDO} ${ACTUAL}`);
+});
+
+test("lib/estilos: las tres recetas de estado en colores forzados", () => {
+  assert.equal(estilos.SELECCION_FORZADA, "forced-colors:border-2 forced-colors:border-solid");
+  assert.equal(estilos.TRAMO_FORZADO, "forced-colors:border forced-colors:border-dashed");
+  assert.equal(estilos.ACTUAL_FORZADO, "forced-colors:underline forced-colors:underline-offset-4");
+});
+
+test("Calendario y EntradaMes usan las recetas, no sus literales", () => {
+  for (const nombre of ["calendario", "entrada-mes"]) {
+    const fuente = readFileSync(new URL(`../../src/components/formularios/${nombre}.tsx`, import.meta.url), "utf8");
+    assert.doesNotMatch(fuente, /forced-colors:(border|underline)/, nombre);
+  }
 });
