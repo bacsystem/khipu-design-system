@@ -108,7 +108,8 @@ test("en colores forzados solo la opción resaltada de `Select` lleva contorno",
   const literal = /"([^"]*)"|'([^']*)'|`([^`]*)`/g;
   const lista = [...llamada.matchAll(literal)].flatMap((m) => clases(m[1] ?? m[2] ?? m[3]));
   // Fuera de los literales solo queda `className`: una receta pasada por nombre no se podría revisar aquí.
-  assert.equal(llamada.replace(/"[^"]*"|`[^`]*`/g, "").replace(/[\s,]/g, ""), "className");
+  const sobra = llamada.replace(literal, "").replace(/[\s,]/g, "");
+  assert.equal(sobra, "className", `fuera de los literales del \`cn\` solo puede ir \`className\`; queda: ${sobra}`);
   assert.ok(lista.includes("${OPCION_FORZADA}"), "la resaltada no lleva OPCION_FORZADA");
   assert.ok(lista.includes("outline-none"), llamada);
   // Ni `outline-hidden` ni un contorno sin condicionar a `data-highlighted`.
