@@ -42,7 +42,7 @@ test("los enlaces del sidebar y del índice, el tema, el código y su segmentado
 });
 
 // La paleta y los toasts viven en un portal que el render de servidor no pinta: se mira el fuente.
-test("la paleta (buscador y opciones), el toast y su acción llevan el foco del kit, como los dos botones de texto de la galería", () => {
+test("la paleta (buscador y opciones), el toast y su acción llevan el foco del kit, como los botones de la demo", () => {
   const paleta = readFileSync("src/components/navegacion/paleta.tsx", "utf8");
   assert.equal(paleta.match(/FOCO_INTERIOR\b/g).length, 3, "el import, el buscador y las opciones");
   assert.doesNotMatch(paleta, /outline-none/);
@@ -50,5 +50,6 @@ test("la paleta (buscador y opciones), el toast y su acción llevan el foco del 
   assert.match(toast, /<ToastPrimitive\.Action className=\{cn\("[^"]*", FOCO\)\}/);
   assert.match(toast, /<ToastPrimitive\.Root[\s\S]*?\n\s+FOCO,\n\s+\)\}/);
   const galeria = readFileSync("src/app/ejemplo/galeria.tsx", "utf8");
+  assert.match(readFileSync("src/app/ejemplo/tabla.tsx", "utf8"), /title="Refrescar" className=\{cn\(CONTROL_FILTRO, "[^"]*", FOCO\)\}/);
   for (const id of ["g-monto-poner-100", "g-monto-ocultar"]) assert.match(galeria, new RegExp(`id="${id}" className=\\{cn\\("[^"]*", FOCO\\)\\}`), id);
 });

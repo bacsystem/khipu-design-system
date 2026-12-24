@@ -8,6 +8,7 @@ import { CABECERA_TABLA, CONTENEDOR_TABLA, CONTROL_FILTRO, PieTabla } from "@/co
 import { ChipCodigo, PillEstado } from "@/components/patrones/pill-estado";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DatoPlegado, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { FOCO } from "@/lib/estilos";
 import { formatearFechaHora } from "@/lib/formato";
 import { POR_PAGINA_DEFECTO } from "@/lib/paginacion";
 import { cn } from "@/lib/utils";
@@ -51,7 +52,7 @@ export function TablaEjemplo() {
               ))}
             </SelectContent>
           </Select>
-          <button type="button" title="Refrescar" className={cn(CONTROL_FILTRO, "inline-flex size-control items-center justify-center text-muted-foreground hover:text-foreground")}>
+          <button type="button" title="Refrescar" className={cn(CONTROL_FILTRO, "inline-flex size-control items-center justify-center text-muted-foreground hover:text-foreground", FOCO)}>
             <ArrowClockwiseIcon weight="bold" className="size-4" />
           </button>
         </div>
