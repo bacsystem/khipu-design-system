@@ -11,6 +11,7 @@ import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, Table
 import { ordenarFilas, type OrdenTabla } from "@/lib/ordenar";
 import { CURVA_SALIDA, DURACION } from "@/lib/movimiento";
 import { POR_PAGINA_DEFECTO } from "@/lib/paginacion";
+import { CASILLA } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 // Fila activa (`filaActiva`): la banda toma `accent` y la primera celda lleva el filo de acento (§12).
@@ -18,9 +19,6 @@ const BANDA_ACTIVA = "group-aria-[current=true]/fila:bg-accent";
 const BANDA_ACTIVA_INICIO = "group-aria-[current=true]/fila:shadow-[inset_3px_0_0_var(--color-acento)]";
 // Tarjeta móvil: la misma banda `secondary` de 12 px de las filas, con la casilla (si hay) a la izquierda.
 const TARJETA_MOVIL = "flex items-start gap-3 rounded-xl bg-secondary p-3 text-control";
-
-const CASILLA_CELDA =
-  "flex size-[18px] shrink-0 items-center justify-center rounded-[6px] border-[1.5px] border-input bg-card transition-colors duration-(--duracion-rapida) ease-salida outline-none focus-visible:ring-3 focus-visible:ring-acento/55 data-checked:border-primary data-checked:bg-primary data-indeterminate:border-primary data-indeterminate:bg-primary";
 
 /** Checkbox sin etiqueta visible, para la columna de selección de `TablaDatos` (`Casilla` siempre pinta un texto al lado). */
 function CasillaCelda({
@@ -41,7 +39,7 @@ function CasillaCelda({
       indeterminate={indeterminate}
       onCheckedChange={onCheckedChange}
       onClick={(e) => e.stopPropagation()}
-      className={CASILLA_CELDA}
+      className={CASILLA}
     >
       <CheckboxPrimitive.Indicator className="text-primary-foreground">
         {indeterminate ? <MinusIcon className="size-3" weight="bold" /> : <CheckIcon className="size-3" weight="bold" />}
