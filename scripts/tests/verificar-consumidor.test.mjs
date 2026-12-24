@@ -6,7 +6,8 @@ import { dirname, join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { analizarTexto, comparar, agrupar } from "../../cli/verificar.mjs";
-import { revisarRecetas } from "../verificar-alturas.mjs";
+import { avisoAlturas, revisarRecetas } from "../verificar-alturas.mjs";
+import { nombreAlturaControl } from "../../cli/reglas.mjs";
 import { revisarTexto } from "../verificar-tipografia.mjs";
 
 const CLI = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "cli", "khipu.mjs");
@@ -94,6 +95,48 @@ test("alturas: GrupoEntrada, por su receta y por su etiqueta (#193)", () => {
   assert.deepEqual(reglas('cn(GRUPO_CAMPO, "h-9")', { grupos: ["alturas"] }), ["alturas/receta"]);
   assert.deepEqual(reglas('<GrupoEntrada prefijo={<Globe />} className="h-9">a</GrupoEntrada>', { grupos: ["alturas"] }), ["alturas/componente"]);
   assert.deepEqual(reglas('<GrupoEntrada className="w-full">a</GrupoEntrada>', { grupos: ["alturas"] }), []);
+});
+
+test("alturas: llaves de cualquier nivel antes de className (#219)", () => {
+  const alturas = (texto) => analizarTexto(texto, { grupos: ["alturas"] }).map((h) => `${h.linea}|${h.coincidencia}`);
+  assert.deepEqual(alturas('<GrupoEntrada accionInicio={<SelectCampo value={pais} />} className="h-9">a</GrupoEntrada>'), ["1|h-9"]);
+  assert.deepEqual(alturas('<Button\n  onClick={() => { if (a) { guardar({ b: { c: "}" } }); } }}\n  className={cn("x", { "h-9": a })}\n/>'), ["1|h-9"]);
+  // La `className` de lo que va dentro de otra prop es de ese elemento, no del control de fuera.
+  assert.deepEqual(alturas('<GrupoEntrada accionInicio={<Icono className="size-4" />}>a</GrupoEntrada>'), []);
+  assert.deepEqual(alturas('<Entrada onChange={f} />\n<div className="h-9" />'), []);
+  // El apóstrofo de un texto JSX dentro de una prop no abre una cadena.
+  assert.deepEqual(alturas('<Button icono={<span>\n  l\'eau\n</span>} className="h-9">a</Button>'), ["1|h-9"]);
+});
+
+test("alturas: el aviso dice la altura del token (#219)", () => {
+  const tema = readFileSync(new URL("../../src/styles/theme.css", import.meta.url), "utf8");
+  const px = Number(tema.match(/--spacing-control:\s*([\d.]+)rem/)[1]) * 16;
+  assert.equal(px, 32);
+  const [hallazgo] = analizarTexto('<Button className="h-9">a</Button>', { grupos: ["alturas"] });
+  assert.match(hallazgo.mensaje, /h-control \(32 px\)/);
+  assert.match(avisoAlturas(), /h-control \(32 px\)/);
+  assert.equal(nombreAlturaControl("@theme { --spacing-control: 2.5rem; }"), "h-control (40 px)");
+  assert.equal(nombreAlturaControl(""), "h-control");
+});
+
+test("un consumidor recién creado con add pasa verificar; lo que cambie en lo copiado se sigue revisando (#219)", () => {
+  const raiz = app({});
+  const add = spawnSync(process.execPath, [CLI, "add", "grupo-entrada"], { cwd: raiz, encoding: "utf8" });
+  assert.equal(add.status, 0, add.stderr);
+  const limpio = correr(raiz);
+  assert.equal(limpio.status, 0, limpio.stdout);
+  assert.match(limpio.stdout, /0 violaciones, 0 nuevas.*\d+ más, del kit sin cambios/);
+
+  const estilos = join(raiz, "src/lib/estilos.ts");
+  const original = readFileSync(estilos, "utf8");
+  const repetida = original.split("\n").find((l) => l.includes("max-w-[1520px]"));
+  // Una línea nueva y una copia de más de una del kit: las dos son del consumidor.
+  writeFileSync(estilos, `${original}\nexport const MIA = "p-[7px]";\n${repetida}\n`);
+  const sucio = correr(raiz);
+  assert.equal(sucio.status, 1, sucio.stdout);
+  assert.match(sucio.stderr, /p-\[7px\]/);
+  assert.match(sucio.stderr, /max-w-\[1520px\]/);
+  assert.match(sucio.stdout, /2 violaciones, 2 nuevas/);
 });
 
 test("iconos: otras librerías", () => {

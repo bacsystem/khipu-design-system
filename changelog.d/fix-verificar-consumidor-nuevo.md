@@ -1,0 +1,2 @@
+### Fixed
+- `khipu-ds verificar`: ya revisa la altura de un control con llaves anidadas antes de `className` (`accionInicio={<SelectCampo value={pais} />}`), los avisos dicen la altura real del token (32 px, no 34) y lo que `add` copia sin cambios deja de contarse, así que un proyecto recién creado sale en verde. Lo que edites en esos archivos se sigue revisando. Si tenías esos hallazgos en una `--baseline`, quítalos con `--podar` (con `--estricto` sobran) (#219).
