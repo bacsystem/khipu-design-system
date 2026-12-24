@@ -39,6 +39,7 @@ export function EntradaFecha({
   enBarra = false,
   invalido,
   describidoPor,
+  etiqueta,
   className,
 }: {
   id: string;
@@ -65,6 +66,8 @@ export function EntradaFecha({
   /** Marca el campo con error (`aria-invalid`, borde rojo de `CAMPO`) y lo une a su mensaje (`aria-describedby`). */
   invalido?: boolean;
   describidoPor?: string;
+  /** Se antepone al nombre accesible del disparador, para distinguirlo sin un `<label>` propio (p. ej. «Fecha de inicio»). */
+  etiqueta?: string;
   className?: string;
 }) {
   const a = useAtributosCampo({ id, invalido, describidoPor });
@@ -95,6 +98,7 @@ export function EntradaFecha({
             conLimpiar && "pr-8",
           )}
         >
+          {etiqueta ? <span className="sr-only">{etiqueta}: </span> : null}
           <CalendarBlankIcon weight={PESO_ICONO} className="size-4 shrink-0 text-muted-foreground" />
           <span className={cn("min-w-0 flex-1 truncate tabular-nums", !conValor && "text-texto-terciario")}>{conValor ? formatearFecha(valor, idioma) : elegir}</span>
           {conLimpiar ? null : (

@@ -2,7 +2,7 @@
 
 import { CloudArrowUpIcon, FileIcon, XIcon } from "@phosphor-icons/react";
 import { useRef, useState, type DragEvent } from "react";
-import { useAtributosCampo } from "@/components/formularios/campo-contexto";
+import { useAtributosCampo, useCampo } from "@/components/formularios/campo-contexto";
 import { cn } from "@/lib/utils";
 
 function tamano(bytes: number): string {
@@ -43,6 +43,9 @@ export function ZonaArchivos({
   className?: string;
 }) {
   const a = useAtributosCampo({ id, invalido, describidoPor });
+  const campo = useCampo();
+  // Con un archivo elegido no queda `<input>`: el `id` pasa a la caja y la etiqueta de `Campo` la nombra.
+  const idEtiqueta = campo !== null && id === campo.id ? `${id}-etiqueta` : undefined;
   const [sobre, setSobre] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
@@ -56,7 +59,7 @@ export function ZonaArchivos({
 
   if (archivo) {
     return (
-      <div className={cn("flex items-center gap-3 rounded-lg border border-border bg-muted px-3 py-2.5", a.invalido && "border-destructive", className)}>
+      <div className={cn("flex items-center gap-3 rounded-lg border border-border bg-muted px-3 py-2.5", a.invalido && "border-destructive", className)} id={id} role={idEtiqueta ? "group" : undefined} aria-labelledby={idEtiqueta}>
         <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
           <FileIcon className="size-4" />
         </div>
@@ -90,6 +93,8 @@ export function ZonaArchivos({
       onDrop={soltar}
       className={cn(
         "flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border-[1.5px] border-dashed px-4 py-8 text-center transition-colors",
+        // El `<input>` va oculto: el anillo de `FOCO` lo pinta la zona.
+        "has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring/50 has-[input:focus-visible]:ring-offset-2 has-[input:focus-visible]:ring-offset-background",
         sobre ? "border-primary bg-accent/40" : "border-border bg-muted hover:bg-accent/30",
         a.invalido && "border-destructive",
         disabled && "cursor-not-allowed opacity-60",
