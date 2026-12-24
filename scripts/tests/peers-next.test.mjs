@@ -11,7 +11,7 @@ const pkg = JSON.parse(readFileSync(new URL("../../package.json", import.meta.ur
 test("peerDependencies.next acepta 15.5.0 y 16.0.0", () => {
   const rango = pkg.peerDependencies.next;
   assert.ok(semver.validRange(rango), `rango inválido: ${rango}`);
-  for (const version of ["15.5.0", "15.5.28", "16.0.0", "16.3.5"]) {
+  for (const version of ["15.5.0", "15.5.31", "16.0.0", "16.3.5"]) {
     assert.ok(semver.satisfies(version, rango), `next@${version} debe cumplir "${rango}"`);
   }
 });

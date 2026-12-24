@@ -33,7 +33,9 @@ function tieneNombre(tipo: unknown, props: PropsHijo) {
  *
  * - `cuenta`: el contador. Solo se pinta desde 1; `0`, negativos, `NaN`, infinitos y `undefined` (aún cargando) no pintan nada. Los decimales se truncan.
  *   Por encima de `max` (99 por defecto) se ve «99+».
- * - `punto`: un punto sin cifra, en lugar del contador.
+ * - `punto`: un punto sin cifra, en lugar del contador: `true`, de 10 px sobresaliendo de la esquina; `"metido"`, de 8 px y 4 px hacia dentro,
+ *   para un botón de icono que no puede sobresalir (el hijo tiene que ser del tamaño de un control: sobre un icono suelto lo taparía).
+ * - `atributosMarca`: atributos (`data-*`, `title`, `className`…) para la marca visible; `aria-hidden` y `data-slot` no se cambian.
  * - **Nombre accesible:** lo que se ve es decorativo; el texto es `etiqueta(cuenta)` con la cifra real, no «99+» (con `punto`, `etiqueta()`).
  *   Se suma al nombre del hijo con `aria-labelledby` («Notificaciones 3 novedades») si es un `button`, un `a` con `href`, una etiqueta HTML con un
  *   `role` que admita nombre (`img`, `link`, `menuitem`…) o un componente con `href`, `onClick` o `aria-label`. Si no, se lee a continuación
@@ -42,7 +44,7 @@ function tieneNombre(tipo: unknown, props: PropsHijo) {
  *   usa `nombrarHijo={false}`.
  * - Si el hijo ya dice la cifra en su nombre, `etiqueta={() => ""}` deja el indicador solo visual.
  *
- * Sobresale de la caja del hijo: un contenedor con `overflow-hidden` lo recorta.
+ * El contador y `punto` sobresalen de la caja del hijo y un contenedor con `overflow-hidden` los recorta; `punto="metido"` queda dentro.
  */
 export function IndicadorBadge({
   children,
@@ -52,22 +54,24 @@ export function IndicadorBadge({
   tono = "error",
   etiqueta = etiquetaPorDefecto,
   nombrarHijo,
+  atributosMarca,
   className,
 }: {
   children: ReactNode;
   cuenta?: number;
-  punto?: boolean;
+  punto?: boolean | "metido";
   max?: number;
   tono?: keyof typeof TONOS;
   etiqueta?: (cuenta?: number) => string;
   nombrarHijo?: boolean;
+  atributosMarca?: React.HTMLAttributes<HTMLSpanElement> & { [dato: `data-${string}`]: string | undefined };
   className?: string;
 }) {
   const idTexto = useId();
   const idPropio = useId();
   const n = cuenta !== undefined && Number.isFinite(cuenta) ? Math.trunc(cuenta) : 0;
   const tope = Number.isFinite(max) && max >= 1 ? Math.trunc(max) : MAXIMO;
-  const visible = punto || n >= 1;
+  const visible = Boolean(punto) || n >= 1;
   const texto = visible ? etiqueta(punto ? undefined : n) : "";
 
   const hijo = isValidElement<PropsHijo>(children) ? children : null;
@@ -79,15 +83,19 @@ export function IndicadorBadge({
       {nombrar ? cloneElement(hijo, { id: idHijo, "aria-labelledby": `${hijo.props["aria-labelledby"] ?? idHijo} ${idTexto}` }) : children}
       {visible ? (
         <span
+          {...atributosMarca}
           aria-hidden
           data-slot="indicador-badge-marca"
           className={cn(
             // El borde transparente no se ve, salvo con colores forzados (alto contraste), donde el relleno desaparece.
             "pointer-events-none absolute top-0 right-0 rounded-full border border-transparent ring-2 ring-card",
-            punto
-              ? "size-2.5 translate-x-1/4 -translate-y-1/4"
-              : "flex h-4 min-w-4 translate-x-1/2 -translate-y-1/2 items-center justify-center px-1 text-etiqueta leading-none font-semibold tabular-nums",
+            punto === "metido"
+              ? "top-1 right-1 size-2"
+              : punto
+                ? "size-2.5 translate-x-1/4 -translate-y-1/4"
+                : "flex h-4 min-w-4 translate-x-1/2 -translate-y-1/2 items-center justify-center px-1 text-etiqueta leading-none font-semibold tabular-nums",
             TONOS[tono],
+            atributosMarca?.className,
           )}
         >
           {punto ? null : n > tope ? `${tope}+` : n}

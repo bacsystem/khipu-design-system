@@ -40,7 +40,8 @@ export function Shell({
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
           {topBar}
-          <main className="min-w-0 flex-1 overflow-x-auto p-3">{children}</main>
+          {/* `overflow-x-auto` hace de `main` un contenedor de scroll y dentro nada queda pegado a la ventana: con un `IndiceSecciones` en la página se suelta, desde `md`, que es desde donde se pega. */}
+          <main className="min-w-0 flex-1 overflow-x-auto p-3 md:has-data-[slot=indice-secciones]:overflow-x-visible">{children}</main>
           {barraInferior}
         </div>
       </div>

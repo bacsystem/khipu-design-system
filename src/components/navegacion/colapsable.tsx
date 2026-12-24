@@ -35,7 +35,8 @@ export function Colapsable({ titulo, children, abierto, defaultAbierto = false, 
         <span className="truncate">{titulo}</span>
         <CaretDownIcon weight={PESO_ICONO_FUNCIONAL} aria-hidden className="size-4 shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:duration-(--duracion-media) motion-safe:ease-salida group-data-panel-open/colapsable:rotate-180" />
       </CollapsiblePrimitive.Trigger>
-      <CollapsiblePrimitive.Panel ref={panel} keepMounted className="h-(--collapsible-panel-height) overflow-hidden data-ending-style:h-0 data-starting-style:h-0 motion-safe:transition-[height] motion-safe:duration-(--duracion-media) motion-safe:ease-salida">
+      {/* Sin duración de animación: la regla global de «reducir movimiento» se la pondría y base-ui avisa de que hay transición y animación (#162). */}
+      <CollapsiblePrimitive.Panel ref={panel} keepMounted className="h-(--collapsible-panel-height) overflow-hidden data-ending-style:h-0 data-starting-style:h-0 motion-safe:transition-[height] motion-safe:duration-(--duracion-media) motion-safe:ease-salida [animation-duration:0s]!">
         {/* El margen interior deja sitio al anillo de foco de los controles: `overflow-hidden` lo recortaría. */}
         <div className="px-2 pt-2 pb-1">{children}</div>
       </CollapsiblePrimitive.Panel>
