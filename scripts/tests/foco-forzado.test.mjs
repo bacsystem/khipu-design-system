@@ -12,6 +12,8 @@ const estilos = await cargarTsx("lib/estilos");
 const clases = (texto) => texto.split(" ");
 const forzado = (estado) => [`forced-colors:${estado}:outline-2`, `forced-colors:${estado}:outline-solid`];
 const GRUPO = "has-[[data-grupo-control]:focus]";
+/** ¿La clase marca ese estado de foco con el borde o el halo de acento, en cualquiera de sus formas? */
+const marcaAcento = (clase, estado) => new RegExp(`^(?:dark:)?${estado}:(?:border-acento(?:-texto)?|ring-acento(?:/\\d+)?)$`).test(clase);
 
 function archivos(dir) {
   return readdirSync(dir).flatMap((n) => {
@@ -38,7 +40,7 @@ test("ninguna receta de estilos.ts marca el foco solo con borde o halo de acento
   for (const [nombre, valor] of Object.entries(estilos)) {
     if (typeof valor !== "string") continue;
     for (const [estado, necesario] of [["focus", "focus"], ["focus-visible", "focus-visible"], ["focus-within", GRUPO]]) {
-      const marca = clases(valor).some((c) => c === `${estado}:border-acento-texto` || c === `${estado}:ring-acento/55`);
+      const marca = clases(valor).some((c) => marcaAcento(c, estado));
       if (marca && !forzado(necesario).every((c) => clases(valor).includes(c))) malas.push(`${nombre} (${estado})`);
     }
   }
@@ -59,7 +61,7 @@ test("todo componente que escriba a mano el foco de un campo lleva también su c
       const lista = fuente.split(/[\s"'`]+/);
       return Object.entries(CUBRE).some(
         ([estado, cubre]) =>
-          lista.some((c) => c === `${estado}:border-acento-texto` || c === `${estado}:ring-acento/55`) &&
+          lista.some((c) => marcaAcento(c, estado)) &&
           !lista.some((c) => cubre.test(c.match(/^forced-colors:(.+):outline-solid$/)?.[1] ?? "")),
       );
     })
@@ -81,10 +83,19 @@ const OPCIONES_PENDIENTES = [
   "src/components/nav/selector-contexto.tsx",
 ];
 
+// Aplicada de verdad: interpolada en una clase, como argumento de `cn` o escrita a mano. Un import o un comentario no cuentan.
+const aplicaOpcionForzada = (fuente) =>
+  /\$\{OPCION_FORZADA\}|\bcn\([^)]*\bOPCION_FORZADA\b|forced-colors:data-highlighted:outline-solid/.test(fuente.replace(/\/\*[\s\S]*?\*\/|(?<![:\w])\/\/[^\n]*/g, ""));
+
+test("la guarda de opciones no da por aplicada la receta por un import o un comentario", () => {
+  for (const si of ["`${OPCION_FORZADA} flex`", 'cn("flex", OPCION_FORZADA)', '"forced-colors:data-highlighted:outline-solid"']) assert.ok(aplicaOpcionForzada(si), si);
+  for (const no of ['import { OPCION_FORZADA } from "@/lib/estilos";', "// OPCION_FORZADA", "/* ${OPCION_FORZADA} */", "{/* cn(OPCION_FORZADA) */}"]) assert.ok(!aplicaOpcionForzada(no), no);
+});
+
 test("toda opción resaltada con fondo (`data-highlighted:bg-*`) lleva también el contorno forzado", () => {
   // `ui/select.tsx` no lo necesita: sus opciones llevan `outline-hidden`, que en colores forzados ya se pinta.
   const malos = componentes
-    .filter(({ archivo, fuente }) => archivo !== "src/components/ui/select.tsx" && /data-highlighted:bg-/.test(fuente) && !/OPCION_FORZADA|forced-colors:data-highlighted:outline-solid/.test(fuente))
+    .filter(({ archivo, fuente }) => archivo !== "src/components/ui/select.tsx" && /data-highlighted:bg-/.test(fuente) && !aplicaOpcionForzada(fuente))
     .map((c) => c.archivo);
   assert.deepEqual(malos, OPCIONES_PENDIENTES);
 });
