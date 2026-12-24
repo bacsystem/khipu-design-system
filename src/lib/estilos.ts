@@ -1,7 +1,7 @@
 /**
  * Recetas de clases compartidas (evita copiar la misma cadena en cada componente).
  *
- * Todos los controles miden lo mismo: `h-control` (34 px), la altura única de docs/design-system.md §4. Un botón, un input,
+ * Todos los controles miden lo mismo: `h-control` (32 px), la altura única de docs/design-system.md §4. Un botón, un input,
  * un select, un filtro o una acción de fila puestos lado a lado quedan alineados sin pensarlo. Nunca `cn(RECETA, "h-N")`:
  * sobrescribir la altura a mano es justo lo que hace que dos controles de la misma fila terminen midiendo distinto.
  *

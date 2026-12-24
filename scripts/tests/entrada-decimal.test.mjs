@@ -127,9 +127,9 @@ test("H2: con el foco puesto, la normalización del padre no pisa el texto; un c
 const decimal = readFileSync(new URL("../../src/components/formularios/entrada-decimal.tsx", import.meta.url), "utf8");
 const monto = readFileSync(new URL("../../src/components/formularios/entrada-monto.tsx", import.meta.url), "utf8");
 
-test("EntradaDecimal: texto crudo, inputMode decimal/numeric, h-control vía CAMPO y tabular-nums", () => {
+test("EntradaDecimal: texto crudo, inputMode decimal/numeric, h-control vía GrupoEntrada y tabular-nums", () => {
   assert.match(decimal, /inputMode=\{decimales === 0 \? "numeric" : "decimal"\}/);
-  assert.match(decimal, /CAMPO/);
+  assert.match(decimal, /<GrupoEntrada/);
   assert.match(decimal, /tabular-nums/);
   assert.doesNotMatch(decimal, /font-mono/);
   // H5: el sufijo tiene id y se suma al aria-describedby del consumidor.
