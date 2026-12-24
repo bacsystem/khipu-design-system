@@ -936,6 +936,17 @@ Para detalles y formularios largos. `secciones={[{ id, titulo, nivel? }]}` apunt
 - **Qué cuenta:** lo mismo que `maxLength`, unidades UTF-16 (un emoji suele valer 2). Si tu API cuenta otra cosa, valida también en el servidor.
 - **Maquetación:** con contador, el área y la cifra van en un `div`; `className` y `ref` siguen siendo del `textarea`.
 
+### Submenús (`ui/menu`, `navegacion/menu-acciones`)
+Para agrupar variantes de una misma acción («Exportar ▸ PDF / XML / CSV»). **Un solo nivel**: en un móvil, más no se puede manejar.
+
+- En `ui/menu`: `MenuSubmenu` envuelve un `MenuSubmenuTrigger` (un ítem con caret) y un `MenuSubmenuContent`. El panel sale en `inline-end` y se voltea o reubica si no cabe.
+- En `MenuAcciones`: `AccionFila.hijos`. Con al menos una, el ítem abre el submenú y se ignoran `href`, `onClick` y `destructiva` (marca destructiva la acción de dentro); `disabled`, `ayuda`, `icon`, `title` y `separador` siguen valiendo. `[]` es una acción normal.
+- Teclado (base-ui): → abre con el foco en el primer ítem, ← o Escape cierran el submenú y devuelven el foco al disparador. En RTL envuelve la app en el `DirectionProvider` de `@base-ui/react`: las flechas y el lado salen de él.
+
+```tsx
+<MenuAcciones acciones={[{ label: "Exportar", hijos: [{ label: "PDF", onClick: pdf }, { label: "XML", onClick: xml }] }]} />
+```
+
 ### Pendientes
 
 Lo pendiente vive en los issues, no en esta lista: el catálogo de v1.0 está en el milestone [«v1.0 — catálogo completo»](https://github.com/bacsystem/khipu-design-system/milestone/1) y el resto en los [issues abiertos](https://github.com/bacsystem/khipu-design-system/issues). Por ejemplo, el nombre repetido `movimiento` en el registro de la CLI es [#135](https://github.com/bacsystem/khipu-design-system/issues/135). Las apps que usan el DS adoptan los cambios al subir de versión, con las notas de cada release.

@@ -101,7 +101,17 @@ const COLUMNAS: Columna<Doc>[] = [
       <MenuAcciones
         acciones={[
           { label: "Ver detalle", icon: EyeIcon, onClick: () => {} },
-          { label: "Descargar XML", icon: DownloadSimpleIcon, onClick: () => {} },
+          {
+            label: "Exportar",
+            icon: DownloadSimpleIcon,
+            hijos: [
+              { label: "PDF", onClick: () => {} },
+              { label: "XML", onClick: () => {} },
+              { label: "CSV", onClick: () => {} },
+              { label: "Descartar exportaciones", destructiva: true, separador: true, onClick: () => {} },
+            ],
+          },
+          { label: "Cambiar estado", icon: PencilSimpleIcon, disabled: true, ayuda: "Cambio de estado: próximamente", hijos: [{ label: "Anulado", onClick: () => {} }] },
           { label: "Editar", icon: PencilSimpleIcon, disabled: true, ayuda: "Edición: próximamente" },
           { label: "Eliminar", icon: TrashIcon, destructiva: true, separador: true, onClick: () => {} },
         ]}
