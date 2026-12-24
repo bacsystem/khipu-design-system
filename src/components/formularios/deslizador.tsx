@@ -7,6 +7,28 @@ import { cn } from "@/lib/utils";
 
 const PULGAR = "block size-[18px] rounded-full bg-white shadow-[0_0_0_1.5px_var(--primary),0_2px_6px_rgba(0,0,0,0.15)] outline-none transition-transform duration-(--duracion-rapida) ease-salida focus-visible:ring-4 focus-visible:ring-acento/55 data-dragging:scale-110";
 
+/** Sin `Campo` que lo nombre, la `etiqueta` es obligatoria: el tipo pide una de las dos vías (`etiqueta`, o el `id` del `Campo`). */
+type NombreDeslizador =
+  | {
+      /** El mismo `id` del `Campo` que lo envuelve: recibe su error o su ayuda. */
+      id?: string;
+      /** Nombre accesible del control (o de cada manija, como "Monto" → "Monto mínimo"/"Monto máximo" en un rango). */
+      etiqueta: string;
+    }
+  | {
+      /** El mismo `id` del `Campo` que lo envuelve: su etiqueta nombra el control. */
+      id: string;
+      etiqueta?: undefined;
+    };
+
+let avisado = false;
+/** Una vez, no en cada arrastre. */
+function avisarSinNombre() {
+  if (avisado) return;
+  avisado = true;
+  console.warn("khipu: un Deslizador sin `etiqueta` necesita un `Campo` con su mismo `id` para tener nombre accesible.");
+}
+
 /**
  * Control deslizante para una magnitud continua (monto, cantidad, porcentaje) o un rango de dos manijas
  * (`valor` como tupla). Para un rango de fechas usa `EntradaRangoFechas`, no esto.
@@ -24,13 +46,7 @@ export function Deslizador({
   invalido,
   describidoPor,
   className,
-}: {
-  /** El mismo `id` del `Campo` que lo envuelve: recibe su error o su ayuda y su etiqueta lo nombra. */
-  id?: string;
-  /** Nombre accesible del control (o de cada manija, como "Monto" → "Monto mínimo"/"Monto máximo" en un rango);
-   * el `<input type="range">` interno no tiene texto visible propio, así que sin ella lo tiene que nombrar un
-   * `Campo` con el mismo `id`. */
-  etiqueta?: string;
+}: NombreDeslizador & {
   valor: number | readonly [number, number];
   onCambio: (v: number | [number, number]) => void;
   min?: number;
@@ -49,6 +65,8 @@ export function Deslizador({
   // La etiqueta de `Campo` no puede apuntar a este control: lo nombra por `aria-labelledby`.
   const idEtiqueta = campo !== null && id === campo.id ? `${id}-etiqueta` : undefined;
   const rango = Array.isArray(valor);
+  // Un `id` sin `Campo` pasa el tipo pero deja las manijas sin nombre (WCAG 4.1.2).
+  if (process.env.NODE_ENV !== "production" && !etiqueta && !idEtiqueta) avisarSinNombre();
   const f = formato ?? ((v: number) => String(v));
   const extremo = (i: number) => (i === 0 ? "mínimo" : "máximo");
   // Con `etiqueta` propia cada manija se llama por ella; sin ella, por la de `Campo` (y en un rango, más su extremo).
@@ -60,7 +78,8 @@ export function Deslizador({
     <Field.Root invalid={a.invalido} className="contents">
       <SliderPrimitive.Root
         id={id}
-        aria-labelledby={idEtiqueta}
+        // Con un solo valor la manija ya lleva ese nombre; repetirlo en el grupo se oiría dos veces.
+        aria-labelledby={rango ? idEtiqueta : undefined}
         value={valor}
         onValueChange={(v) => onCambio(v as number | [number, number])}
         min={min}

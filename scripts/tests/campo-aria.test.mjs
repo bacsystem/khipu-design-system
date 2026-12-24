@@ -171,8 +171,10 @@ test("Deslizador sin etiqueta propia: lo nombra la etiqueta del Campo, y en un r
   assert.match(uno, /<label for="x" id="x-etiqueta"/);
   assert.match(uno, /<div[^>]* id="x"/, "el for apunta a un elemento que existe");
   assert.equal(nombradoPor(manijas(uno)[0]), "x-etiqueta");
+  assert.equal(nombradoPor(uno.match(/<div[^>]*role="group"[^>]*>/)[0]), undefined, "con un valor, el grupo no repite el nombre");
   const dos = enCampo(h(Deslizador, { id: "x", valor: [1, 2], onCambio() {} }), {});
   assert.deepEqual(manijas(dos).map(nombradoPor), ["x-etiqueta x-extremo-0", "x-etiqueta x-extremo-1"]);
+  assert.equal(nombradoPor(dos.match(/<div[^>]*role="group"[^>]*>/)[0]), "x-etiqueta");
   assert.match(dos, /<span id="x-extremo-0" hidden="">mínimo<\/span><span id="x-extremo-1" hidden="">máximo<\/span>/);
 });
 
@@ -214,6 +216,8 @@ test("Buscador filtro: el borde rojo y los atributos nativos se suman como en En
 
 test("con error se ve en rojo lo que no es un input con la receta CAMPO", () => {
   for (const nombre of ["StepperNumerico", "Deslizador", "Interruptor", "GrupoOpciones", "ZonaArchivos"]) {
-    assert.match(enCampo(CONTROLES[nombre]({}), { error: "Mal" }), /destructive/, nombre);
+    // Sin el `<p>` del error, que ya es `text-destructive`: el rojo tiene que ser del control.
+    const control = enCampo(CONTROLES[nombre]({}), { error: "Mal" }).replace(/<p id="x-error"[^>]*>.*?<\/p>/, "");
+    assert.match(control, /destructive/, nombre);
   }
 });
