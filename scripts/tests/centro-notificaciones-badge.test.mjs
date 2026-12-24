@@ -1,4 +1,4 @@
-// La campana de `CentroNotificaciones` (#171): punto por defecto; con `mostrarCuenta`, la cifra con `IndicadorBadge`.
+// La campana de `CentroNotificaciones` (#171): punto o, con `mostrarCuenta`, cifra; las dos marcas son de `IndicadorBadge`.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createElement } from "react";
@@ -16,15 +16,21 @@ const boton = (html) => html.match(/<button[^>]*>/)[0];
 const dentro = (html) => html.match(/<button[^>]*>(.*)<\/button>/)[1].replace(/<path[^>]*><\/path>/g, "");
 /** Elementos pintados en rojo pleno: el punto o la cifra. */
 const marcas = (html) => [...html.matchAll(/<span([^>]*class="(?:[^"]* )?bg-destructive(?: [^"]*)?"[^>]*)>([^<]*)<\/span>/g)].map((m) => ({ atributos: m[1], texto: m[2] }));
-const PUNTO = '<span aria-hidden="true" data-sin-leer="" class="absolute top-1 right-1 size-2 rounded-full bg-destructive ring-2 ring-card"></span>';
 
-test("por defecto, el punto de siempre y sin cifra, tenga 1 o 150 sin leer", () => {
+test("por defecto, un punto metido de IndicadorBadge y sin cifra, tenga 1 o 150 sin leer", () => {
   for (const sinLeer of [1, 150]) {
     for (const props of [{}, { mostrarCuenta: false }]) {
       const html = pintar(sinLeer, props);
-      assert.match(dentro(html), /^<svg [^>]*aria-hidden="true" class="size-4"><\/svg><span /);
-      assert.ok(dentro(html).endsWith(`</svg>${PUNTO}`), "icono y punto, nada más");
-      assert.doesNotMatch(html, /indicador-badge/);
+      const [marca, ...otras] = marcas(html);
+      assert.equal(otras.length, 0, "sin un punto propio además del del badge");
+      assert.match(marca.atributos, /data-slot="indicador-badge-marca"/);
+      assert.match(marca.atributos, /aria-hidden="true"/);
+      assert.match(marca.atributos, /data-sin-leer=""/);
+      const clases = marca.atributos.match(/class="([^"]*)"/)[1].split(" ");
+      for (const clase of ["absolute", "top-1", "right-1", "size-2", "ring-2", "ring-card", "bg-destructive"]) assert.ok(clases.includes(clase), clase);
+      assert.equal(marca.texto, "");
+      // El envoltorio ocupa el botón: la campana y el punto quedan donde estaban.
+      assert.match(dentro(html), /^<span data-slot="indicador-badge" class="relative inline-flex shrink-0 size-full items-center justify-center"><svg [^>]*class="size-4"><\/svg><span /);
     }
   }
 });

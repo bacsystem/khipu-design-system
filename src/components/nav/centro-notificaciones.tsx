@@ -287,7 +287,7 @@ export function PanelNotificaciones(props: Omit<Parameters<typeof ContenidoNotif
  * Campana de la barra superior con un panel de notificaciones (`Popover`). **Todo son datos de la app**: `notificaciones` (con su `leida`), y los
  * callbacks `onLeer(id)` (al abrir una sin leer o usar una de sus acciones) y `onLeerTodas()` para que la app actualice su estado o llame a su API; el kit no recuerda nada.
  *
- * - **Disparador:** botón de `size-control` con `aria-label` «Notificaciones, 3 sin leer» (traducible en `textos.etiquetaBoton`) y un punto si hay sin leer. Con `mostrarCuenta`, en lugar del punto va
+ * - **Disparador:** botón de `size-control` con `aria-label` «Notificaciones, 3 sin leer» (traducible en `textos.etiquetaBoton`) y un punto si hay sin leer (`IndicadorBadge punto="metido"`). Con `mostrarCuenta`, en lugar del punto va
  *   la cifra sobre la campana (`IndicadorBadge`, «99+» por encima de 99): es solo visual, porque el `aria-label` ya la dice. Desde dos cifras va 6 px más adentro para no salirse de una barra con poco margen.
  * - **Panel:** diálogo nombrado por su título, 360 px (ancho completo bajo `md`). Cada notificación es un enlace (con `href`), un botón (sin `href` y sin leer)
  *   o texto; las sin leer llevan punto y «Sin leer» para el lector de pantalla. Vacío → `EstadoVacio`. Con más de 4 la lista se acota y se desplaza.
@@ -346,10 +346,10 @@ export function CentroNotificaciones({
             </IndicadorBadge>
           </span>
         ) : (
-          <>
+          // El punto, de 8 px y hacia dentro: el botón está en la barra y no puede sobresalir.
+          <IndicadorBadge punto={sinLeer > 0 ? "metido" : false} etiqueta={() => ""} atributosMarca={{ "data-sin-leer": "" }} className="size-full items-center justify-center">
             {campana}
-            {sinLeer > 0 ? <span aria-hidden data-sin-leer="" className="absolute top-1 right-1 size-2 rounded-full bg-destructive ring-2 ring-card" /> : null}
-          </>
+          </IndicadorBadge>
         )}
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[calc(100vw-1rem)] overflow-hidden p-0 md:w-90">
