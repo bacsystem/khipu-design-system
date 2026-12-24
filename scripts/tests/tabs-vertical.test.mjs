@@ -23,7 +23,7 @@ test("vertical: la lista declara aria-orientation y el indicador es lateral", ()
   for (const tab of clases(salida, "tab")) {
     for (const clase of ["w-full", "h-auto", "min-h-10", "whitespace-normal"]) assert.ok(tab.includes(clase), clase);
     assert.ok(!tab.includes("h-10") && !tab.includes("whitespace-nowrap"), "una etiqueta larga parte, no se recorta");
-    assert.ok(tab.includes("focus-visible:ring-2"));
+    assert.ok(tab.includes("focus-visible:outline-2"));
   }
 });
 
@@ -43,7 +43,7 @@ test("vertical con paneles: dos columnas solo por ancho del contenedor; por deba
   assert.match(salida, /^<div[^>]*class="[^"]*@container\/tabs w-full/);
   assert.match(salida, /grid-cols-\[minmax\(0,1fr\)\][^"]*@xl\/tabs:grid-cols-\[14rem_minmax\(0,1fr\)\]/);
   const [panel] = clases(salida, "tabpanel");
-  for (const clase of ["min-w-0", "pt-4", "@xl/tabs:pt-0", "@xl/tabs:col-start-2", "focus-visible:ring-2"]) assert.ok(panel.includes(clase), clase);
+  for (const clase of ["min-w-0", "pt-4", "@xl/tabs:pt-0", "@xl/tabs:col-start-2", "focus-visible:outline-2"]) assert.ok(panel.includes(clase), clase);
 });
 
 test("vertical en tira sola: sin paneles no hay rejilla ni contenedor de consultas", () => {

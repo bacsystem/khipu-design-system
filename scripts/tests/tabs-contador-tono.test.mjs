@@ -99,9 +99,9 @@ test("segmentado: una sola fila que se desplaza, sin barra, y nunca se parte en 
 });
 
 test("el anillo de foco del segmento va hacia dentro (la caja recorta), sin separación", () => {
-  assert.match(estilos.SEGMENTO_BASE, /focus-visible:ring-2 focus-visible:ring-inset/);
-  assert.doesNotMatch(estilos.SEGMENTO_BASE, /ring-offset/);
-  assert.ok(pintar({ items, estilo: "segmentado" }).includes("focus-visible:ring-inset"));
+  assert.match(estilos.SEGMENTO_BASE, /focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2/);
+  assert.doesNotMatch(estilos.SEGMENTO_BASE, /(?<!-)outline-offset-[1-9]/, "un contorno separado hacia fuera se recortaría");
+  assert.ok(pintar({ items, estilo: "segmentado" }).includes("focus-visible:-outline-offset-2"));
 });
 
 test("centrarEnContenedor: centra el elemento solo si hay desborde, sin animar con «reducir movimiento»", () => {

@@ -56,7 +56,7 @@ const TONOS: Record<Tono, { caja: string; icono: IconoComponente }> = {
 /** Desde cuántas notificaciones la lista se acota y se desplaza con `ScrollArea` (con menos, el panel mide lo que mide su contenido). */
 const MAX_SIN_SCROLL = 4;
 // Foco hacia dentro: el panel recorta (`overflow-hidden`), un anillo con separación se cortaría.
-const FILA = "flex w-full items-start gap-3 px-4 py-3 text-left transition-colors duration-(--duracion-rapida) ease-salida outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset";
+const FILA = "flex w-full items-start gap-3 px-4 py-3 text-left transition-colors duration-(--duracion-rapida) ease-salida outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring";
 
 function CuerpoFila({ n, textos, locale }: { n: Notificacion; textos: TextosNotificaciones; locale: LocaleFecha }) {
   const tono = TONOS[n.tono ?? "neutro"];
@@ -201,7 +201,7 @@ export function ContenidoNotificaciones({
       ];
     });
     return (
-      <li key={n.id} tabIndex={-1} className={cn("border-b border-border/70 outline-none last:border-b-0 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50", !n.leida && "bg-secondary/50")}>
+      <li key={n.id} tabIndex={-1} className={cn("border-b border-border/70 outline-none last:border-b-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring", !n.leida && "bg-secondary/50")}>
         {principal}
         {acciones.length > 0 ? <div className="flex flex-wrap gap-2 pr-4 pb-3 pl-15">{acciones}</div> : null}
       </li>

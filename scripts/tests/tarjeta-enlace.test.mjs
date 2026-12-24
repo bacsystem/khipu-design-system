@@ -21,7 +21,7 @@ test("el título es el único enlace y lleva a `href`, dentro de un encabezado d
 
 test("el área del enlace cubre la tarjeta y el foco se ve alrededor de ella", () => {
   const enlace = delEnlace(pintar({}));
-  for (const clase of ["after:absolute", "after:-inset-px", "after:content-['']", "focus-visible:after:ring-2"]) assert.ok(enlace.includes(clase), clase);
+  for (const clase of ["after:absolute", "after:-inset-px", "after:content-['']", "focus-visible:after:outline-2"]) assert.ok(enlace.includes(clase), clase);
   assert.ok(!enlace.includes("relative"), "posicionar el enlace encoge su área a la del título");
   const tarjeta = clases(pintar({}), /^<div data-slot="tarjeta-enlace" class="([^"]*)"/);
   for (const clase of ["relative", "isolate"]) assert.ok(tarjeta.includes(clase), clase);

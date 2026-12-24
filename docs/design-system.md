@@ -58,7 +58,7 @@ Fuente de verdad de tokens: `portal/src/app/globals.css`. Recetas de clases: `po
 
 - **Precisión funcional.** Bordes de 1 px, rellenos tenues, nada decorativo. Cada línea, pill o borde tiene una función operativa.
 - **Densidad legible.** RUCs de 11 dígitos, series `F001-00000126`, montos PEN/USD, hashes y UUIDs conviven en tablas sin ruido: monospace y `tabular-nums` para todo lo numérico/identificador.
-- **Estados táctiles.** Hover y foco visibles pero sutiles (`hover:bg-muted`, `focus-visible:ring-3 ring-ring/30`). Sin sombras pesadas; profundidad por capas y bordes.
+- **Estados táctiles.** Hover y foco visibles pero sutiles (`hover:bg-muted`; foco de teclado `FOCO`, un contorno de 2 px de `--ring` separado 2 px; los campos marcan el foco con el borde y el anillo de acento, `FOCO_CAMPO`). Sin sombras pesadas; profundidad por capas y bordes.
 - **Honestidad con el backend.** Lo que la API aún no soporta se muestra **deshabilitado con `title="…: próximamente"`**, nunca como funcionalidad fingida (ver §14).
 - **Español peruano.** Textos en español; fechas en zona `America/Lima`; "Set" para septiembre.
 
@@ -194,7 +194,7 @@ Reglas:
 
   `shadow-xs` en controles, `shadow-sm` en tarjetas, `shadow-md` + `ring-1 ring-border` en popups, `shadow-lg` en diálogos, sheets y toasts; diálogos sobre `bg-overlay`. Nada más alto que eso.
 - **Bordes:** `border-border` en contenedores y controles; solo dos opacidades, `border-border/80` en cabeceras de tabla, línea de tiempo y top bar, y `border-border/60` en divisores internos (filas, cabecera y pie de diálogo, tarjetas del sidebar). Ninguna otra.
-- **Foco:** un único anillo, la receta `FOCO` de `lib/estilos.ts` (`focus-visible:ring-2 ring-ring/50 ring-offset-2 ring-offset-background`). La excepción es un campo con error: su anillo sigue siendo rojo y el foco de teclado añade un contorno separado (`FOCO_ERROR_CAMPO`, §10).
+- **Foco:** un único contorno, la receta `FOCO` de `lib/estilos.ts`: 2 px de `--ring` entero, separado 2 px del control (`focus-visible:outline-2 outline-solid outline-offset-2 outline-ring`). Llega a 3:1 contra el fondo, la tarjeta, el popover, `secondary`, `accent` y el sidebar en todas las paletas y tonos (`check:contraste`, `scripts/tests/foco-contraste.test.mjs`). Es un `outline` y no una sombra `ring`, para que se vea también en el modo de colores forzados. Dentro de un contenedor que recorta (pestañas, segmentos, filas con scroll) va hacia dentro: `FOCO_INTERIOR` (`-outline-offset-2`). La excepción es un campo con error: su anillo sigue siendo rojo y el foco de teclado añade un contorno separado (`FOCO_ERROR_CAMPO`, §10).
 
 ### Escala de alturas
 
@@ -319,7 +319,7 @@ El selector de tema **no** está en la top bar: vive en el menú de usuario.
 ## 9. Botones
 
 ### `ui/button.tsx` (cva)
-Base (resumida; la lista completa está en `buttonVariants` de `src/components/ui/button.tsx`): `inline-flex items-center rounded-full text-control font-medium`, foco `focus-visible:ring-2 focus-visible:ring-ring/50` con separación del fondo y `disabled:opacity-50`. Al pulsar se hunde un 2 % con escala (`motion-safe:active:scale-[0.98]`, lo mismo que la receta `PRESION` de `src/lib/estilos.ts`), salvo si abre un menú (`aria-haspopup`); con «reducir movimiento» no se mueve.
+Base (resumida; la lista completa está en `buttonVariants` de `src/components/ui/button.tsx`): `inline-flex items-center rounded-full text-control font-medium`, foco `FOCO` (contorno de 2 px de `--ring` separado 2 px) y `disabled:opacity-50`. Al pulsar se hunde un 2 % con escala (`motion-safe:active:scale-[0.98]`, lo mismo que la receta `PRESION` de `src/lib/estilos.ts`), salvo si abre un menú (`aria-haspopup`); con «reducir movimiento» no se mueve.
 
 | Variante | Estilo | Uso |
 |---|---|---|
@@ -556,7 +556,7 @@ Para un aviso corto que pide una decisión (la sesión está por finalizar, la s
 - **Apariencia**: «Apariencia…» en el menú de usuario abre `PanelApariencia` (paleta, tono oscuro, tipografía, diseño). Ver «Apariencia» en §20.
 - **Iconos**: Phosphor; semánticos en duotono, funcionales en bold, nunca con fondo. Ver «Iconos» en §20.
 - **Fechas**: `formatearFecha("2026-09-15") → "15 Set 2026"`; `formatearFechaHora(iso) → "15 Set 2026, 10:32"` en zona Lima (`lib/formato.ts`). Con `locale: "en"`: «Sep 15, 2026» y «Sep 15, 2026, 10:32»; la zona sigue siendo Lima en los dos idiomas. **Montos**: `S/ 2,000.00` / `$ 5.00` (`formatearMonto`). **Correlativos**: 8 dígitos con ceros (`F001-00000126`).
-- **Accesibilidad**: todo disparador de menú/diálogo con `aria-label`; controles segmentados como `radiogroup`; `sr-only` para etiquetas de iconos; foco visible con `ring-ring`.
+- **Accesibilidad**: todo disparador de menú/diálogo con `aria-label`; controles segmentados como `radiogroup`; `sr-only` para etiquetas de iconos; foco visible con `FOCO` (contorno de `--ring` entero, 3:1 sobre toda superficie; ver §4 «Foco»).
 
 ---
 

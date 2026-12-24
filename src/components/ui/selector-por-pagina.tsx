@@ -31,7 +31,7 @@ export function SelectorPorPagina({
             aria-pressed={valor === n}
             onClick={() => onCambio(n)}
             className={cn(
-              "flex h-7 min-w-8 items-center justify-center rounded-md px-1.5 font-mono text-etiqueta font-medium transition-colors",
+              "flex h-7 min-w-8 items-center justify-center rounded-md px-1.5 font-mono text-etiqueta font-medium transition-colors outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring",
               valor === n ? "bg-foreground text-background shadow-xs" : "text-foreground/70 hover:bg-secondary hover:text-foreground",
             )}
           >

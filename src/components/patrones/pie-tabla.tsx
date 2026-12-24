@@ -11,11 +11,11 @@ import { paginasVisibles } from "@/lib/paginacion";
 import { cn } from "@/lib/utils";
 
 const BOTON_PAGINA =
-  "inline-flex h-control items-center gap-1 rounded-full border border-border bg-card px-2.5 text-etiqueta font-medium text-foreground/80 shadow-xs transition-colors hover:bg-muted";
+  "inline-flex h-control items-center gap-1 rounded-full border border-border bg-card px-2.5 text-etiqueta font-medium text-foreground/80 shadow-xs transition-colors hover:bg-muted outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
 // Anterior/Siguiente/extremos sin página a la que ir: el botón usa `aria-disabled` (sigue en el orden de tabulación, así el foco no cae al <body> al llegar al límite) y no hace nada; el enlace, `aria-disabled` y esta clase (un <a> no tiene :disabled).
 const BOTON_PAGINA_DESHABILITADO = "aria-disabled:pointer-events-none aria-disabled:text-muted-foreground/60";
 const BOTON_PAGINA_INACTIVO = "pointer-events-none text-muted-foreground/60";
-const NUMERO_PAGINA = "flex size-control items-center justify-center rounded-full font-mono text-etiqueta text-foreground/80 transition-colors hover:bg-secondary";
+const NUMERO_PAGINA = "flex size-control items-center justify-center rounded-full font-mono text-etiqueta text-foreground/80 transition-colors hover:bg-secondary outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 /** Un salto de página: enlace (estado en la URL) o botón (estado local), según haya `hrefPagina`. */
 function Salto({

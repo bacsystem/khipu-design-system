@@ -26,7 +26,7 @@ test("cerrado por defecto: el botón lo anuncia y no envía formularios", () => 
   assert.match(b, /type="button"/);
   assert.match(b, /aria-expanded="false"/);
   assert.match(b, /\bh-control\b/);
-  assert.match(b, /focus-visible:ring-2/);
+  assert.match(b, /focus-visible:outline-2/);
 });
 
 test("cerrado, el contenido sigue montado pero oculto (no pierde lo escrito)", () => {

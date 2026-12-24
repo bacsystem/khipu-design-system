@@ -31,7 +31,7 @@ export function ChipQuitable({
       aria-label={etiquetaQuitar}
       onClick={onQuitar}
       disabled={disabled}
-      className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50 disabled:cursor-not-allowed aria-disabled:cursor-not-allowed"
+      className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed aria-disabled:cursor-not-allowed"
     >
       <XIcon weight="bold" aria-hidden className="size-3" />
     </button>
@@ -40,7 +40,7 @@ export function ChipQuitable({
     <span
       {...props}
       className={cn(
-        "inline-flex h-6 min-w-0 items-center rounded-full bg-secondary pl-2 text-etiqueta font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50",
+        "inline-flex h-6 min-w-0 items-center rounded-full bg-secondary pl-2 text-etiqueta font-medium text-foreground outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring",
         className,
       )}
     >

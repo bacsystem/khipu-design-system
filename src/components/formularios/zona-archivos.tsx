@@ -94,7 +94,7 @@ export function ZonaArchivos({
       className={cn(
         "flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border-[1.5px] border-dashed px-4 py-8 text-center transition-colors",
         // El `<input>` va oculto: el anillo de `FOCO` lo pinta la zona.
-        "has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring/50 has-[input:focus-visible]:ring-offset-2 has-[input:focus-visible]:ring-offset-background",
+        "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-solid has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring",
         sobre ? "border-primary bg-accent/40" : "border-border bg-muted hover:bg-accent/30",
         a.invalido && "border-destructive",
         disabled && "cursor-not-allowed opacity-60",

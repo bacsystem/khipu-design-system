@@ -104,7 +104,7 @@ export function MenuAcciones({ acciones, etiqueta = "Más acciones", className }
         title={etiqueta}
         className={cn(
           OBJETIVO_TACTIL,
-          "flex size-control items-center justify-center rounded-lg text-muted-foreground/70 transition-colors outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 data-popup-open:bg-secondary data-popup-open:text-foreground",
+          "flex size-control items-center justify-center rounded-lg text-muted-foreground/70 transition-colors outline-none hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring data-popup-open:bg-secondary data-popup-open:text-foreground",
           className,
         )}
       >

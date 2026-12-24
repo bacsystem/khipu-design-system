@@ -20,8 +20,18 @@ export const ENTRADA = "motion-safe:animate-entrada";
 /** La posición `i` del bloque en la cascada de `ENTRADA`: `style={pasoEntrada(2)}`. */
 export const pasoEntrada = (i: number) => ({ "--i": i }) as CSSProperties;
 
-/** Anillo de foco de teclado: 2 px de acento con 2 px de separación del control. */
-export const FOCO = "outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+/**
+ * Foco de teclado de botones, enlaces y acciones: contorno de 2 px de `--ring` entero, separado 2 px del control (#260). `--ring` contra
+ * `--background`, `--card`, `--popover`, `--secondary` y `--accent` pasa de 3:1 en las 20 combinaciones de paleta y tono (`check:contraste`); con
+ * `/50` daba 2.71:1. Es un `outline` y no un `ring` (sombra) para que siga viéndose en modo de colores forzados, y su separación es transparente:
+ * se ve la superficie que hay debajo, sea `card` o `background`. La misma geometría que `FOCO_CONTORNO` y `FOCO_ERROR_CAMPO`.
+ */
+export const FOCO = "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
+/**
+ * Lo mismo hacia dentro (`-outline-offset-2`), para lo que va dentro de un contenedor que recorta (`overflow-x-auto` de pestañas y segmentos,
+ * filas de una lista con scroll): con separación hacia fuera, el contorno se cortaría. `SEGMENTO_BASE` y `PESTANA_LINEA_BASE` lo llevan escrito.
+ */
+export const FOCO_INTERIOR = "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring";
 
 /**
  * Objetivo táctil: con puntero grueso (dedo) amplía el área que acepta el toque a 44×44 px (`--spacing-objetivo-tactil`) con un
@@ -56,22 +66,22 @@ export const DESPLAZABLE_X = "max-w-full overflow-x-auto overscroll-x-contain sc
 // relleno arriba y abajo; `min-h-control` es el suelo, 32 px). Nunca se parte en filas: si los segmentos no entran, la caja se desplaza en horizontal (`DESPLAZABLE_X`).
 export const SEGMENTADO = `inline-flex min-h-control w-fit flex-nowrap items-center gap-0.5 rounded-full bg-secondary p-[3px] ${DESPLAZABLE_X}`;
 /**
- * Segmento sin fondo de activo: para `Tabs`, que pinta el activo con un indicador que se desliza. El anillo de foco es **hacia dentro** (`ring-inset`):
+ * Segmento sin fondo de activo: para `Tabs`, que pinta el activo con un indicador que se desliza. El foco es **hacia dentro** (`FOCO_INTERIOR`):
  * la caja segmentada de `Tabs` y `TabsRuta` se desplaza en horizontal (`overflow-x-auto`) y recorta también en vertical.
  */
 export const SEGMENTO_BASE =
-  "relative inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-control font-medium whitespace-nowrap text-muted-foreground transition-colors duration-(--duracion-rapida) ease-salida outline-none not-disabled:hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-active:text-foreground aria-[current=page]:text-foreground [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+  "relative inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-control font-medium whitespace-nowrap text-muted-foreground transition-colors duration-(--duracion-rapida) ease-salida outline-none not-disabled:hover:text-foreground focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 data-active:text-foreground aria-[current=page]:text-foreground [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
 // El segmento activo se marca con `data-active` (base-ui) o con `aria-current="page"` (un enlace a la vista actual).
 // En oscuro el activo usa `input` (blanco translúcido): `card` es más oscuro que `secondary` y el activo se hundiría.
 export const SEGMENTO = `${SEGMENTO_BASE} data-active:bg-card data-active:shadow-sm dark:data-active:bg-input aria-[current=page]:bg-card aria-[current=page]:shadow-sm dark:aria-[current=page]:bg-input`;
 
 /**
  * Pestaña subrayada (`Tabs estilo="linea"` y `TabsRuta`): base común, sin el estado activo ni el subrayado, que añade cada uno (`data-active:` o
- * `aria-[current=page]:`). `h-10` fijo para que un contador no cambie la altura de la fila. El anillo de foco es **hacia dentro** (`ring-inset`):
+ * `aria-[current=page]:`). `h-10` fijo para que un contador no cambie la altura de la fila. El foco es **hacia dentro** (`FOCO_INTERIOR`):
  * la fila es `overflow-x-auto` y recorta también en vertical, y un anillo con separación se cortaría.
  */
 export const PESTANA_LINEA_BASE =
-  "inline-flex h-10 items-center gap-1.5 px-1 text-control font-medium whitespace-nowrap text-muted-foreground transition-colors duration-(--duracion-rapida) ease-salida outline-none not-disabled:hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+  "inline-flex h-10 items-center gap-1.5 px-1 text-control font-medium whitespace-nowrap text-muted-foreground transition-colors duration-(--duracion-rapida) ease-salida outline-none not-disabled:hover:text-foreground focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
 /** Contador de una pestaña (`Tabs`, `TabsRuta`): cada una le añade su estado activo. */
 export const CONTADOR_PESTANA = "rounded-full bg-secondary px-1.5 py-px text-etiqueta font-semibold text-muted-foreground tabular-nums";
 
