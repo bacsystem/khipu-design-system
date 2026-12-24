@@ -1,6 +1,6 @@
 "use client";
 
-import { type MouseEvent, useEffect, useId, useRef, useState } from "react";
+import { type CSSProperties, type MouseEvent, useEffect, useId, useRef, useState } from "react";
 import { FOCO } from "@/lib/estilos";
 import { esClickSimple, saltarASeccion, seguirSecciones } from "@/lib/navegacion";
 import { cn } from "@/lib/utils";
@@ -50,8 +50,11 @@ export function IndiceSecciones({
     window.history.replaceState(null, "", `#${encodeURIComponent(id)}`);
   }
 
+  // El tope de alto va por variable y solo desde `md`, con su scroll: debajo, el índice va en el flujo y una lista alta no debe desbordar.
+  const estilo: CSSProperties & { "--indice-margen": string } = { top: margenSuperior, "--indice-margen": `${margenSuperior}px` };
+
   return (
-    <nav data-slot="indice-secciones" aria-labelledby={idTitulo} className={cn("md:sticky md:self-start md:overflow-y-auto", className)} style={{ top: margenSuperior, maxHeight: `calc(100dvh - ${margenSuperior}px)` }}>
+    <nav data-slot="indice-secciones" aria-labelledby={idTitulo} className={cn("md:sticky md:max-h-[calc(100dvh-var(--indice-margen))] md:self-start md:overflow-y-auto", className)} style={estilo}>
       <p id={idTitulo} className="px-3 pb-1 text-etiqueta font-medium text-muted-foreground">
         {etiqueta}
       </p>

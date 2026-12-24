@@ -222,11 +222,13 @@ export const REPOSO_SALTO = 150;
 /**
  * Avisa con `alCambiar` de qué sección de `ids` se está leyendo, al desplazar, al cambiar el tamaño de la ventana o del contenido.
  * `elegir(id)` fija la sección a la que se salta: mientras dure ese desplazamiento no se recalcula (las intermedias no parpadean) y,
- * si la página llega al final antes que la sección a su línea, se queda la elegida. Es de DOM: llámala desde un efecto.
+ * al terminar (o si el usuario lo interrumpe) se vuelve a medir. Con la página al final se queda la elegida, aunque no haya llegado a su
+ * línea. Es de DOM: llámala desde un efecto.
  */
 export function seguirSecciones(ids: readonly string[], margen: number, alCambiar: (id: string) => void): { elegir: (id: string) => void; detener: () => void } {
   let cuadro = 0;
   let saltando: ReturnType<typeof setTimeout> | undefined;
+  let elegida: string | undefined;
 
   const medir = () => {
     cuadro = 0;
@@ -238,7 +240,8 @@ export function seguirSecciones(ids: readonly string[], margen: number, alCambia
       return [{ id, arriba: elemento.getBoundingClientRect().top, linea }];
     });
     const alFinal = window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 1;
-    const id = seccionActiva(posiciones, alFinal);
+    if (!alFinal) elegida = undefined;
+    const id = elegida ?? seccionActiva(posiciones, alFinal);
     if (id !== null) alCambiar(id);
   };
   const pedir = () => {
@@ -248,6 +251,7 @@ export function seguirSecciones(ids: readonly string[], margen: number, alCambia
     clearTimeout(saltando);
     saltando = setTimeout(() => {
       saltando = undefined;
+      pedir();
     }, REPOSO_SALTO);
   };
   const alDesplazar = () => {
@@ -265,6 +269,7 @@ export function seguirSecciones(ids: readonly string[], margen: number, alCambia
 
   return {
     elegir: (id) => {
+      elegida = id;
       esperarReposo();
       alCambiar(id);
     },
