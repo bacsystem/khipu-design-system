@@ -49,9 +49,9 @@ export function Calendario({
   const diasSemana = idioma === "en" ? DIAS_SEMANA_EN : DIAS_SEMANA;
   const hoy = hoyIso();
   const inicial = desdeIso(valor) ? (valor as string) : hoy;
-  const [elegida, setFoco] = useState(inicial);
+  const [focoPedido, setFoco] = useState(inicial);
   // El día del tabulador siempre está habilitado: un `valor` (o hoy) fuera de `min`/`max` lleva al límite más cercano.
-  const foco = acotarFecha(elegida, min, max);
+  const foco = acotarFecha(focoPedido, min, max);
   const [enfocar, setEnfocar] = useState(false);
   const grilla = useRef<HTMLTableElement>(null);
   const fechaFoco = desdeIso(foco) ?? new Date();
