@@ -7,9 +7,10 @@ import { esLocaleFecha, formatearFecha, type LocaleFecha } from "@/lib/formato";
 import { OBJETIVO_TACTIL } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
+// Deshabilitada, se atenúa el icono y no el botón: su anillo de foco tiene que seguir viéndose.
 const BOTON_MES = cn(
   OBJETIVO_TACTIL,
-  "grid size-8 place-items-center rounded-full text-muted-foreground transition-colors duration-(--duracion-rapida) ease-salida outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-acento/55",
+  "grid size-8 place-items-center rounded-full text-muted-foreground transition-colors duration-(--duracion-rapida) ease-salida outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-acento/55 aria-disabled:cursor-not-allowed aria-disabled:[&_svg]:opacity-30 aria-disabled:hover:bg-transparent aria-disabled:hover:text-muted-foreground",
 );
 
 const TEXTOS: Record<LocaleFecha, { hoy: string; anterior: string; siguiente: string }> = {
@@ -21,6 +22,7 @@ const TEXTOS: Record<LocaleFecha, { hoy: string; anterior: string; siguiente: st
  * Calendario de un mes (lunes a domingo) para elegir una fecha. Valor ISO `YYYY-MM-DD`. Teclado como el patrón de
  * grilla de fechas de WAI-ARIA: flechas (día / semana), RePág/AvPág (mes; con Shift, año), Inicio/Fin (semana),
  * Enter o Espacio para elegir; con `min`/`max` el teclado se detiene en el primer y el último día habilitado. Hoy va marcado con el acento; la fecha elegida, en el color de la acción principal.
+ * Con `min`/`max`, la cabecera no pasa a un mes sin días habilitados y un `valor` fuera de rango abre en el límite más cercano.
  * Lo usa `EntradaFecha` dentro de un popover; también sirve suelto (p. ej. en un panel).
  */
 export function Calendario({
@@ -47,12 +49,18 @@ export function Calendario({
   const diasSemana = idioma === "en" ? DIAS_SEMANA_EN : DIAS_SEMANA;
   const hoy = hoyIso();
   const inicial = desdeIso(valor) ? (valor as string) : hoy;
-  const [foco, setFoco] = useState(inicial);
+  const [elegida, setFoco] = useState(inicial);
+  // El día del tabulador siempre está habilitado: un `valor` (o hoy) fuera de `min`/`max` lleva al límite más cercano.
+  const foco = acotarFecha(elegida, min, max);
   const [enfocar, setEnfocar] = useState(false);
   const grilla = useRef<HTMLTableElement>(null);
   const fechaFoco = desdeIso(foco) ?? new Date();
   const anio = fechaFoco.getFullYear();
   const mes = fechaFoco.getMonth();
+  const primero = `${foco.slice(0, 7)}-01`;
+  // Meses vecinos sin ningún día habilitado: la flecha de la cabecera no lleva allí.
+  const sinAnterior = !!min && sumarDias(primero, -1) < min;
+  const sinSiguiente = !!max && sumarMeses(primero, 1) > max;
 
   // Solo después de navegar con el teclado: al abrir, el foco lo pone el popover (en el día elegido o en hoy).
   useEffect(() => {
@@ -91,13 +99,30 @@ export function Calendario({
   return (
     <div className={cn("grid w-[17.5rem] gap-2", className)}>
       <div className="flex items-center justify-between">
-        <button type="button" aria-label={textos.anterior} className={BOTON_MES} onClick={() => setFoco(sumarMeses(foco, -1))}>
+        {/* `aria-disabled` y no `disabled`: la flecha recién usada no pierde el foco al llegar al límite. */}
+        <button
+          type="button"
+          aria-label={textos.anterior}
+          aria-disabled={sinAnterior || undefined}
+          className={BOTON_MES}
+          onClick={() => {
+            if (!sinAnterior) setFoco(sumarMeses(foco, -1));
+          }}
+        >
           <CaretLeftIcon weight="bold" className="size-4" />
         </button>
         <span aria-live="polite" className="text-cuerpo font-semibold text-foreground">
           {nombreMes(anio, mes, idioma)}
         </span>
-        <button type="button" aria-label={textos.siguiente} className={BOTON_MES} onClick={() => setFoco(sumarMeses(foco, 1))}>
+        <button
+          type="button"
+          aria-label={textos.siguiente}
+          aria-disabled={sinSiguiente || undefined}
+          className={BOTON_MES}
+          onClick={() => {
+            if (!sinSiguiente) setFoco(sumarMeses(foco, 1));
+          }}
+        >
           <CaretRightIcon weight="bold" className="size-4" />
         </button>
       </div>
