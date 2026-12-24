@@ -222,6 +222,7 @@ export function Galeria() {
   const [clave, setClave] = useState("");
   const [codigo, setCodigo] = useState("");
   const [vista, setVista] = useState<"lista" | "tarjetas">("lista");
+  const [filtroEstados, setFiltroEstados] = useState<("aceptados" | "observados" | "anulados")[]>(["aceptados"]);
   const [bannerVisible, setBannerVisible] = useState(true);
   const [descuento, setDescuento] = useState(15);
   const [rangoMonto, setRangoMonto] = useState<[number, number]>([200, 1500]);
@@ -701,6 +702,20 @@ export function Galeria() {
               { valor: "tarjetas", etiqueta: "Tarjetas", icon: <PackageIcon className="size-3.5" /> },
             ]}
           />
+          <GrupoBotones
+            multiple
+            etiqueta="Filtrar por estado"
+            valor={filtroEstados}
+            onCambio={setFiltroEstados}
+            opciones={[
+              { valor: "aceptados", etiqueta: "Aceptados" },
+              { valor: "observados", etiqueta: "Observados" },
+              { valor: "anulados", etiqueta: "Anulados" },
+            ]}
+          />
+          <span role="status" className="text-etiqueta text-muted-foreground">
+            {filtroEstados.length === 0 ? "Sin filtro de estado" : `Filtrando: ${filtroEstados.join(", ")}`}
+          </span>
           <span className="inline-flex items-center gap-1 text-etiqueta text-muted-foreground">
             Paleta <Kbd>⌘K</Kbd>
           </span>
