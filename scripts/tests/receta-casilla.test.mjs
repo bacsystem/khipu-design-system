@@ -46,8 +46,14 @@ test("la marca es idéntica en las dos: check e indeterminada", () => {
   assert.equal(marcas(casilla({ checked: true }))[0], fila);
 });
 
-test("nadie vuelve a escribir la caja a mano", () => {
+test("las dos escriben la receta en la fuente y nadie vuelve a escribir la caja a mano", () => {
+  const leer = (f) => readFileSync(join("src/components", f), "utf8");
+  assert.match(leer("formularios/casilla.tsx"), /className=\{cn\(CASILLA,/);
+  assert.match(leer("datos/tabla-datos.tsx"), /className=\{CASILLA\}/);
+  // En cualquier orden y aunque haya otras clases en medio de la misma cadena.
   for (const archivo of readdirSync("src/components", { recursive: true }).filter((f) => f.endsWith(".tsx"))) {
-    assert.doesNotMatch(readFileSync(join("src/components", archivo), "utf8"), /rounded-\[6px\] border-\[1\.5px\]/, archivo);
+    for (const [cadena] of leer(archivo).matchAll(/"[^"\n]*"/g)) {
+      assert.ok(!(cadena.includes("rounded-[6px]") && cadena.includes("border-[1.5px]")), `${archivo}: ${cadena}`);
+    }
   }
 });
