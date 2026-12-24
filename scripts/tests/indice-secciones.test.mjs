@@ -145,7 +145,7 @@ test("IndiceSecciones: una navegación con nombre, enlaces a cada id y la primer
 test("dentro de `Shell` el índice se queda pegado: `main` deja de ser contenedor de scroll solo en las páginas que lo tienen", async () => {
   assert.match(renderToStaticMarkup(h(IndiceSecciones, { secciones: SECCIONES })), /<nav data-slot="indice-secciones"/);
   const shell = readFileSync(fileURLToPath(new URL("../../src/components/nav/shell.tsx", import.meta.url)), "utf8");
-  assert.match(shell, /<main className="[^"]*overflow-x-auto[^"]*has-data-\[slot=indice-secciones\]:overflow-x-visible/);
+  assert.match(shell, /<main className="[^"]*overflow-x-auto[^"]* md:has-data-\[slot=indice-secciones\]:overflow-x-visible/);
 });
 
 /** Hace clic en el enlace `i` del componente montado y devuelve lo que pasó. */
