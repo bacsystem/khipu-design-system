@@ -7,11 +7,11 @@
 
 ## Contexto
 
-Cada archivo de `src/components/**` y `src/lib/*.ts` es una subruta pública del paquete (`package.json` `exports`) y la CLI lo copia tal cual. Para compartir código entre componentes sin barrel, a veces hay que exportar algo que no es para los consumidores. Hoy hay siete exports marcados `@internal` en `main` (1cb4a62):
+Cada archivo de `src/components/**` y `src/lib/*.ts` es una subruta pública del paquete (`package.json` `exports`) y la CLI lo copia tal cual. Para compartir código entre componentes sin barrel, a veces hay que exportar algo que no es para los consumidores. Hoy hay siete comentarios `@internal` en `main` (1cb4a62):
 
 - `datos/nace-quieto.ts`;
 - `datos/trazo-animado.tsx`, con dos: un reexport de `nace-quieto` para quien ya lo importaba de ahí, y una pieza que comparte `GraficoAnillos`;
-- `formularios/rechazo-decimal.ts`;
+- `formularios/rechazo-decimal.ts`, en la cabecera del archivo, así que en rigor no marca ningún export (ver Decisión, punto 1);
 - `navegacion/menu-acciones.tsx`;
 - `ui/boton-cerrar.tsx`;
 - `ui/grupo-botones.tsx`.
@@ -58,7 +58,7 @@ Cada archivo de `src/components/**` y `src/lib/*.ts` es una subruta pública del
    - Con el código de #280 tal como estaba en `27612dd`, fallaría por `EntradaFecha`.
    - El build del paquete sigue sin `stripInternal`: el guard solo comprueba.
 6. **Transición (#284, va antes que #285):** `main` (1cb4a62) incumple las reglas 1 y 4 en estos puntos, que se adaptan en un issue propio, antes o junto con el guard:
-   - los siete JSDoc `@internal` pasan al formato del punto 1, en cada declaración;
+   - los siete comentarios `@internal` pasan al formato del punto 1, en cada declaración;
    - en `rechazo-decimal.ts`, `TextosAvisoDecimal` queda público y el resto se marca;
    - `docs/design-system.md:603` (`rechazo-decimal`) y `:852` (`useNaceQuieto`) se marcan «(interno, ADR 0001)».
 
