@@ -1,0 +1,2 @@
+### Fixed
+- Un campo con error no mostraba el foco en tema claro, y en oscuro perdía el borde rojo al enfocarlo. Ahora el rojo se mantiene siempre y el foco de teclado añade un contorno de 2 px en `--ring`, separado del borde (`FOCO_ERROR_CAMPO` en `lib/estilos`). Los campos sin error no cambian. Para volver a copiarlo: `npx github:bacsystem/khipu-design-system add lib/estilos entrada entrada-hora campo-codigo combobox --force`.

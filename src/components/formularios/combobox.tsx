@@ -51,7 +51,7 @@ type PropsMultiple = PropsComunes & {
 
 // La caja hace de campo: lo que `CAMPO` pone con `focus:` y `aria-invalid:` se activa por lo que lleva dentro.
 const CAJA_MULTIPLE =
-  "relative flex items-center pr-9 pl-1 focus-within:border-acento-texto focus-within:ring-3 focus-within:ring-acento/55 dark:focus-within:border-acento dark:focus-within:ring-acento/25 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/15 has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-60";
+  "relative flex items-center pr-9 pl-1 focus-within:border-acento-texto focus-within:ring-3 focus-within:ring-acento/55 dark:focus-within:border-acento dark:focus-within:ring-acento/25 has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/15 has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-60 dark:focus-within:has-aria-invalid:border-destructive dark:focus-within:has-aria-invalid:ring-destructive/15 has-[[aria-invalid=true]:focus-visible]:outline-2 has-[[aria-invalid=true]:focus-visible]:outline-solid has-[[aria-invalid=true]:focus-visible]:outline-offset-2 has-[[aria-invalid=true]:focus-visible]:outline-ring";
 
 const BOTON_ABRIR = "absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-muted-foreground/70 hover:text-foreground";
 
