@@ -6,7 +6,7 @@ import { unirIds, useAtributosCampo } from "@/components/formularios/campo-conte
 import { Entrada } from "@/components/formularios/entrada";
 import { GrupoEntrada } from "@/components/formularios/grupo-entrada";
 import { Button } from "@/components/ui/button";
-import { CONTROL_FILTRO } from "@/lib/estilos";
+import { CONTROL_FILTRO, FOCO } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 /**
@@ -121,7 +121,7 @@ export function Buscador({
           type="button"
           aria-label={etiquetaLimpiar}
           onClick={limpiar}
-          className="absolute top-1/2 right-1.5 -translate-y-1/2 rounded p-1 text-muted-foreground/70 transition-colors hover:bg-secondary hover:text-foreground"
+          className={cn("absolute top-1/2 right-1.5 -translate-y-1/2 rounded p-1 text-muted-foreground/70 transition-colors hover:bg-secondary hover:text-foreground", FOCO)}
         >
           <XIcon weight="bold" className="size-3.5" />
         </button>
