@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { FOCO } from "@/lib/estilos";
+import { cn } from "@/lib/utils";
 
 /**
  * Marca del sidebar: icono en caja con gradiente primary → primary-light, nombre y sufijo en primary.
@@ -17,7 +19,7 @@ export function LogoMarca({
   icono?: ReactNode;
 }) {
   return (
-    <Link href={href} className="group flex min-w-0 items-center gap-2.5">
+    <Link href={href} className={cn("group flex min-w-0 items-center gap-2.5 rounded-lg", FOCO)}>
       <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-primary to-primary-light text-primary-foreground shadow-xs">
         {icono ?? (
           <svg className="size-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">

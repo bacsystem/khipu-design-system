@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Kbd } from "@/components/ui/kbd";
+import { FOCO_INTERIOR } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 export type ComandoPaleta = {
@@ -109,7 +110,7 @@ export function Paleta({
             onKeyDown={teclas}
             placeholder={placeholder}
             aria-label={placeholder}
-            className="h-11 w-full bg-transparent text-campo md:text-control text-foreground outline-none placeholder:text-muted-foreground/70"
+            className={cn("h-11 w-full rounded-md bg-transparent px-2 text-campo md:text-control text-foreground placeholder:text-muted-foreground/70", FOCO_INTERIOR)}
           />
           <Kbd className="bg-muted shadow-none">Esc</Kbd>
         </div>
@@ -129,7 +130,8 @@ export function Paleta({
                   onMouseEnter={() => setIdx(i)}
                   onClick={() => ejecutar(c)}
                   className={cn(
-                    "flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-control font-medium outline-none",
+                    "flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-control font-medium",
+                    FOCO_INTERIOR,
                     i === idx ? "bg-accent/70 text-accent-foreground" : "text-foreground",
                   )}
                 >

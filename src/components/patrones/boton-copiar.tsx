@@ -4,6 +4,7 @@ import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
 import { AnimatePresence, m } from "motion/react";
 import { useState } from "react";
 import { MovimientoLocal } from "@/components/movimiento";
+import { FOCO } from "@/lib/estilos";
 import { CURVA_SALIDA, DURACION } from "@/lib/movimiento";
 import { cn } from "@/lib/utils";
 
@@ -46,6 +47,7 @@ export function BotonCopiar({
       className={cn(
         "inline-flex items-center justify-center rounded-md text-muted-foreground transition-colors duration-(--duracion-rapida) ease-salida hover:bg-secondary hover:text-foreground",
         etiqueta ? "gap-1.5" : "p-0.5",
+        FOCO,
         className,
       )}
     >
