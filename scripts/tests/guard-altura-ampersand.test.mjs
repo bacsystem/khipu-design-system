@@ -66,16 +66,17 @@ test("la coincidencia sigue siendo la de siempre: la clase con sus variantes sim
   assert.deepEqual(alturasFijas(" `${base}[&_svg]:size-4`"), []);
 });
 
-test("la regla de altura sigue siendo lineal con clases patológicas", () => {
+// Asíncrono y con pausas entre rondas: a un test síncrono el `timeout` no lo corta, y una mutación muy cuadrática colgaría la suite.
+test("la regla de altura sigue siendo lineal con clases patológicas", { timeout: 30_000 }, async (t) => {
   const cpu = (f) => {
     const antes = process.cpuUsage();
     f();
     const { user, system } = process.cpuUsage(antes);
     return user + system;
   };
-  // Un solo token enorme: muchas variantes, corchetes sin cerrar y un selector largo.
-  const casos = [(n) => `${"[&_a]:".repeat(n)}h-9`, (n) => `${"[".repeat(n)}${":h-9".repeat(n)}`, (n) => `[${"&_".repeat(n)}&]:h-9`, (n) => `[.x]:${"md:".repeat(n)}h-9`, (n) => `${"a-".repeat(n)}1:h-9`];
-  // Se comparan dos mediciones del MISMO total de texto: 16 tokens cortos frente a uno 16 veces más largo. Lineal: cuestan lo
+  // Un token enorme (muchas variantes, corchetes sin cerrar, un selector largo) y muchos tokens (todos hallados, o ninguno).
+  const casos = [(n) => `${"[&_a]:".repeat(n)}h-9`, (n) => `${"[".repeat(n)}${":h-9".repeat(n)}`, (n) => `[${"&_".repeat(n)}&]:h-9`, (n) => `[.x]:${"md:".repeat(n)}h-9`, (n) => `${"a-".repeat(n)}1:h-9`, (n) => "h-9 ".repeat(n), (n) => "[&_a]:h-9 ".repeat(n)];
+  // Se comparan dos mediciones del MISMO total de texto: 16 pasadas sobre un texto corto frente a una sobre uno 16 veces más largo. Lineal: cuestan lo
   // mismo (proporción ~1); cuadrático: el largo cuesta ~16 veces más. El umbral, 4, queda a 4x de cada lado, y como las dos
   // duran parecido y se miden intercaladas, la carga del runner les pega por igual (#294: con 4x de tamaño y umbral 8 el
   // margen era solo 2x y dio 8.2 en CI).
@@ -87,8 +88,10 @@ test("la regla de altura sigue siendo lineal con clases patológicas", () => {
     for (let ronda = 0; ronda < 7; ronda++) {
       cortos.push(cpu(() => { for (let i = 0; i < 16; i++) alturasFijas(corto); }));
       largos.push(cpu(() => alturasFijas(largo)));
+      await new Promise(setImmediate);
+      t.signal.throwIfAborted();
     }
     const proporcion = Math.min(...largos) / Math.min(...cortos);
-    assert.ok(proporcion < 4, `un token 16 veces más largo cuesta ${proporcion.toFixed(1)} veces más por carácter (${corto.slice(0, 12)}…)`);
+    assert.ok(proporcion < 4, `un texto 16 veces más largo cuesta ${proporcion.toFixed(1)} veces más por carácter (${corto.slice(0, 12)}…)`);
   }
 });
