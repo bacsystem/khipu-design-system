@@ -12,8 +12,11 @@ export const TIPOGRAFIA = [
   { id: "tracking-ancho", patron: /(?<![\w-])tracking-(?:wide|wider|widest|\[0\.\d+em\])(?![\w-])/, mensaje: "tracking ancho: solo con las recetas del kit", salvoRecetas: true },
 ];
 
-/** `cn(RECETA_DE_CONTROL, "…")`: grupo 1 = receta, grupo 2 = argumentos restantes. */
-export const RECETAS = /\bcn\(\s*(CAMPO\w*|GRUPO_CAMPO|BOTON_\w+|ACCION_\w+|CONTROL_FILTRO)\s*,([^()]*(?:\([^()]*\)[^()]*)*)\)/g;
+/**
+ * `cn(RECETA_DE_CONTROL, "…")`: grupo 1 = receta, grupo 2 = argumentos restantes. `CAMPO_BASE` queda fuera: es `CAMPO` sin altura,
+ * para áreas de texto (#244).
+ */
+export const RECETAS = /\bcn\(\s*(CAMPO(?!_BASE\b)\w*|GRUPO_CAMPO|BOTON_\w+|ACCION_\w+|CONTROL_FILTRO)\s*,([^()]*(?:\([^()]*\)[^()]*)*)\)/g;
 
 /** «h-control (32 px)», leyendo `--spacing-control` de `theme.css`: el texto de los avisos no se desfasa del token. */
 export function nombreAlturaControl(tema = "") {
@@ -24,5 +27,6 @@ export function nombreAlturaControl(tema = "") {
 /**
  * Clase que fija altura o `size` (todo control mide `h-control`; `h-auto` sí se permite). Grupo 1 = la clase completa.
  * Cuenta cualquier valor distinto de auto/control (`h-9`, `h-[40px]`, `h-(--alto)`, `size-14`). No cuenta `[&_svg]:size-4`: esa clase apunta al icono, no al control.
+ * `[&]:h-40` sí cuenta: `&` a secas es el propio control (#244).
  */
-export const ALTURA = /(?<![\w-]|\]:)((?:[a-z-]+:)*(?:h|size)-(?!auto\b|control\b)(?:\([^)\s]*\)|[^\s"'`,)}])+)/;
+export const ALTURA = /(?<![\w-]|(?<!\[&)\]:)((?:[a-z-]+:)*(?:h|size)-(?!auto\b|control\b)(?:\([^)\s]*\)|[^\s"'`,)}])+)/;

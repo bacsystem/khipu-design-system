@@ -14,7 +14,7 @@ test("el tamaño de un campo en pantallas táctiles son 16 px", () => {
 
 test("los campos de texto usan text-campo hasta md y text-control desde md", () => {
   const estilos = leer("src/lib/estilos.ts");
-  for (const receta of ["CAMPO", "SELECT_NATIVO"]) {
+  for (const receta of ["CAMPO_BASE", "SELECT_NATIVO"]) {
     const linea = estilos.split("\n").find((_, i, todas) => todas[i - 1]?.startsWith(`export const ${receta} =`)) ?? "";
     assert.match(linea, /text-campo md:text-control/, `${receta} debe llevar text-campo md:text-control`);
   }

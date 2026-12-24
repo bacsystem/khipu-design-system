@@ -55,7 +55,7 @@ test("los ítems de menú, select, combobox, autocomplete y selector de contexto
 
 test("el <input role=combobox> (Combobox, Autocomplete) conserva el cursor de texto: el combobox pulsable excluye a los input, y CAMPO lleva cursor-text", () => {
   for (const valor of ["pointer", "not-allowed"]) assert.match(selectoresCon(valor), /\[role="combobox"\]:not\(input\)/, `cursor: ${valor} toca los input role=combobox`);
-  assert.match(leer("src/lib/estilos.ts").match(/export const CAMPO =\s*"([^"]*)"/)?.[1] ?? "", /(^| )cursor-text( |$)/, "CAMPO no lleva cursor-text");
+  assert.match(leer("src/lib/estilos.ts").match(/export const CAMPO_BASE =\s*"([^"]*)"/)?.[1] ?? "", /(^| )cursor-text( |$)/, "CAMPO no lleva cursor-text");
 });
 
 test("un deshabilitado no lleva pointer-events-none (Button, recetas de acción, ítems de Menu y Select): sin eso `not-allowed` nunca se vería ni el navegador mostraría el title con el motivo", () => {
