@@ -68,7 +68,7 @@ test("el nombre accesible es el mismo con y sin la cifra, y la dice una sola vez
     assert.match(boton(html), /aria-label="Notificaciones, 150 sin leer"/);
     assert.doesNotMatch(boton(html), /aria-labelledby/);
   }
-  assert.doesNotMatch(con, /novedad/i, "el badge no añade su propio texto");
+  for (const html of [con, pintar(150)]) assert.doesNotMatch(html, /novedad/i, "el badge no añade su propio texto");
 });
 
 test("sin pendientes no hay marca ni `data-sin-leer`", () => {
