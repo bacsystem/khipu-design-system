@@ -2,7 +2,7 @@
 
 import { CalendarBlankIcon, CaretDownIcon, XIcon } from "@phosphor-icons/react";
 import { useId, useRef, useState, type ReactNode } from "react";
-import { unirIds, useAtributosCampo, useCampo } from "@/components/formularios/campo-contexto";
+import { unirIds, useAtributosCampo } from "@/components/formularios/campo-contexto";
 import { Calendario } from "@/components/formularios/calendario";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { CAMPO, CONTROL_FILTRO, FOCO } from "@/lib/estilos";
@@ -93,12 +93,12 @@ export function EntradaFechaBase({
   const conValor = !!valor;
   const texto = valor ? (formatear ? formatear(valor) : formatearFecha(valor, idioma)) : "";
   const conLimpiar = limpiable && conValor && !disabled;
-  // Con `Campo`, su etiqueta es todo el nombre del disparador y al llegar el foco tras la ✕ no se oiría que quedó vacío: desde
-  // ese momento, y mientras no haya valor, el `placeholder` lo describe. Sin `Campo` ya va en el nombre y se oiría dos veces.
-  const campo = useCampo();
+  // Con un `<label>` (el de `Campo` o uno propio), la etiqueta es todo el nombre del disparador y al llegar el foco tras la ✕ no
+  // se oiría que quedó vacío: desde ese momento, y mientras no haya valor, el `placeholder` lo describe. Sin `<label>` ya va en
+  // el nombre y se oiría dos veces.
   const [vaciado, setVaciado] = useState(false);
   const idVacio = useId();
-  const describirVacio = vaciado && !texto && campo !== null && campo.id === id;
+  const describirVacio = vaciado && !texto;
 
   return (
     // En un formulario ocupa el ancho de su contenedor, como `Entrada`; `flex` sin `w-full` no empuja a sus vecinos en una fila.
@@ -155,7 +155,7 @@ export function EntradaFechaBase({
           onClick={() => {
             // La ✕ desaparece al vaciar: sin esto el foco cae en `<body>`.
             disparador.current?.focus();
-            setVaciado(true);
+            setVaciado(!!disparador.current?.labels?.length);
             onCambio?.("");
           }}
           className={cn("absolute top-1/2 right-2 grid size-5 -translate-y-1/2 place-items-center rounded-full text-texto-terciario transition-colors hover:bg-secondary hover:text-foreground", FOCO)}
