@@ -35,8 +35,9 @@ function MenuContent({
   );
 }
 
+// En colores forzados el fondo de `data-highlighted` se anula: ahí el resaltado es un contorno (#270).
 const ITEM =
-  "relative flex w-full cursor-pointer data-disabled:cursor-not-allowed items-center gap-2 rounded-lg px-2.5 py-1.5 text-control leading-tight font-medium text-foreground outline-none select-none data-highlighted:bg-accent/70 data-highlighted:text-accent-foreground data-disabled:opacity-50 [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground data-highlighted:[&_svg]:text-accent-foreground";
+  "forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:outline-solid forced-colors:data-highlighted:-outline-offset-2 relative flex w-full cursor-pointer data-disabled:cursor-not-allowed items-center gap-2 rounded-lg px-2.5 py-1.5 text-control leading-tight font-medium text-foreground outline-none select-none data-highlighted:bg-accent/70 data-highlighted:text-accent-foreground data-disabled:opacity-50 [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground data-highlighted:[&_svg]:text-accent-foreground";
 
 function MenuItem({ className, variant = "default", ...props }: MenuPrimitive.Item.Props & { variant?: "default" | "destructive" }) {
   return (
