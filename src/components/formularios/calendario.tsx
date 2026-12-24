@@ -4,7 +4,7 @@ import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { DIAS_SEMANA, DIAS_SEMANA_EN, acotarFecha, dentroDeRango, desdeIso, hoyIso, nombreMes, semanasDelMes, sumarDias, sumarMeses } from "@/lib/calendario";
 import { esLocaleFecha, formatearFecha, type LocaleFecha } from "@/lib/formato";
-import { FOCO_CONTORNO, OBJETIVO_TACTIL } from "@/lib/estilos";
+import { FOCO, FOCO_CONTORNO, OBJETIVO_TACTIL } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 // Deshabilitada, se atenúa el icono y no el botón: su anillo de foco tiene que seguir viéndose.
@@ -166,7 +166,8 @@ export function Calendario({
                         if (d.delMes) setFoco(d.iso);
                       }}
                       className={cn(
-                        "mx-auto grid size-9 place-items-center rounded-full text-control tabular-nums transition-colors duration-(--duracion-rapida) ease-salida outline-none focus-visible:ring-2 focus-visible:ring-acento-texto dark:focus-visible:ring-acento",
+                        "mx-auto grid size-9 place-items-center rounded-full text-control tabular-nums transition-colors duration-(--duracion-rapida) ease-salida",
+                        FOCO,
                         d.delMes ? "text-foreground" : "text-texto-terciario",
                         !elegido && "hover:bg-secondary",
                         esHoy && !elegido && "bg-acento-suave font-semibold text-acento-texto dark:text-acento",
