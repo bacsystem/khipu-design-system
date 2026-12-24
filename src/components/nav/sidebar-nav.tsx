@@ -19,7 +19,7 @@ export type ItemNav = {
   href?: string;
   label: string;
   icon: IconoComponente;
-  /** Texto del chip cuando no hay href (por defecto "Pronto"). */
+  /** Texto del chip cuando no hay href (por defecto, `textos.pronto`: «Pronto»). */
   pendiente?: string;
   /** Tooltip explicando por qué todavía no está disponible. */
   title?: string;
