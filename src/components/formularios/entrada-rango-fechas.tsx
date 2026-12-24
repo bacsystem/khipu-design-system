@@ -140,14 +140,15 @@ export function EntradaRangoFechas({
       disabled={disabled}
       invalido={a.invalido}
       describidoPor={a["aria-describedby"]}
-      className="w-40"
+      // Entra entera la fecha más larga con el texto de 16 px de móvil (`CAMPO`); desde `md` el texto es menor.
+      className="w-48 max-w-full md:w-44"
       contenido={(cerrar) => <CalendarioExtremo extremoInicial={extremo} valor={valor} onCambio={onCambio} cerrar={cerrar} min={min} max={max} locale={idioma} textos={textosCalendario} />}
     />
   );
 
   return (
     <div id={idEtiqueta ? id : undefined} role={idEtiqueta ? "group" : undefined} aria-labelledby={idEtiqueta} className={cn("grid gap-2", className)}>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         {fecha("desde", etiquetaDesde ?? textos.desde)}
         <span className="text-control text-muted-foreground">–</span>
         {fecha("hasta", etiquetaHasta ?? textos.hasta)}
