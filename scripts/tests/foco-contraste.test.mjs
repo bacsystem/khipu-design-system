@@ -3,7 +3,8 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { combinaciones, contraste, resolverColor } from "../verificar-contraste.mjs";
+import { combinaciones, contraste, PARES_NO_TEXTO, resolverColor } from "../verificar-contraste.mjs";
+import { cargarTsx } from "./cargar-tsx.mjs";
 
 // #260: el foco de teclado (`FOCO`, `FOCO_INTERIOR`, `FOCO_CONTORNO` y sus copias) tiene que llegar a 3:1 contra cualquier superficie
 // sobre la que pueda caer, en las 20 combinaciones de paleta y tono. Con `ring-ring/50` daba 2.71:1 sobre `--background` en claro.
@@ -87,4 +88,38 @@ test("el botón de acción de `GrupoEntrada` lleva el foco hacia dentro: con la 
   const fuente = readFileSync(join(RAIZ, "src/components/formularios/grupo-entrada.tsx"), "utf8");
   const accion = fuente.match(/const ACCION =\s*"([^"]*)"/)?.[1] ?? "";
   assert.ok(accion.split(" ").includes("[&_[data-slot=button]]:focus-visible:-outline-offset-2"), accion);
+});
+
+// #270: la barra de selección invierte el tema, así que su foco es `--background` sobre `bg-foreground`.
+test("FOCO_INVERTIDO es el contorno hacia dentro en `--background`, lo usan las acciones de la barra y su par se mide en check:contraste", () => {
+  const fuente = readFileSync(join(RAIZ, "src/lib/estilos.ts"), "utf8");
+  assert.equal(fuente.match(/export const FOCO_INVERTIDO =\s*"([^"]*)"/)?.[1], "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-background");
+  for (const n of ["ACCION_MASIVA", "ACCION_MASIVA_PELIGRO"]) assert.match(fuente.match(new RegExp(`export const ${n} =\\s*\`([^\`]*)\``))[1], /\$\{FOCO_INVERTIDO\}/, n);
+  assert.match(readFileSync(join(RAIZ, "src/components/datos/tabla-datos.tsx"), "utf8"), /hover:text-background", FOCO_INVERTIDO\)/);
+  assert.ok(PARES_NO_TEXTO.some(([a, b]) => a === "--background" && b === "--foreground"));
+});
+
+// Pendiente de la parte de `formularios/` de #270 (otro PR). Al entrar, este caso falla y hay que vaciar la lista.
+const SOMBRAS_PENDIENTES = ["src/components/formularios/calendario.tsx"];
+
+// Un `ring-<color>` en el foco, salvo los halos de campo (`/55`, `/25` y `/15`), que acompañan al cambio de borde de `FOCO_CAMPO` y `ERROR_CAMPO`.
+const SOMBRA_DE_FOCO = /focus(?:-visible|-within)?:ring-(?!inset|offset)(?:[a-z][\w-]*|\[[^\]]*\]|\([^)]*\))(?![\w-])(?!\/(?:55|25|15)(?!\d))/;
+
+test("ningún foco es una sombra `ring-<color>` (desaparece en modo de colores forzados)", () => {
+  const conSombra = archivos(join(RAIZ, "src"))
+    .filter((a) => SOMBRA_DE_FOCO.test(readFileSync(a, "utf8")))
+    .map((a) => a.slice(RAIZ.length));
+  assert.deepEqual(conSombra, SOMBRAS_PENDIENTES);
+});
+
+test("el contorno base de theme.css va sin opacidad: lo pinta todo control sin receta de foco", () => {
+  const tema = readFileSync(join(RAIZ, "src/styles/theme.css"), "utf8");
+  assert.match(tema, /@apply border-border outline-ring;/);
+  assert.doesNotMatch(tema, /outline-ring\//);
+});
+
+test("`CONTROL_FILTRO` y el botón de ordenar de `TablaDatos` llevan FOCO", async () => {
+  const { CONTROL_FILTRO, FOCO } = await cargarTsx("lib/estilos");
+  for (const c of FOCO.split(" ")) assert.ok(CONTROL_FILTRO.split(" ").includes(c), c);
+  assert.match(readFileSync(join(RAIZ, "src/components/datos/tabla-datos.tsx"), "utf8"), /rounded-sm hover:text-foreground", FOCO, orden/);
 });
