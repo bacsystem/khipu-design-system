@@ -8,7 +8,8 @@ import { FOCO, FOCO_CONTORNO, OBJETIVO_TACTIL } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 // Deshabilitada, se atenúa el icono y no el botón: su anillo de foco tiene que seguir viéndose.
-const BOTON_MES = cn(
+/** @internal Lo usan `Calendario` y `EntradaMes`. No es API pública: puede cambiar o desaparecer en cualquier versión, sin deprecación previa (ADR 0001); usa `Calendario`. */
+export const BOTON_MES = cn(
   OBJETIVO_TACTIL,
   FOCO_CONTORNO,
   "grid size-8 place-items-center rounded-full text-muted-foreground transition-colors duration-(--duracion-rapida) ease-salida outline-none hover:bg-secondary hover:text-foreground aria-disabled:cursor-not-allowed aria-disabled:[&_svg]:opacity-30 aria-disabled:hover:bg-transparent aria-disabled:hover:text-muted-foreground",
