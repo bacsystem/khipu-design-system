@@ -97,5 +97,6 @@ test("el submenú sale en inline-end, con sus valores por defecto, y el caret es
   assert.match(menu, /side = "inline-end", align = "start", sideOffset = 4, alignOffset = -6, \.\.\.props/);
   assert.match(menu, /<MenuContent side=\{side\} align=\{align\} sideOffset=\{sideOffset\} alignOffset=\{alignOffset\} \{\.\.\.props\} \/>/);
   assert.match(menu, /<CaretRightIcon aria-hidden className="ms-auto rtl:rotate-180" \/>/);
-  assert.match(menu, /data-popup-open:bg-accent\/70/);
+  // Abierto, el disparador se ve como resaltado: fondo, texto, y también el icono y el caret.
+  for (const clase of ["bg-accent\\/70", "text-accent-foreground", "\\[&_svg\\]:text-accent-foreground"]) assert.match(menu, new RegExp(`[" ]data-popup-open:${clase}[" ]`), clase);
 });

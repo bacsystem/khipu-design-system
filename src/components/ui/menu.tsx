@@ -86,7 +86,7 @@ const MenuSubmenu = MenuPrimitive.SubmenuRoot;
 /** El ítem que abre el submenú: se ve como un `MenuItem`, con fondo mientras está abierto y un caret al final. */
 function MenuSubmenuTrigger({ className, children, ...props }: MenuPrimitive.SubmenuTrigger.Props) {
   return (
-    <MenuPrimitive.SubmenuTrigger data-slot="menu-submenu-trigger" className={cn(ITEM, "data-popup-open:bg-accent/70 data-popup-open:text-accent-foreground", className)} {...props}>
+    <MenuPrimitive.SubmenuTrigger data-slot="menu-submenu-trigger" className={cn(ITEM, "data-popup-open:bg-accent/70 data-popup-open:text-accent-foreground data-popup-open:[&_svg]:text-accent-foreground", className)} {...props}>
       {children}
       <CaretRightIcon aria-hidden className="ms-auto rtl:rotate-180" />
     </MenuPrimitive.SubmenuTrigger>
