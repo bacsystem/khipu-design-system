@@ -4,12 +4,12 @@
 // sobrescribir la altura a mano es lo que hace que dos controles de la misma fila terminen midiendo distinto, y el
 // consumidor que copia el ejemplo copia también la sobrescritura.
 // `h-auto` sí se permite: es el textarea de `Entrada`, que crece con su contenido y no forma fila con nadie.
-// Las reglas (RECETAS, ALTURA) viven en cli/reglas.mjs y las comparte la CLI `khipu-ds verificar`.
+// Las reglas (RECETAS, alturasFijas) viven en cli/reglas.mjs y las comparte la CLI `khipu-ds verificar`.
 
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ALTURA, nombreAlturaControl, RECETAS } from "../cli/reglas.mjs";
+import { alturasFijas, nombreAlturaControl, RECETAS } from "../cli/reglas.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(ROOT, "src");
@@ -24,7 +24,7 @@ export function avisoAlturas() {
 export function revisarRecetas(texto) {
   const hallazgos = [];
   for (const m of texto.matchAll(RECETAS)) {
-    if (!ALTURA.test(m[2])) continue;
+    if (!alturasFijas(m[2]).length) continue;
     hallazgos.push({ linea: texto.slice(0, m.index).split("\n").length, texto: m[0].replace(/\s+/g, " ").slice(0, 120) });
   }
   return hallazgos;
