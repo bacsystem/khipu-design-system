@@ -1,7 +1,7 @@
 "use client";
 
 import { CalendarBlankIcon, CaretDownIcon, XIcon } from "@phosphor-icons/react";
-import { useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useAtributosCampo } from "@/components/formularios/campo-contexto";
 import { Calendario } from "@/components/formularios/calendario";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -15,40 +15,7 @@ const TEXTOS: Record<LocaleFecha, { elegir: string; quitar: string }> = {
   en: { elegir: "Pick a date", quitar: "Clear date" },
 };
 
-/**
- * Fecha con calendario propio en un popover (el selector nativo del navegador no se puede estilizar y cambiaba con
- * cada sistema; en iOS un campo vacío no mostraba nada). Muestra «15 Set 2026»; valor ISO `YYYY-MM-DD`. Para rangos,
- * `EntradaRangoFechas`. `id` va en el disparador, así un `<label htmlFor>` lo enfoca.
- *
- * - `limpiable`: con una fecha elegida, una ✕ la quita (`onCambio("")`). Es lo que necesita un filtro opcional.
- * - `nombre`: además pinta un `<input type="hidden">` con el ISO, para que un `<form>` nativo lo envíe.
- * - `enBarra`: la píldora de las barras de filtro (`CONTROL_FILTRO`), junto a los `Select` de la barra; sin ella, la de un formulario (`CAMPO`).
- */
-export function EntradaFecha(props: Omit<ComponentProps<typeof EntradaFechaBase>, "contenido">) {
-  return <EntradaFechaBase {...props} />;
-}
-
-/** @internal Puede cambiar sin aviso; usa `EntradaFecha`. Es su disparador con otro contenido en el popover, para `EntradaRangoFechas`. */
-export function EntradaFechaBase({
-  contenido,
-  id,
-  valor,
-  onCambio,
-  min,
-  max,
-  disabled,
-  placeholder,
-  limpiable = false,
-  etiquetaLimpiar,
-  locale = "es",
-  nombre,
-  enBarra = false,
-  invalido,
-  describidoPor,
-  etiqueta,
-  className,
-}: {
-  contenido?: (cerrar: () => void) => ReactNode;
+export type PropsEntradaFecha = {
   id: string;
   valor?: string;
   onCambio?: (iso: string) => void;
@@ -76,7 +43,41 @@ export function EntradaFechaBase({
   /** Se antepone al nombre accesible del disparador, para distinguirlo sin un `<label>` propio (p. ej. «Fecha de inicio»). */
   etiqueta?: string;
   className?: string;
-}) {
+};
+
+/**
+ * Fecha con calendario propio en un popover (el selector nativo del navegador no se puede estilizar y cambiaba con
+ * cada sistema; en iOS un campo vacío no mostraba nada). Muestra «15 Set 2026»; valor ISO `YYYY-MM-DD`. Para rangos,
+ * `EntradaRangoFechas`. `id` va en el disparador, así un `<label htmlFor>` lo enfoca.
+ *
+ * - `limpiable`: con una fecha elegida, una ✕ la quita (`onCambio("")`). Es lo que necesita un filtro opcional.
+ * - `nombre`: además pinta un `<input type="hidden">` con el ISO, para que un `<form>` nativo lo envíe.
+ * - `enBarra`: la píldora de las barras de filtro (`CONTROL_FILTRO`), junto a los `Select` de la barra; sin ella, la de un formulario (`CAMPO`).
+ */
+export function EntradaFecha(props: PropsEntradaFecha) {
+  return <EntradaFechaBase {...props} />;
+}
+
+/** @internal Puede cambiar sin aviso; usa `EntradaFecha`. Es su disparador con otro contenido en el popover, para `EntradaRangoFechas`. */
+export function EntradaFechaBase({
+  contenido,
+  id,
+  valor,
+  onCambio,
+  min,
+  max,
+  disabled,
+  placeholder,
+  limpiable = false,
+  etiquetaLimpiar,
+  locale = "es",
+  nombre,
+  enBarra = false,
+  invalido,
+  describidoPor,
+  etiqueta,
+  className,
+}: PropsEntradaFecha & { contenido?: (cerrar: () => void) => ReactNode }) {
   const a = useAtributosCampo({ id, invalido, describidoPor });
   const idioma = esLocaleFecha(locale) ? locale : "es";
   const elegir = placeholder ?? TEXTOS[idioma].elegir;

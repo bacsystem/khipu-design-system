@@ -163,3 +163,30 @@ test("tipos: el calendario de una fecha compila como antes y no mezcla modos", (
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("tipos: `PropsEntradaFecha` es lo que acepta `EntradaFecha`, sin lo interno", () => {
+  const dir = mkdtempSync(join(ROOT, ".tmp-entrada-fecha-"));
+  try {
+    writeFileSync(
+      join(dir, "prueba.tsx"),
+      [
+        'import type { ComponentProps } from "react";',
+        'import { EntradaFecha, type PropsEntradaFecha } from "../src/components/formularios/entrada-fecha";',
+        "type Igual<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;",
+        'type Claves = "id" | "valor" | "onCambio" | "min" | "max" | "disabled" | "placeholder" | "limpiable" | "etiquetaLimpiar" | "locale" | "nombre" | "conVistaPrevia" | "variante" | "enBarra" | "invalido" | "describidoPor" | "etiqueta" | "className";',
+        "const claves: Igual<keyof PropsEntradaFecha, Claves> = true;",
+        "const firma: Igual<ComponentProps<typeof EntradaFecha>, PropsEntradaFecha> = true;",
+        'const solo = <EntradaFecha id="f" />;',
+        "// @ts-expect-error `id` sigue siendo obligatorio",
+        "const sinId = <EntradaFecha />;",
+        "// @ts-expect-error `contenido` es de `EntradaFechaBase`",
+        'const interno = <EntradaFecha id="f" contenido={() => null} />;',
+        "export { claves, firma, solo, sinId, interno };",
+      ].join("\n"),
+    );
+    writeFileSync(join(dir, "tsconfig.json"), JSON.stringify({ extends: "../tsconfig.json", compilerOptions: { noEmit: true, incremental: false }, include: ["prueba.tsx"] }));
+    execFileSync(process.execPath, [join(ROOT, "node_modules", "typescript", "bin", "tsc"), "-p", dir], { cwd: ROOT, stdio: "pipe" });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
