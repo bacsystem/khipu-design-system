@@ -91,17 +91,41 @@ function apuntaAlElemento(selector) {
 /**
  * Si la variante sigue hablando del propio control. No: `*:` y `**:` (hijos) y el selector arbitrario que baja a un descendiente, va
  * a un hermano o a un pseudo-elemento. Sí: las variantes con nombre (`md:`, `data-[x]:`, `aria-*:`, `has-[…]:`, `group-*:`, `peer-*:`),
- * las reglas `[@…]` y `[.foo_&]`. En una lista (`[&:hover,&:focus]`) todos los selectores tienen que quedarse en el control.
+ * las reglas `[@…]`, `[.foo_&]` y las
+ * arbitrarias sin `&` (`[.activo]`, `[:hover]`). En una lista (`[&:hover,&:focus]`) todos los selectores tienen que quedarse en el control.
  */
 function seQuedaEnElControl(variante) {
   if (variante === "*" || variante === "**") return false;
   if (!variante.startsWith("[") || variante.startsWith("[@")) return true;
-  return partirSelector(variante.slice(1, -1), ",").every(apuntaAlElemento);
+  const selector = variante.slice(1, -1);
+  // Sin `&`, Tailwind 4 la compila como `&:is(…)`: es el propio control, salvo que empiece por un combinador o sea un pseudo-elemento.
+  if (!selector.includes("&")) return !/^_*[>+~]/.test(selector) && !selector.includes("::");
+  return partirSelector(selector, ",").every(apuntaAlElemento);
+}
+
+/** `[&…]` sin combinadores (`[&]`, `[&:hover]`, `[&.a,_&.b]`). */
+const esAmpersandSinCombinador = (variante) =>
+  variante.startsWith("[&") && seQuedaEnElControl(variante) && partirSelector(variante.slice(1, -1).replace(/,_*/g, ","), "_>+~").length === 1;
+
+/**
+ * Las variantes que forman parte de la clave de la baseline, las mismas que guardaban las versiones anteriores: las simples del final
+ * de la cadena, más la cola simple de la que las precede (`@md` da `md`; `group-hover/fila`, `fila`). Tras una variante entre corchetes
+ * que no es `[&…]`, la primera simple no entra (`data-[x]:md:h-9` da `h-9`). No cambiar: la deuda anotada contaría como nueva.
+ */
+function variantesDeLaClave(variantes) {
+  let desde = variantes.length;
+  while (desde > 0 && /^[a-z-]+$/.test(variantes[desde - 1])) desde--;
+  const simples = variantes.slice(desde);
+  const anterior = variantes[desde - 1];
+  if (anterior === undefined) return simples;
+  const cola = anterior.match(/(?<![\w-])[a-z-]+$/)?.[0];
+  if (cola) return [cola, ...simples];
+  return anterior.endsWith("]") && !esAmpersandSinCombinador(anterior) ? simples.slice(1) : simples;
 }
 
 /**
- * Las clases de `clases` que fijan la altura o el `size` del propio control (todo control mide `h-control`). Cada una se devuelve con
- * las variantes simples que la preceden (`md:hover:h-9`; `data-[x]:h-9` y `[&]:h-9` dan `h-9`): es la clave que guarda la baseline.
+ * Las clases de `clases` que fijan la altura o el `size` del propio control (todo control mide `h-control`). Cada una se devuelve como
+ * la guarda la baseline: con las variantes simples que la preceden (`md:hover:h-9`; `data-[x]:h-9` y `[&]:h-9` dan `h-9`).
  * Basta una variante que lleve a otra caja en la cadena (`[&_svg]:hover:size-4`) para que no cuente.
  */
 export function alturasFijas(clases) {
@@ -116,9 +140,7 @@ export function alturasFijas(clases) {
       halladas.push(altura.slice(1));
       continue;
     }
-    let simples = variantes.length;
-    while (simples > 0 && /^[a-z-]+$/.test(variantes[simples - 1])) simples--;
-    halladas.push([...variantes.slice(simples), altura].join(":"));
+    halladas.push([...variantesDeLaClave(variantes), altura].join(":"));
   }
   return halladas;
 }

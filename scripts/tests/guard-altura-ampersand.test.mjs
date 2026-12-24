@@ -37,6 +37,7 @@ test("data-*, aria-*, has-*, group-*, peer-* y [.foo_&] cuentan; lo que va a otr
   const enRecetas = [
     "data", "dataSinCorchetes", "dataConValor", "aria", "ariaSinCorchetes", "has", "grupo", "par",
     "soporta", "dentro", "hermanoAnterior", "consulta", "importante",
+    "sinAmpersandClase", "sinAmpersandEstado", "sinAmpersandAtributo",
   ];
   assert.deepEqual(revisarRecetas(texto).map(nombre), enRecetas);
   assert.deepEqual(analizarTexto(texto, { grupos: ["alturas"] }).map(nombre), [...enRecetas, "enComponente"]);
@@ -49,6 +50,12 @@ test("la coincidencia sigue siendo la de siempre: la clase con sus variantes sim
     "2xl:h-9 max-md:size-9": ["h-9", "max-md:size-9"],
     "!h-9 md:!h-9 h-9!": ["h-9", "h-9", "h-9!"],
     "[&]:md:h-9 data-[x]:h-(--alto) after:h-0.5": ["md:h-9", "h-(--alto)", "after:h-0.5"],
+    // Variantes que no son solo letras: la clave se queda con su cola simple, como la guardaban las versiones anteriores.
+    "@md:h-9 @max-md:h-9 md:@lg:h-9": ["md:h-9", "max-md:h-9", "lg:h-9"],
+    "group-hover/fila:size-8 group-hover/fila:md:size-8": ["fila:size-8", "fila:md:size-8"],
+    // Tras una variante entre corchetes que no es `[&…]`, la primera simple no entraba en la clave.
+    "data-[x]:md:h-9 data-[x]:md:hover:h-9 [.foo_&]:md:h-9": ["h-9", "hover:h-9", "h-9"],
+    "[&:hover]:md:h-9 [&.a,_&.b]:md:h-9": ["md:h-9", "md:h-9"],
   };
   for (const [clases, esperado] of Object.entries(casos)) assert.deepEqual(alturasFijas(clases), esperado, clases);
   // Los argumentos de un `cn` son código: comillas, ternarios, arreglos y plantillas no esconden la clase.
@@ -67,7 +74,7 @@ test("la regla de altura sigue siendo lineal con clases patológicas", () => {
     return user + system;
   };
   // Un solo token enorme: muchas variantes, corchetes sin cerrar y un selector largo.
-  const casos = [(n) => `${"[&_a]:".repeat(n)}h-9`, (n) => `${"[".repeat(n)}${":h-9".repeat(n)}`, (n) => `[${"&_".repeat(n)}&]:h-9`];
+  const casos = [(n) => `${"[&_a]:".repeat(n)}h-9`, (n) => `${"[".repeat(n)}${":h-9".repeat(n)}`, (n) => `[${"&_".repeat(n)}&]:h-9`, (n) => `[.x]:${"md:".repeat(n)}h-9`, (n) => `${"a-".repeat(n)}1:h-9`];
   for (const caso of casos) {
     const corto = caso(4000);
     const largo = caso(16000); // 4 veces más: ~4x si es lineal, ~16x si es cuadrático
