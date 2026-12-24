@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { hasReducedMotionListener, prefersReducedMotion } from "motion-dom";
 import { useReducedMotion } from "motion/react";
-import React, { createElement as h } from "react";
+import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { cargarTsx } from "./cargar-tsx.mjs";
+import { montarEnCliente } from "./montar-en-cliente.mjs";
 
 const { GraficoBarras, GraficoDona, GraficoLineas } = await cargarTsx("components/datos/grafico");
 const { Sparkline } = await cargarTsx("components/datos/kpi");
@@ -57,27 +58,9 @@ function buscar(nodo, cumple) {
   return [...(cumple(nodo) ? [nodo] : []), ...buscar(nodo.props.children, cumple)];
 }
 
-/**
- * El árbol de un montaje en el cliente (no una hidratación): sin DOM no hay renderer de cliente, así que se llama al componente con los
- * hooks resueltos como React lo hace al montar; en particular `useSyncExternalStore` lee el snapshot del cliente y no el del servidor.
- */
+/** `montarEnCliente` con la preferencia simulada. */
 function montadoEnCliente(Componente, props, reducir) {
-  const internos = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
-  return conPreferencia(reducir, () => {
-    const anterior = internos.H;
-    internos.H = {
-      useState: (v) => [typeof v === "function" ? v() : v, () => {}],
-      useSyncExternalStore: (_, enCliente) => enCliente(),
-      useId: () => "id",
-      useRef: (v) => ({ current: v }),
-      useEffect: () => {},
-    };
-    try {
-      return Componente(props);
-    } finally {
-      internos.H = anterior;
-    }
-  });
+  return conPreferencia(reducir, () => montarEnCliente(Componente, props));
 }
 
 /** Las props de cada elemento animado (trazo, área y sectores de la dona) según cómo se monte. */
