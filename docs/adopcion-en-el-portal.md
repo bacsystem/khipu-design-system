@@ -4,7 +4,7 @@ Receta para que `portal/` (repo `bacsystem/khipu`) deje de copiar archivos del d
 
 Estado del portal al escribir esto: `develop` de khipu, último cambio a `portal/src/components/ui` en `628a6cc1` («todos los controles miden 36 px (H25)»). Si el portal cambió después, rehacer la tabla de §1 con `diff --strip-trailing-cr` antes de empezar.
 
-**Receta histórica.** Se escribió con el kit en 0.3.x, cuando sus controles medían 36 px (`h-9`). Hoy `h-control` mide 32 px. Por eso, al aplicarla con la versión actual, las capturas del paso de verificación van a cambiar a propósito: mide contra 32 px, no contra 36. Fija la dependencia al tag más reciente de [Releases](https://github.com/bacsystem/khipu-design-system/releases), no a `#v0.3.1`.
+**Receta histórica.** Se escribió con el kit en 0.3.x, cuando sus controles medían 36 px (`h-9`). Hoy `h-control` mide 32 px. Por eso, al aplicarla con la versión actual, las capturas del paso de verificación van a cambiar a propósito: mide contra 32 px, no contra 36. Donde la receta dice `h-9` (las recetas del DS en el §1, los alias obsoletos y el `alturas.test.ts` del portal), con el kit actual hay que leer `h-control`. Fija la dependencia al tag más reciente de [Releases](https://github.com/bacsystem/khipu-design-system/releases), no a `#v0.3.1`.
 
 ---
 
