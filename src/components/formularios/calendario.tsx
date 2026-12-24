@@ -4,13 +4,14 @@ import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { DIAS_SEMANA, DIAS_SEMANA_EN, acotarFecha, dentroDeRango, desdeIso, hoyIso, nombreMes, semanasDelMes, sumarDias, sumarMeses } from "@/lib/calendario";
 import { esLocaleFecha, formatearFecha, type LocaleFecha } from "@/lib/formato";
-import { OBJETIVO_TACTIL } from "@/lib/estilos";
+import { FOCO_CONTORNO, OBJETIVO_TACTIL } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 // Deshabilitada, se atenúa el icono y no el botón: su anillo de foco tiene que seguir viéndose.
 const BOTON_MES = cn(
   OBJETIVO_TACTIL,
-  "grid size-8 place-items-center rounded-full text-muted-foreground transition-colors duration-(--duracion-rapida) ease-salida outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-acento/55 aria-disabled:cursor-not-allowed aria-disabled:[&_svg]:opacity-30 aria-disabled:hover:bg-transparent aria-disabled:hover:text-muted-foreground",
+  FOCO_CONTORNO,
+  "grid size-8 place-items-center rounded-full text-muted-foreground transition-colors duration-(--duracion-rapida) ease-salida outline-none hover:bg-secondary hover:text-foreground aria-disabled:cursor-not-allowed aria-disabled:[&_svg]:opacity-30 aria-disabled:hover:bg-transparent aria-disabled:hover:text-muted-foreground",
 );
 
 const TEXTOS: Record<LocaleFecha, { hoy: string; anterior: string; siguiente: string }> = {
@@ -188,7 +189,7 @@ export function Calendario({
           <button
             type="button"
             onClick={() => onElegir(hoy)}
-            className="h-7 rounded-full px-3 text-control font-medium text-foreground transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-acento/55 focus-visible:outline-none"
+            className={cn("h-7 rounded-full px-3 text-control font-medium text-foreground transition-colors hover:bg-secondary", FOCO_CONTORNO)}
           >
             {textos.hoy}
           </button>

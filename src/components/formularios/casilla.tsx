@@ -5,7 +5,7 @@ import { Switch as SwitchPrimitive } from "@base-ui/react/switch";
 import { CheckIcon, MinusIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { useAtributosCampo } from "@/components/formularios/campo-contexto";
-import { CASILLA, FOCO_ERROR_CAMPO } from "@/lib/estilos";
+import { CASILLA, FOCO_CONTORNO } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 /**
@@ -60,7 +60,7 @@ export function Casilla({
         required={required}
         aria-invalid={a["aria-invalid"]}
         aria-describedby={a["aria-describedby"]}
-        className={cn(CASILLA, "mt-px aria-invalid:border-destructive", FOCO_ERROR_CAMPO)}
+        className={cn(CASILLA, "mt-px aria-invalid:border-destructive")}
       >
         <CheckboxPrimitive.Indicator className="text-primary-foreground">
           {indeterminado ? <MinusIcon className="size-3" weight="bold" /> : <CheckIcon className="size-3" weight="bold" />}
@@ -114,7 +114,7 @@ export function Interruptor({
         disabled={disabled}
         aria-invalid={a["aria-invalid"]}
         aria-describedby={a["aria-describedby"]}
-        className="relative h-[22px] w-9 shrink-0 rounded-full bg-input p-[3px] transition-colors duration-(--duracion-media) ease-salida outline-none focus-visible:ring-3 focus-visible:ring-acento/55 data-checked:bg-primary aria-invalid:ring-2 aria-invalid:ring-destructive aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-solid aria-invalid:focus-visible:outline-offset-2 aria-invalid:focus-visible:outline-ring"
+        className={cn("relative h-[22px] w-9 shrink-0 rounded-full bg-input p-[3px] transition-colors duration-(--duracion-media) ease-salida outline-none data-checked:bg-primary aria-invalid:ring-2 aria-invalid:ring-destructive", FOCO_CONTORNO)}
       >
         <SwitchPrimitive.Thumb className="block size-4 rounded-full bg-white shadow-sm transition-transform duration-(--duracion-media) ease-salida data-checked:translate-x-3.5 dark:data-checked:bg-primary-foreground" />
       </SwitchPrimitive.Root>
