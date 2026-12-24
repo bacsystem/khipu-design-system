@@ -81,8 +81,38 @@ test("EntradaRangoFechas: atajos y nombres según locale, y un atajo fuera de mi
   const html = (p) => renderToStaticMarkup(h(EntradaRangoFechas, { valor: {}, onCambio() {}, ...p }));
   assert.match(html({ locale: "en" }), />Start date.*>End date.*>Today<.*>7 days<.*>30 days<.*>This month</s);
   assert.match(html({ textosAtajos: { semana: "Semana" } }), />Semana</);
-  assert.match(html({ max: "2000-01-01" }), /<button type="button" disabled=""[^>]*>Hoy</);
-  assert.doesNotMatch(html({}), /disabled=""[^>]*>Hoy</);
+});
+
+/**
+ * Pinta `EntradaRangoFechas` en otro proceso, con su zona horaria. Con `cliente`, `useSyncExternalStore` devuelve la foto del
+ * navegador (tras hidratar); sin él, la del servidor. El atajo se toca antes de cargar nada que importe `react`.
+ */
+function pintar(props, { zona = "America/Lima", cliente = false } = {}) {
+  const guion = `
+    import { createRequire } from "node:module";
+    const React = createRequire(process.cwd() + "/package.json")("react");
+    if (${cliente}) React.useSyncExternalStore = (_suscribir, foto) => foto();
+    const { renderToStaticMarkup } = await import("react-dom/server");
+    const { cargarTsx } = await import("./scripts/tests/cargar-tsx.mjs");
+    const { EntradaRangoFechas } = await cargarTsx("components/formularios/entrada-rango-fechas");
+    const html = renderToStaticMarkup(React.createElement(EntradaRangoFechas, { id: "r", valor: {}, onCambio() {}, ...${JSON.stringify(props)} }));
+    process.stdout.write(html.replace(/<svg.*?<\\/svg>/g, ""));
+  `;
+  return execFileSync(process.execPath, ["--input-type=module", "-e", guion], { cwd: ROOT, env: { ...process.env, TZ: zona }, encoding: "utf8" });
+}
+
+// Con 25 horas entre las dos zonas, el día nunca es el mismo.
+test("EntradaRangoFechas: el HTML del servidor no depende del día de su zona horaria", () => {
+  const max = new Intl.DateTimeFormat("en-CA", { timeZone: "Pacific/Pago_Pago" }).format(new Date());
+  const antes = pintar({ max }, { zona: "Pacific/Pago_Pago" });
+  assert.equal(pintar({ max }, { zona: "Pacific/Kiritimati" }), antes);
+  assert.doesNotMatch(antes, /disabled=""/);
+});
+
+test("EntradaRangoFechas: ya en el navegador, un atajo fuera de min/max queda deshabilitado y dice por qué", () => {
+  const html = (p) => pintar(p, { cliente: true });
+  assert.match(html({ max: "2000-01-01" }), /<button type="button" disabled="" title="Hoy: fuera de las fechas permitidas"[^>]*>Hoy</);
+  assert.doesNotMatch(html({}), /disabled=""|title=/);
   // Con `min` en hoy, «Hoy» vale y los atajos que empiezan antes, no.
   const desdeHoy = html({ min: hoyIso() });
   assert.match(desdeHoy, /disabled="" title="7 días: fuera de las fechas permitidas"[^>]*>7 días</);
@@ -91,7 +121,24 @@ test("EntradaRangoFechas: atajos y nombres según locale, y un atajo fuera de mi
   assert.doesNotMatch(html({ disabled: true }), /title=/);
   // Sin `pointer-events-none`: con él el `title` no se vería.
   assert.doesNotMatch(desdeHoy.match(/<button[^>]*>7 días</)[0], /pointer-events-none/);
-  assert.doesNotMatch(desdeHoy, /disabled=""[^>]*>Hoy</);
+});
+
+test("EntradaRangoFechas: el clic descarta un tramo fuera de min/max aunque el botón no esté deshabilitado", () => {
+  const cambios = [];
+  const pulsar = (props) => {
+    let arbol;
+    function Sonda() {
+      arbol = EntradaRangoFechas({ valor: {}, onCambio: (v) => cambios.push(v), ...props });
+      return arbol;
+    }
+    renderToStaticMarkup(h(Sonda));
+    for (const boton of arbol.props.children[1].props.children) boton.props.onClick();
+  };
+  pulsar({ max: "2000-01-01" });
+  pulsar({ min: "2999-01-01" });
+  assert.deepEqual(cambios, []);
+  pulsar({});
+  assert.equal(cambios.length, 4);
 });
 
 test("tipos: el calendario de una fecha compila como antes y no mezcla modos", () => {

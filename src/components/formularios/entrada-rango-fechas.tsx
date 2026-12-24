@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, useSyncExternalStore } from "react";
 import { Calendario, type TextosCalendario } from "@/components/formularios/calendario";
 import { useAtributosCampo, useCampo } from "@/components/formularios/campo-contexto";
 import { EntradaFechaBase } from "@/components/formularios/entrada-fecha";
@@ -31,6 +31,10 @@ const ATAJOS: { id: Exclude<keyof TextosAtajosRango, "fueraDeRango">; desde: (ho
   { id: "treintaDias", desde: (hoy) => sumarDias(hoy, -29) },
   { id: "esteMes", desde: (hoy) => `${hoy.slice(0, 8)}01` },
 ];
+
+// El día de hoy depende de la zona horaria de quien mira: en el servidor es `null`, para que la hidratación coincida.
+const sinSuscripcion = () => () => {};
+const sinDia = () => null;
 
 /** El calendario de rango que abre una de las dos fechas; recuerda, mientras está abierto, qué extremo se está eligiendo. */
 function CalendarioExtremo({
@@ -124,6 +128,8 @@ export function EntradaRangoFechas({
   const idioma = esLocaleFecha(locale) ? locale : "es";
   const textos = TEXTOS[idioma];
   const atajos = { ...textos.atajos, ...textosAtajos };
+  const hoy = useSyncExternalStore<string | null>(sinSuscripcion, hoyIso, sinDia);
+  const cabe = (desde: string, hasta: string) => dentroDeRango(desde, min, max) && dentroDeRango(hasta, min, max);
 
   const fecha = (extremo: "desde" | "hasta", etiqueta: string) => (
     <EntradaFechaBase
@@ -148,15 +154,18 @@ export function EntradaRangoFechas({
       </div>
       <div className="flex flex-wrap gap-1.5">
         {ATAJOS.map((p) => {
-          const hoy = hoyIso();
-          const fuera = !dentroDeRango(p.desde(hoy), min, max) || !dentroDeRango(hoy, min, max);
+          const fuera = hoy !== null && !cabe(p.desde(hoy), hoy);
           return (
             <button
               key={p.id}
               type="button"
               disabled={disabled || fuera}
               title={fuera ? `${atajos[p.id]}: ${atajos.fueraDeRango}` : undefined}
-              onClick={() => onCambio({ desde: p.desde(hoy), hasta: hoy })}
+              onClick={() => {
+                // El día se vuelve a leer: puede haber cambiado desde el último render.
+                const hasta = hoyIso();
+                if (cabe(p.desde(hasta), hasta)) onCambio({ desde: p.desde(hasta), hasta });
+              }}
               // Deshabilitado sigue recibiendo el puntero: su `title` tiene que poder verse.
               className={cn("rounded-md border border-border/60 bg-secondary/80 px-2 py-1 text-etiqueta font-medium text-muted-foreground transition-colors not-disabled:hover:bg-secondary not-disabled:hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60", FOCO)}
             >
