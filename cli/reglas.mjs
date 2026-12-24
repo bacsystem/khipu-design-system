@@ -34,6 +34,7 @@ function* clasesPorPartes(clases) {
   let partes = [];
   let actual = "";
   let corchetes = 0;
+  let parentesis = 0; // solo los de un valor de Tailwind, `-(…)`: `size-(length:--x)`
   let comilla = ""; // abierta tras `=` dentro de `[...]`: `[&[data-x='a']]`; cualquier otra comilla separa clases
   for (let i = 0; i <= clases.length; i++) {
     const c = clases[i] ?? " ";
@@ -44,11 +45,14 @@ function* clasesPorPartes(clases) {
       partes = [];
       actual = "";
       corchetes = 0;
+      parentesis = 0;
       comilla = "";
       continue;
     } else if (c === "[") corchetes++;
     else if (c === "]" && corchetes > 0) corchetes--;
-    else if (c === ":" && corchetes === 0) {
+    else if (c === "(" && (parentesis > 0 || clases[i - 1] === "-")) parentesis++;
+    else if (c === ")" && parentesis > 0) parentesis--;
+    else if (c === ":" && corchetes === 0 && parentesis === 0) {
       partes.push(actual);
       actual = "";
       continue;
