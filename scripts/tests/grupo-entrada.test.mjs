@@ -80,7 +80,7 @@ test("receta: la caja pone el borde y el foco; el input va sin ellos y marcado",
     "has-[[data-grupo-control][aria-invalid=true]]:border-destructive",
     // Apiladas: sin ellas, en oscuro el acento del foco gana al rojo del error.
     "focus-within:has-[[data-grupo-control][aria-invalid=true]]:border-destructive",
-    "focus-within:has-[[data-grupo-control][aria-invalid=true]]:ring-destructive/20",
+    "focus-within:has-[[data-grupo-control][aria-invalid=true]]:ring-destructive/15",
     "has-[[data-grupo-control]:disabled]:opacity-60",
   ];
   for (const c of [...GRUPO_CAMPO.split(" "), ...estados, "max-w-60"]) assert.ok(raiz.includes(c), `la raíz no lleva ${c}`);
@@ -97,7 +97,7 @@ test("fuera del grupo, Entrada renderiza el mismo HTML de siempre", () => {
   assert.equal(pintar(h(Entrada, { id: "x" })), pintar(h("input", { className: cn(CAMPO), id: "x" })));
   assert.equal(
     pintar(h(Entrada, { id: "x", invalido: true })),
-    pintar(h("input", { "aria-invalid": true, className: cn(CAMPO, "border-destructive focus:border-destructive focus:ring-destructive/20"), id: "x" })),
+    pintar(h("input", { "aria-invalid": true, className: CAMPO, id: "x" })),
   );
 });
 

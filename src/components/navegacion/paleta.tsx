@@ -35,11 +35,17 @@ export function Paleta({
   open,
   onOpenChange,
   placeholder = "Buscar o ejecutar…",
+  etiqueta = "Paleta de comandos",
+  textoSinResultados = "Sin resultados para «{busqueda}»",
 }: {
   comandos: ComandoPaleta[];
   open?: boolean;
   onOpenChange?: (v: boolean) => void;
   placeholder?: string;
+  /** Nombre del diálogo para el lector de pantalla. */
+  etiqueta?: string;
+  /** Se muestra cuando nada coincide; `{busqueda}` se sustituye por lo escrito. */
+  textoSinResultados?: string;
 }) {
   const router = useRouter();
   const [interno, setInterno] = useState(false);
@@ -93,7 +99,7 @@ export function Paleta({
   return (
     <Dialog open={abierto} onOpenChange={setAbierto}>
       <DialogContent className="mt-[12vh] gap-0 self-start overflow-hidden p-0 sm:max-w-lg" showCloseButton={false}>
-        <DialogTitle className="sr-only">Paleta de comandos</DialogTitle>
+        <DialogTitle className="sr-only">{etiqueta}</DialogTitle>
         <div className="flex items-center gap-2 border-b border-border/60 px-3">
           <MagnifyingGlassIcon weight="bold" className="size-4 shrink-0 text-muted-foreground/70" />
           <input
@@ -108,7 +114,7 @@ export function Paleta({
           <Kbd className="bg-muted shadow-none">Esc</Kbd>
         </div>
         <div ref={lista} role="listbox" className="max-h-80 overflow-y-auto p-1">
-          {filtrados.length === 0 ? <p className="px-3 py-6 text-center text-control text-muted-foreground">Sin resultados para «{q}»</p> : null}
+          {filtrados.length === 0 ? <p className="px-3 py-6 text-center text-control text-muted-foreground">{textoSinResultados.replace("{busqueda}", () => q)}</p> : null}
           {filtrados.map((c, i) => {
             const Icono = c.icon;
             const cabecera = c.grupo && c.grupo !== grupoActual ? c.grupo : null;
