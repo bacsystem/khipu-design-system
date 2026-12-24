@@ -1,49 +1,111 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
+import { Calendario, type TextosCalendario } from "@/components/formularios/calendario";
 import { useAtributosCampo, useCampo } from "@/components/formularios/campo-contexto";
-import { EntradaFecha } from "@/components/formularios/entrada-fecha";
-import { isoHoy, sumarDias } from "@/lib/formato";
+import { EntradaFechaBase } from "@/components/formularios/entrada-fecha";
+import { dentroDeRango, elegirExtremo, hoyIso, sumarDias, type RangoFechas } from "@/lib/calendario";
+import { esLocaleFecha, type LocaleFecha } from "@/lib/formato";
 import { FOCO } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
-export type RangoFechas = { desde?: string; hasta?: string };
+export type { RangoFechas };
 
-const PRESETS: { etiqueta: string; rango: () => RangoFechas }[] = [
-  { etiqueta: "Hoy", rango: () => ({ desde: isoHoy(), hasta: isoHoy() }) },
-  { etiqueta: "7 días", rango: () => ({ desde: sumarDias(isoHoy(), -6), hasta: isoHoy() }) },
-  { etiqueta: "30 días", rango: () => ({ desde: sumarDias(isoHoy(), -29), hasta: isoHoy() }) },
-  { etiqueta: "Este mes", rango: () => ({ desde: `${isoHoy().slice(0, 8)}01`, hasta: isoHoy() }) },
+export type TextosAtajosRango = { hoy: string; semana: string; treintaDias: string; esteMes: string };
+
+const TEXTOS: Record<LocaleFecha, { desde: string; hasta: string; atajos: TextosAtajosRango }> = {
+  es: { desde: "Fecha de inicio", hasta: "Fecha de fin", atajos: { hoy: "Hoy", semana: "7 días", treintaDias: "30 días", esteMes: "Este mes" } },
+  en: { desde: "Start date", hasta: "End date", atajos: { hoy: "Today", semana: "7 days", treintaDias: "30 days", esteMes: "This month" } },
+};
+
+const ATAJOS: { id: keyof TextosAtajosRango; desde: (hoy: string) => string }[] = [
+  { id: "hoy", desde: (hoy) => hoy },
+  { id: "semana", desde: (hoy) => sumarDias(hoy, -6) },
+  { id: "treintaDias", desde: (hoy) => sumarDias(hoy, -29) },
+  { id: "esteMes", desde: (hoy) => `${hoy.slice(0, 8)}01` },
 ];
 
+/** El calendario de rango que abre una de las dos fechas; recuerda, mientras está abierto, qué extremo se está eligiendo. */
+function CalendarioExtremo({
+  extremoInicial,
+  valor,
+  onCambio,
+  cerrar,
+  ...resto
+}: {
+  extremoInicial: "desde" | "hasta";
+  valor: RangoFechas;
+  onCambio: (v: RangoFechas) => void;
+  cerrar: () => void;
+  min?: string;
+  max?: string;
+  locale: LocaleFecha;
+  textos?: Partial<TextosCalendario>;
+}) {
+  const [extremo, setExtremo] = useState(extremoInicial);
+  return (
+    <Calendario
+      {...resto}
+      modo="rango"
+      meses={2}
+      valor={valor}
+      focoInicial={valor[extremoInicial]}
+      onElegir={(r) => {
+        // El día pulsado: `elegirEnRango` lo devuelve como `hasta` si cerró un tramo y como `desde` si empezó otro.
+        const dia = r.hasta ?? r.desde;
+        if (!dia) return;
+        const { rango, cerrar: listo } = elegirExtremo(valor, dia, extremo);
+        onCambio({ ...valor, ...rango });
+        if (listo) cerrar();
+        else setExtremo("hasta");
+      }}
+    />
+  );
+}
+
 /**
- * Rango de fechas para filtros de listados: dos `EntradaFecha` (desde/hasta, cada una acota a la otra con
- * `min`/`max`) más atajos comunes (Hoy, 7/30 días, este mes). `onCambio` recibe el rango completo en cada cambio.
- * `id` es opcional: sin él se genera uno propio con `useId()`, así que dos instancias en la misma página nunca
- * chocan (antes los dos `EntradaFecha` internos usaban ids fijos — "rango-desde"/"rango-hasta" — que se
- * duplicaban en el DOM apenas se renderizaba un segundo `EntradaRangoFechas`).
+ * Rango de fechas para filtros de listados: dos fechas (desde/hasta) que abren un mismo calendario de rango, con el tramo pintado
+ * (dos meses desde `md`), más atajos comunes (Hoy, 7/30 días, este mes). `onCambio` recibe el rango completo en cada cambio.
+ *
+ * - Desde «inicio», el primer clic cambia `desde` (si queda después de `hasta`, la vacía) y el calendario espera el fin.
+ *   Escape o un clic fuera lo cierran sin tocar `hasta`.
+ * - Desde «fin», un día igual o posterior a `desde` fija `hasta` y cierra; uno anterior pasa a ser `desde`.
+ *
+ * `id` es opcional: sin él se genera uno propio con `useId()`, así que dos instancias en la misma página nunca chocan.
  */
 export function EntradaRangoFechas({
   id,
   valor,
   onCambio,
+  min,
+  max,
+  locale = "es",
   disabled,
   invalido,
   describidoPor,
-  etiquetaDesde = "Fecha de inicio",
-  etiquetaHasta = "Fecha de fin",
+  etiquetaDesde,
+  etiquetaHasta,
+  textosAtajos,
+  textosCalendario,
   className,
 }: {
   id?: string;
   valor: RangoFechas;
   onCambio: (v: RangoFechas) => void;
+  /** Límites ISO de las dos fechas; un atajo que se salga queda deshabilitado. */
+  min?: string;
+  max?: string;
+  /** Idioma de las fechas, del calendario y de los textos por defecto (`es` por defecto). */
+  locale?: LocaleFecha;
   disabled?: boolean;
   /** Error del rango: marca las dos fechas. Dentro de un `Campo` con el mismo `id` se enlaza solo, y su etiqueta nombra el grupo. */
   invalido?: boolean;
   describidoPor?: string;
-  /** Nombres accesibles de cada fecha, para traducirlos. */
+  /** Nombres accesibles de cada fecha; por defecto, según `locale`. */
   etiquetaDesde?: string;
   etiquetaHasta?: string;
+  textosAtajos?: Partial<TextosAtajosRango>;
+  textosCalendario?: Partial<TextosCalendario>;
   className?: string;
 }) {
   const a = useAtributosCampo({ id, invalido, describidoPor });
@@ -52,23 +114,41 @@ export function EntradaRangoFechas({
   const idEtiqueta = campo !== null && id === campo.id ? `${id}-etiqueta` : undefined;
   const autoId = useId();
   const baseId = id ?? autoId;
+  const idioma = esLocaleFecha(locale) ? locale : "es";
+  const textos = TEXTOS[idioma];
+  const atajos = { ...textos.atajos, ...textosAtajos };
+
+  const fecha = (extremo: "desde" | "hasta", etiqueta: string) => (
+    <EntradaFechaBase
+      id={`${baseId}-${extremo}`}
+      etiqueta={etiqueta}
+      valor={valor[extremo]}
+      locale={idioma}
+      disabled={disabled}
+      invalido={a.invalido}
+      describidoPor={a["aria-describedby"]}
+      className="w-40"
+      contenido={(cerrar) => <CalendarioExtremo extremoInicial={extremo} valor={valor} onCambio={onCambio} cerrar={cerrar} min={min} max={max} locale={idioma} textos={textosCalendario} />}
+    />
+  );
+
   return (
     <div id={idEtiqueta ? id : undefined} role={idEtiqueta ? "group" : undefined} aria-labelledby={idEtiqueta} className={cn("grid gap-2", className)}>
       <div className="flex flex-wrap items-center gap-2">
-        <EntradaFecha id={`${baseId}-desde`} etiqueta={etiquetaDesde} valor={valor.desde} max={valor.hasta} disabled={disabled} invalido={a.invalido} describidoPor={a["aria-describedby"]} onCambio={(iso) => onCambio({ ...valor, desde: iso })} className="w-40" />
+        {fecha("desde", etiquetaDesde ?? textos.desde)}
         <span className="text-control text-muted-foreground">–</span>
-        <EntradaFecha id={`${baseId}-hasta`} etiqueta={etiquetaHasta} valor={valor.hasta} min={valor.desde} disabled={disabled} invalido={a.invalido} describidoPor={a["aria-describedby"]} onCambio={(iso) => onCambio({ ...valor, hasta: iso })} className="w-40" />
+        {fecha("hasta", etiquetaHasta ?? textos.hasta)}
       </div>
       <div className="flex flex-wrap gap-1.5">
-        {PRESETS.map((p) => (
+        {ATAJOS.map((p) => (
           <button
-            key={p.etiqueta}
+            key={p.id}
             type="button"
-            disabled={disabled}
-            onClick={() => onCambio(p.rango())}
+            disabled={disabled || !dentroDeRango(p.desde(hoyIso()), min, max) || !dentroDeRango(hoyIso(), min, max)}
+            onClick={() => onCambio({ desde: p.desde(hoyIso()), hasta: hoyIso() })}
             className={cn("rounded-md border border-border/60 bg-secondary/80 px-2 py-1 text-etiqueta font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-60", FOCO)}
           >
-            {p.etiqueta}
+            {atajos[p.id]}
           </button>
         ))}
       </div>
