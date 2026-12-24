@@ -77,8 +77,10 @@ khipu-ds verificar --baseline ds-baseline.json --mover src/viejo.tsx src/nuevo.t
 La alternativa a copiar archivos: depender del design system y recibir sus cambios subiendo de versión. No está publicado en npm (`"private": true`, a propósito: publicar lo decide el dueño del repo), así que se instala **desde GitHub, fijado a un tag**:
 
 ```bash
-npm install github:bacsystem/khipu-design-system#v0.5.0
+npm install github:bacsystem/khipu-design-system#vX.Y.Z   # el tag de la última versión
 ```
+
+Cambia `vX.Y.Z` por el tag más reciente de [Releases](https://github.com/bacsystem/khipu-design-system/releases).
 
 npm clona el tag, instala sus devDependencies y corre `prepare`, que compila el paquete (`scripts/build-paquete.mjs` → `dist/`). Requisitos del proyecto consumidor: **Next.js 15.5+ o 16, React 19, Tailwind v4** y los peers `@base-ui/react` y `next-themes` (peerDependencies, no dependencias: una segunda copia de base-ui o de next-themes rompería sus contextos); `lucide-react` ya no es peer desde 0.6.0 (el paquete no lo importa; las props de icono aceptan cualquier componente, también los de Lucide si ya los usas). `motion` y `@phosphor-icons/react` sí vienen como dependencias del paquete. No hace falta `transpilePackages`: el paquete trae ESM ya compilado y `.d.ts`. **pnpm 10 o posterior:** bloquea los scripts de ciclo de vida de las dependencias, también las de git, así que `prepare` no corre y faltarían `dist/` y `registry/registry.json`; apruébalo (`pnpm approve-builds`, o `onlyBuiltDependencies: ["khipu-design-system"]` en `pnpm-workspace.yaml`). Con pnpm 9 y npm corre solo.
 
