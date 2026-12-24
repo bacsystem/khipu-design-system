@@ -30,6 +30,9 @@ test("el área del enlace cubre la tarjeta y el foco se ve alrededor de ella", (
 test("los controles de `accion` y de `children` quedan fuera del enlace y por encima de su área", () => {
   const marcado = pintar({ accion: h("button", { type: "button" }, "Archivar"), children: h("input", { type: "checkbox" }) });
   assert.match(marcado, /<\/a><\/h3>/);
+  const enlaces = [...marcado.matchAll(/<a [^>]*>(.*?)<\/a>/g)];
+  assert.equal(enlaces.length, 1);
+  assert.doesNotMatch(enlaces[0][1], /<(button|input|a[ >])/);
   for (const patron of [/<div class="([^"]*)"><input/, /<div class="([^"]*)"><button/]) {
     const caja = clases(marcado, patron);
     for (const sufijo of ["relative", "z-10"]) assert.ok(caja.some((c) => c.startsWith("[&_:is(a,button,input,") && c.endsWith(`]:${sufijo}`)), `${patron} ${sufijo}`);
