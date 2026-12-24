@@ -23,11 +23,11 @@ export type MasBarraInferior = { etiqueta: string; contenido: ReactNode };
 // Todas las entradas son un objetivo táctil de ≥ 44 px (min-h-12 = 48 px) y ocupan el mismo ancho.
 const ENTRADA = "flex min-h-12 w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-etiqueta";
 
-function Entrada({ item, pathname }: { item: ItemNav; pathname: string }) {
+function Entrada({ item, pathname, etiquetaProximamente }: { item: ItemNav; pathname: string; etiquetaProximamente: string }) {
   const Icono = item.icon;
   if (!item.href) {
     return (
-      <span aria-disabled="true" title={item.title ?? `${item.label}: próximamente`} className={cn(ENTRADA, "cursor-not-allowed text-muted-foreground/60")}>
+      <span aria-disabled="true" title={item.title ?? etiquetaProximamente.replace("{item}", () => item.label)} className={cn(ENTRADA, "cursor-not-allowed text-muted-foreground/60")}>
         <Icono weight={PESO_ICONO} aria-hidden className="size-5 shrink-0" />
         <span className="max-w-full truncate">{item.label}</span>
       </span>
@@ -61,6 +61,7 @@ function Entrada({ item, pathname }: { item: ItemNav; pathname: string }) {
  *   (`sticky`) al final de la columna, así que ni ella ni la acción tapan el final del contenido. Respeta la zona segura (`env(safe-area-inset-bottom)`; la
  *   página necesita `viewport-fit=cover` para que valga algo).
  * - `etiqueta`: nombre accesible de la `<nav>` (por defecto «Navegación principal»).
+ * - `etiquetaProximamente`: tooltip de una entrada sin `href` (por defecto «{item}: próximamente»).
  *
  * Usa `usePathname`: con `cacheComponents` (Next 16) va dentro de `<Suspense>`, como `SidebarNav` y `TopBar`.
  */
@@ -70,6 +71,7 @@ export function BarraInferior({
   accion,
   etiqueta = "Navegación principal",
   etiquetaCajon,
+  etiquetaProximamente = "{item}: próximamente",
 }: {
   items: ItemNav[];
   mas?: MasBarraInferior;
@@ -77,6 +79,8 @@ export function BarraInferior({
   etiqueta?: string;
   /** Nombre accesible del cajón de «Más» (por defecto, el texto de la entrada). */
   etiquetaCajon?: string;
+  /** Tooltip de una entrada sin `href`; `{item}` es su etiqueta. El `title` de la entrada manda sobre él. */
+  etiquetaProximamente?: string;
 }) {
   const pathname = usePathname();
   const Accion = accion?.icono;
@@ -99,7 +103,7 @@ export function BarraInferior({
           <ul className="flex items-stretch gap-1 px-2 py-1">
             {items.slice(0, MAX_ITEMS_BARRA_INFERIOR).map((item) => (
               <li key={item.href ?? item.label} className="flex min-w-0 flex-1">
-                <Entrada item={item} pathname={pathname} />
+                <Entrada item={item} pathname={pathname} etiquetaProximamente={etiquetaProximamente} />
               </li>
             ))}
             {mas ? (

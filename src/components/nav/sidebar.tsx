@@ -30,7 +30,7 @@ export function SidebarContent({
   grupos: GrupoNav[];
   /** Nombre accesible del menú (`aria-label` de su `nav`). */
   etiquetaMenu?: string;
-  /** Textos del botón de los grupos colapsables (`SidebarNav textos`). */
+  /** Textos de los grupos colapsables y de los ítems sin `href` (`SidebarNav textos`). */
   textosNav?: Partial<TextosSidebarNav>;
   /** Grupos colapsables en acordeón: uno abierto a la vez (`SidebarNav acordeon`). */
   acordeonNav?: boolean;
