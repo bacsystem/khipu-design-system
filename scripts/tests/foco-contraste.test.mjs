@@ -102,10 +102,12 @@ test("FOCO_INVERTIDO es el contorno hacia dentro en `--background`, lo usan las 
 // Pendiente de la parte de `formularios/` de #270 (otro PR). Al entrar, este caso falla y hay que vaciar la lista.
 const SOMBRAS_PENDIENTES = ["src/components/formularios/calendario.tsx"];
 
-test("ningún foco de teclado es una sombra `ring-acento` (desaparece en modo de colores forzados)", () => {
-  // El halo de un campo (`ring-acento/55` y `/25`) acompaña al cambio de borde de `FOCO_CAMPO`; no es esta sombra.
+// Un `ring-<color>` en el foco, salvo los halos de campo (`/55`, `/25` y `/15`), que acompañan al cambio de borde de `FOCO_CAMPO` y `ERROR_CAMPO`.
+const SOMBRA_DE_FOCO = /focus(?:-visible|-within)?:ring-(?!inset|offset)(?:[a-z][\w-]*|\[[^\]]*\]|\([^)]*\))(?![\w-])(?!\/(?:55|25|15)(?!\d))/;
+
+test("ningún foco es una sombra `ring-<color>` (desaparece en modo de colores forzados)", () => {
   const conSombra = archivos(join(RAIZ, "src"))
-    .filter((a) => /focus-visible:ring-acento(?!\/(?:55|25)(?!\d))/.test(readFileSync(a, "utf8")))
+    .filter((a) => SOMBRA_DE_FOCO.test(readFileSync(a, "utf8")))
     .map((a) => a.slice(RAIZ.length));
   assert.deepEqual(conSombra, SOMBRAS_PENDIENTES);
 });
