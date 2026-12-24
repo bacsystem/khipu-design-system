@@ -105,7 +105,22 @@ test("FOCO_INVERTIDO es el contorno hacia dentro en `--background`, lo usan las 
 const SOMBRAS_PENDIENTES = ["src/components/formularios/calendario.tsx"];
 
 // Un `ring-<color>` en el foco, salvo los halos de campo (`/55`, `/25` y `/15`), que acompañan al cambio de borde de `FOCO_CAMPO` y `ERROR_CAMPO`.
-const SOMBRA_DE_FOCO = /focus(?:-visible|-within)?:(?:[\w-]+:)*ring-(?!inset|offset)(?:[a-z][\w-]*|\[[^\]]*\]|\([^)]*\))(?![\w-])(?!\/(?:55|25|15)(?!\d))/;
+// Entre `focus*:` y `ring-` puede haber variantes, también arbitrarias con `:` o corchetes anidados (`has-[input:invalid]:`).
+const VARIANTE = String.raw`(?:[^\s"'\x60:\[\]]|\[(?:[^\[\]\s"\x60]|\[[^\[\]\s"\x60]*\])*\])+:`;
+const SOMBRA_DE_FOCO = new RegExp(String.raw`focus(?:-visible|-within)?:(?:${VARIANTE})*ring-(?!inset|offset)(?:[a-z][\w-]*|\[[^\]]*\]|\([^)]*\))(?![\w-])(?!\/(?:55|25|15)(?!\d))`);
+
+test("el guardián ve el color del anillo tras cualquier cadena de variantes y solo exime los halos", () => {
+  for (const clase of [
+    "focus-visible:dark:ring-primary",
+    "focus-visible:aria-[invalid=true]:ring-destructive",
+    "focus-visible:has-[input:invalid]:ring-destructive",
+    "focus-visible:data-[state=open]:ring-primary",
+    "focus-within:has-[[data-grupo-control][aria-invalid=true]]:ring-destructive",
+  ]) {
+    assert.match(clase, SOMBRA_DE_FOCO);
+    assert.doesNotMatch(`${clase}/15`, SOMBRA_DE_FOCO);
+  }
+});
 
 test("ningún foco es una sombra `ring-<color>` (desaparece en modo de colores forzados)", () => {
   const conSombra = archivos(join(RAIZ, "src"))
