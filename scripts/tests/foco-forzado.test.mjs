@@ -75,12 +75,11 @@ test("`ui/Input` y los ítems de `Menu` usan las recetas", () => {
   assert.match(leer("src/components/ui/menu.tsx"), /const ITEM =\s*`\$\{OPCION_FORZADA\} /);
 });
 
-// Pendientes de `formularios/` y `nav/` (#273, otros PRs).
+// Pendientes de `formularios/` (#273, otro PR).
 const OPCIONES_PENDIENTES = [
   "src/components/formularios/autocomplete.tsx",
   "src/components/formularios/combobox.tsx",
   "src/components/formularios/entrada-hora.tsx",
-  "src/components/nav/selector-contexto.tsx",
 ];
 
 // Aplicada de verdad: interpolada en una clase, como argumento de `cn` o escrita a mano. Un import o un comentario no cuentan.
