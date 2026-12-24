@@ -93,9 +93,20 @@ test("la guarda de opciones no da por aplicada la receta por un import o un come
 });
 
 test("toda opción resaltada con fondo (`data-highlighted:bg-*`) lleva también el contorno forzado", () => {
-  // `ui/select.tsx` no lo necesita: sus opciones llevan `outline-hidden`, que en colores forzados ya se pinta.
   const malos = componentes
-    .filter(({ archivo, fuente }) => archivo !== "src/components/ui/select.tsx" && /data-highlighted:bg-/.test(fuente) && !aplicaOpcionForzada(fuente))
+    .filter(({ fuente }) => /data-highlighted:bg-/.test(fuente) && !aplicaOpcionForzada(fuente))
     .map((c) => c.archivo);
   assert.deepEqual(malos, OPCIONES_PENDIENTES);
+});
+
+// #287: las opciones de `Select` se resaltan con `focus:bg-*`, así que la guarda de arriba no las ve. `outline-hidden` pinta en colores forzados
+// un contorno en todas: solo la resaltada (`data-highlighted`) puede llevarlo.
+test("en colores forzados solo la opción resaltada de `Select` lleva contorno", () => {
+  const select = componentes.find((c) => c.archivo === "src/components/ui/select.tsx").fuente;
+  const item = select.match(/data-slot="select-item"\s+className=\{cn\(\s+`([^`]*)`/)?.[1] ?? "";
+  const lista = clases(item);
+  assert.ok(lista.includes("${OPCION_FORZADA}"), "la resaltada no lleva OPCION_FORZADA");
+  assert.ok(lista.includes("outline-none"), item);
+  // Ni `outline-hidden` ni un contorno sin condicionar a `data-highlighted`.
+  assert.deepEqual(lista.filter((c) => /(^|:)outline-(hidden|solid|\d)/.test(c) && !c.includes("data-highlighted:")), []);
 });
