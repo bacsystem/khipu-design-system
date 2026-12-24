@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { cargarTsx } from "./cargar-tsx.mjs";
 
 // #170: `Casilla` y la columna de selección de `TablaDatos` dibujan la misma caja.
-const { CASILLA } = await cargarTsx("lib/estilos");
+const { CASILLA, FOCO_ERROR_CAMPO } = await cargarTsx("lib/estilos");
 const { Casilla } = await cargarTsx("components/formularios/casilla");
 const { TablaDatos } = await cargarTsx("components/datos/tabla-datos");
 
@@ -33,8 +33,8 @@ test("la columna de selección usa la receta tal cual", () => {
   for (const caja of de) assert.deepEqual(clases(caja), CASILLA.split(" ").sort());
 });
 
-test("Casilla usa la receta más su margen y su borde de error, en cualquier estado", () => {
-  const esperadas = [...CASILLA.split(" "), "mt-px", "aria-invalid:border-destructive"].sort();
+test("Casilla usa la receta más su margen, su borde de error y el foco con error, en cualquier estado", () => {
+  const esperadas = [...CASILLA.split(" "), "mt-px", "aria-invalid:border-destructive", ...FOCO_ERROR_CAMPO.split(" ")].sort();
   for (const p of [{}, { checked: true }, { indeterminado: true }, { disabled: true }, { invalido: true }]) {
     assert.deepEqual(clases(cajas(casilla(p))[0]), esperadas, JSON.stringify(p));
   }

@@ -66,7 +66,8 @@ export function GrupoOpciones<T extends string>({
             disabled={o.disabled}
             className={cn(
               "mt-px flex size-[18px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-input bg-card transition-colors duration-(--duracion-rapida) ease-salida outline-none focus-visible:ring-3 focus-visible:ring-acento/55 data-checked:border-primary data-checked:bg-primary",
-              a.invalido && "border-destructive",
+              // El contorno de `FOCO_ERROR_CAMPO`, sin su `aria-invalid:`: la marca la lleva el grupo, no cada radio (ARIA no la admite en ellos).
+              a.invalido && "border-destructive focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring",
             )}
           >
             <Radio.Indicator className="size-[7px] rounded-full bg-primary-foreground" />

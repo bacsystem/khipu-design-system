@@ -5,7 +5,8 @@ import { Slider as SliderPrimitive } from "@base-ui/react/slider";
 import { useAtributosCampo, useCampo } from "@/components/formularios/campo-contexto";
 import { cn } from "@/lib/utils";
 
-const PULGAR = "block size-[18px] rounded-full bg-white shadow-[0_0_0_1.5px_var(--primary),0_2px_6px_rgba(0,0,0,0.15)] outline-none transition-transform duration-(--duracion-rapida) ease-salida focus-visible:ring-4 focus-visible:ring-acento/55 data-dragging:scale-110";
+// El foco lo recibe el `<input>` oculto de dentro de la manija: el contorno va con `has-`, en `--ring` opaco (3:1).
+const PULGAR = "block size-[18px] rounded-full bg-white shadow-[0_0_0_1.5px_var(--primary),0_2px_6px_rgba(0,0,0,0.15)] outline-none transition-transform duration-(--duracion-rapida) ease-salida has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring data-dragging:scale-110";
 
 /** Sin `Campo` que lo nombre, la `etiqueta` es obligatoria: el tipo pide una de las dos vías (`etiqueta`, o el `id` del `Campo`). */
 type NombreDeslizador =
