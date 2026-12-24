@@ -58,7 +58,7 @@ Fuente de verdad de tokens: `portal/src/app/globals.css`. Recetas de clases: `po
 
 - **Precisión funcional.** Bordes de 1 px, rellenos tenues, nada decorativo. Cada línea, pill o borde tiene una función operativa.
 - **Densidad legible.** RUCs de 11 dígitos, series `F001-00000126`, montos PEN/USD, hashes y UUIDs conviven en tablas sin ruido: monospace y `tabular-nums` para todo lo numérico/identificador.
-- **Estados táctiles.** Hover y foco visibles pero sutiles (`hover:bg-muted`, `focus-visible:ring-3 ring-ring/30`). Sin sombras pesadas; profundidad por capas y bordes.
+- **Estados táctiles.** Hover y foco visibles pero sutiles (`hover:bg-muted`; foco de teclado `FOCO`, un contorno de 2 px de `--ring` separado 2 px; los campos marcan el foco con el borde y el anillo de acento, `FOCO_CAMPO`). Sin sombras pesadas; profundidad por capas y bordes.
 - **Honestidad con el backend.** Lo que la API aún no soporta se muestra **deshabilitado con `title="…: próximamente"`**, nunca como funcionalidad fingida (ver §14).
 - **Español peruano.** Textos en español; fechas en zona `America/Lima`; "Set" para septiembre.
 
@@ -555,7 +555,7 @@ Para un aviso corto que pide una decisión (la sesión está por finalizar, la s
 - **Apariencia**: «Apariencia…» en el menú de usuario abre `PanelApariencia` (paleta, tono oscuro, tipografía, diseño). Ver «Apariencia» en §20.
 - **Iconos**: Phosphor; semánticos en duotono, funcionales en bold, nunca con fondo. Ver «Iconos» en §20.
 - **Fechas**: `formatearFecha("2026-09-15") → "15 Set 2026"`; `formatearFechaHora(iso) → "15 Set 2026, 10:32"` en zona Lima (`lib/formato.ts`). Con `locale: "en"`: «Sep 15, 2026» y «Sep 15, 2026, 10:32»; la zona sigue siendo Lima en los dos idiomas. **Montos**: `S/ 2,000.00` / `$ 5.00` (`formatearMonto`). **Correlativos**: 8 dígitos con ceros (`F001-00000126`).
-- **Accesibilidad**: todo disparador de menú/diálogo con `aria-label`; controles segmentados como `radiogroup`; `sr-only` para etiquetas de iconos; foco visible con `ring-ring`.
+- **Accesibilidad**: todo disparador de menú/diálogo con `aria-label`; controles segmentados como `radiogroup`; `sr-only` para etiquetas de iconos; foco visible con `FOCO` (contorno de `--ring` entero, 3:1 sobre toda superficie; ver §4 «Foco»).
 
 ---
 

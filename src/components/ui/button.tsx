@@ -15,7 +15,7 @@ const buttonVariants = cva(
         ghost:
           "not-disabled:hover:bg-muted not-disabled:hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:not-disabled:hover:bg-muted/50",
         destructive:
-          "bg-destructive-suave text-destructive-texto not-disabled:hover:bg-[color-mix(in_oklch,var(--destructive-suave),var(--destructive)_12%)] focus-visible:ring-destructive/40",
+          "bg-destructive-suave text-destructive-texto not-disabled:hover:bg-[color-mix(in_oklch,var(--destructive-suave),var(--destructive)_12%)]",
         // Acción secundaria con presencia: relleno tintado (`accent`) y texto de acento. Entre `ghost`/`outline` y `default`.
         suave:
           "bg-accent text-accent-foreground not-disabled:hover:bg-[color-mix(in_oklch,var(--accent),var(--accent-foreground)_8%)] aria-expanded:bg-accent aria-expanded:text-accent-foreground",

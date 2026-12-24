@@ -39,7 +39,7 @@ function archivos(dir) {
 function focosDeRing() {
   const usos = [];
   for (const archivo of archivos(join(RAIZ, "src"))) {
-    for (const m of readFileSync(archivo, "utf8").matchAll(/focus-visible:(?:[\w-]+:)*(?:ring|outline)-ring(?:\/(\d+))?(?![\w-])/g)) {
+    for (const m of readFileSync(archivo, "utf8").matchAll(/(?:focus-visible|has-\[[^\]\s]*focus-visible\]):(?:[\w-]+:)*(?:ring|outline)-ring(?:\/(\d+))?(?![\w-])/g)) {
       usos.push({ archivo: archivo.slice(RAIZ.length), clase: m[0], alfa: m[1] === undefined ? 1 : Number(m[1]) / 100 });
     }
   }
@@ -71,4 +71,20 @@ test("las recetas de foco son contornos de `--ring` entero, con o sin separació
 test("ningún foco vuelve a ser una sombra `ring-ring` (desaparece en modo de colores forzados)", () => {
   const sombras = focosDeRing().filter((u) => /(?:^|:)ring-ring/.test(u.clase.replace(/^focus-visible:/, "")));
   assert.deepEqual(sombras.map((u) => `${u.archivo}: ${u.clase}`), []);
+});
+
+test("no quedan modificadores de la sombra de foco que ya no hacen nada (`ring-offset-*`, `ring-inset`, `ring-destructive` sin `aria-invalid`)", () => {
+  const muertos = [];
+  for (const archivo of archivos(join(RAIZ, "src"))) {
+    for (const m of readFileSync(archivo, "utf8").matchAll(/(?<![\w:-])(?:[\w\[\]=&_-]+:)*focus-visible:(?:ring-offset-[\w-]+|ring-inset|ring-destructive(?:\/\d+)?)(?![\w-])/g)) {
+      if (!m[0].includes("aria-invalid:")) muertos.push(`${archivo.slice(RAIZ.length)}: ${m[0]}`);
+    }
+  }
+  assert.deepEqual(muertos, []);
+});
+
+test("el botón de acción de `GrupoEntrada` lleva el foco hacia dentro: con la separación de `FOCO` montaría el contorno sobre el borde de la caja", async () => {
+  const fuente = readFileSync(join(RAIZ, "src/components/formularios/grupo-entrada.tsx"), "utf8");
+  const accion = fuente.match(/const ACCION =\s*"([^"]*)"/)?.[1] ?? "";
+  assert.ok(accion.split(" ").includes("[&_[data-slot=button]]:focus-visible:-outline-offset-2"), accion);
 });
