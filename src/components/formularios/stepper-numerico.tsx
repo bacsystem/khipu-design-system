@@ -2,6 +2,7 @@
 
 import { MinusIcon, PlusIcon } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
+import { useAtributosCampo } from "@/components/formularios/campo-contexto";
 import { acotarDecimales, admiteNegativos, ajustarDecimal, cambioAlSalir, enfocaAlPulsar, esNormalizacionDelTexto, interpretarEntrada, moverValor, pasoConModificadores, textoConDecimales, valorFinito } from "@/lib/decimal";
 import { cn } from "@/lib/utils";
 
@@ -31,6 +32,8 @@ export function StepperNumerico({
   variante = "campo",
   etiquetaDisminuir = "Disminuir",
   etiquetaAumentar = "Aumentar",
+  invalido,
+  describidoPor,
   className,
 }: {
   id?: string;
@@ -50,8 +53,12 @@ export function StepperNumerico({
   /** Nombres de los botones − y + para el lector de pantalla, para traducirlos (por defecto «Disminuir» y «Aumentar»). */
   etiquetaDisminuir?: string;
   etiquetaAumentar?: string;
+  /** Marca el campo con error y lo une a su mensaje; dentro de un `Campo` con el mismo `id` se enlazan solos. */
+  invalido?: boolean;
+  describidoPor?: string;
   className?: string;
 }) {
+  const a = useAtributosCampo({ id, invalido, describidoPor });
   const t = TAMANOS[variante];
   const dec = acotarDecimales(decimales, 10);
   const sumando = typeof paso === "number" && Number.isFinite(paso) && paso > 0 ? paso : 1;
@@ -89,7 +96,7 @@ export function StepperNumerico({
   };
 
   return (
-    <div className={cn("inline-flex w-fit items-stretch overflow-hidden rounded-full border border-input bg-card focus-within:border-acento-texto focus-within:ring-3 focus-within:ring-acento/55 dark:focus-within:border-acento dark:focus-within:ring-acento/25", t.grupo, className)}>
+    <div className={cn("inline-flex w-fit items-stretch overflow-hidden rounded-full border border-input bg-card focus-within:border-acento-texto focus-within:ring-3 focus-within:ring-acento/55 dark:focus-within:border-acento dark:focus-within:ring-acento/25", "has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/15 dark:focus-within:has-aria-invalid:border-destructive dark:focus-within:has-aria-invalid:ring-destructive/15 has-[[aria-invalid=true]:focus-visible]:outline-2 has-[[aria-invalid=true]:focus-visible]:outline-solid has-[[aria-invalid=true]:focus-visible]:outline-offset-2 has-[[aria-invalid=true]:focus-visible]:outline-ring", t.grupo, className)}>
       <button
         type="button"
         aria-label={etiquetaDisminuir}
@@ -113,6 +120,8 @@ export function StepperNumerico({
         id={id}
         type="text"
         role="spinbutton"
+        aria-invalid={a["aria-invalid"]}
+        aria-describedby={a["aria-describedby"]}
         inputMode={dec === 0 ? "numeric" : "decimal"}
         autoComplete="off"
         aria-valuenow={actual === null ? undefined : ajustarDecimal(actual, dec)}

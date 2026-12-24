@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { useAtributosCampo, useCampo } from "@/components/formularios/campo-contexto";
 import { EntradaFecha } from "@/components/formularios/entrada-fecha";
 import { isoHoy, sumarDias } from "@/lib/formato";
 import { cn } from "@/lib/utils";
@@ -26,22 +27,31 @@ export function EntradaRangoFechas({
   valor,
   onCambio,
   disabled,
+  invalido,
+  describidoPor,
   className,
 }: {
   id?: string;
   valor: RangoFechas;
   onCambio: (v: RangoFechas) => void;
   disabled?: boolean;
+  /** Error del rango: marca las dos fechas. Dentro de un `Campo` con el mismo `id` se enlaza solo, y su etiqueta nombra el grupo. */
+  invalido?: boolean;
+  describidoPor?: string;
   className?: string;
 }) {
+  const a = useAtributosCampo({ id, invalido, describidoPor });
+  const campo = useCampo();
+  // La etiqueta de `Campo` no puede apuntar a este control: lo nombra por `aria-labelledby`.
+  const idEtiqueta = campo !== null && id === campo.id ? `${id}-etiqueta` : undefined;
   const autoId = useId();
   const baseId = id ?? autoId;
   return (
-    <div className={cn("grid gap-2", className)}>
+    <div id={idEtiqueta ? id : undefined} role={idEtiqueta ? "group" : undefined} aria-labelledby={idEtiqueta} className={cn("grid gap-2", className)}>
       <div className="flex flex-wrap items-center gap-2">
-        <EntradaFecha id={`${baseId}-desde`} valor={valor.desde} max={valor.hasta} disabled={disabled} onCambio={(iso) => onCambio({ ...valor, desde: iso })} className="w-40" />
+        <EntradaFecha id={`${baseId}-desde`} valor={valor.desde} max={valor.hasta} disabled={disabled} invalido={a.invalido} describidoPor={a["aria-describedby"]} onCambio={(iso) => onCambio({ ...valor, desde: iso })} className="w-40" />
         <span className="text-control text-muted-foreground">–</span>
-        <EntradaFecha id={`${baseId}-hasta`} valor={valor.hasta} min={valor.desde} disabled={disabled} onCambio={(iso) => onCambio({ ...valor, hasta: iso })} className="w-40" />
+        <EntradaFecha id={`${baseId}-hasta`} valor={valor.hasta} min={valor.desde} disabled={disabled} invalido={a.invalido} describidoPor={a["aria-describedby"]} onCambio={(iso) => onCambio({ ...valor, hasta: iso })} className="w-40" />
       </div>
       <div className="flex flex-wrap gap-1.5">
         {PRESETS.map((p) => (
