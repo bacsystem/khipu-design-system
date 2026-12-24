@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { dentroDeRango, nombreMes, semanasDelMes, sumarDias, sumarMeses } from "../../src/lib/calendario.ts";
+import { acotarFecha, dentroDeRango, nombreMes, semanasDelMes, sumarDias, sumarMeses } from "../../src/lib/calendario.ts";
 import { cargarTsx } from "./cargar-tsx.mjs";
 
 const { Calendario } = await cargarTsx("components/formularios/calendario");
@@ -118,3 +118,55 @@ for (const [tecla, destino, mes, shiftKey] of [
     assert.equal(dia(arbol, destino).props.tabIndex, 0);
   });
 }
+
+test("acotarFecha lleva al límite lo que cae fuera y deja lo de dentro", () => {
+  assert.equal(acotarFecha("2026-09-21", "2026-09-10", "2026-09-20"), "2026-09-20");
+  assert.equal(acotarFecha("2026-08-31", "2026-09-10", "2026-09-20"), "2026-09-10");
+  assert.equal(acotarFecha("2026-09-15", "2026-09-10", "2026-09-20"), "2026-09-15");
+  assert.equal(acotarFecha("2027-01-01"), "2027-01-01");
+});
+
+// #182: el mes mostrado sale del día del foco; si la tecla llevaba a un día deshabilitado, el mes cambiaba y el foco no.
+const pulsar = (key, desde, props, shiftKey = false) =>
+  tras((a) => grilla(a).props.onKeyDown({ key, shiftKey, target: { dataset: { iso: desde } }, preventDefault() {} }), props);
+
+for (const [tecla, shiftKey, limite, props] of [
+  ["ArrowRight", false, "2026-09-30", { max: "2026-09-30" }],
+  ["ArrowDown", false, "2026-09-30", { max: "2026-09-30" }],
+  ["End", false, "2026-09-30", { max: "2026-09-30" }],
+  ["PageDown", false, "2026-09-30", { max: "2026-09-30" }],
+  ["PageDown", true, "2026-09-30", { max: "2026-09-30" }],
+  ["ArrowLeft", false, "2026-09-01", { min: "2026-09-01" }],
+  ["ArrowUp", false, "2026-09-01", { min: "2026-09-01" }],
+  ["Home", false, "2026-09-01", { min: "2026-09-01" }],
+  ["PageUp", false, "2026-09-01", { min: "2026-09-01" }],
+  ["PageUp", true, "2026-09-01", { min: "2026-09-01" }],
+]) {
+  test(`Calendario: ${shiftKey ? "Shift+" : ""}${tecla} en el límite deja el mes y el foco donde están`, () => {
+    const arbol = pulsar(tecla, limite, { valor: limite, ...props }, shiftKey);
+    assert.equal(grilla(arbol).props["aria-label"], "Setiembre 2026");
+    assert.equal(dia(arbol, limite).props.tabIndex, 0);
+  });
+}
+
+test("Calendario: una tecla que se pasa del límite llega al último día habilitado", () => {
+  const arbol = pulsar("PageDown", "2026-09-15", { max: "2026-10-05" });
+  assert.equal(grilla(arbol).props["aria-label"], "Octubre 2026");
+  assert.equal(dia(arbol, "2026-10-05").props.tabIndex, 0);
+  assert.equal(dia(arbol, "2026-10-05").props.disabled, false);
+  const atras = pulsar("ArrowUp", "2026-09-15", { min: "2026-09-10" });
+  assert.equal(dia(atras, "2026-09-10").props.tabIndex, 0);
+});
+
+// El límite con el foco puede ser una celda del mes vecino: volver a él no puede llevarse la vista a su mes.
+test("Calendario: en un límite que es del mes vecino, la tecla no cambia de mes", () => {
+  const arbol = pulsar("ArrowRight", "2026-10-02", { max: "2026-10-02" });
+  assert.equal(grilla(arbol).props["aria-label"], "Setiembre 2026");
+});
+
+// Sin límites también: si la tecla lleva al mismo día que ya tiene el foco, la vista no salta a su mes (como en la grilla WAI-ARIA).
+test("Calendario: Inicio y Fin sobre el mismo día, aunque sea del mes vecino, no cambian el mes mostrado", () => {
+  for (const [tecla, iso] of [["Home", "2026-10-05"], ["End", "2026-10-04"]]) {
+    assert.equal(grilla(pulsar(tecla, iso, {})).props["aria-label"], "Setiembre 2026", tecla);
+  }
+});

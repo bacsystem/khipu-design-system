@@ -141,23 +141,36 @@ export function SelectorTipografia({ className, grande, etiqueta = "Tipografía"
   );
 }
 
+/** Rótulos de `SelectorApariencia` y nombre accesible de cada grupo (las mismas claves que en `PanelApariencia`). */
+export type TextosSelectorApariencia = Record<"paleta" | "tonoOscuro" | "tipografia" | "paletaColor" | "tonoModoOscuro" | "tipografiaFuente", string>;
+
+export const TEXTOS_SELECTOR_APARIENCIA_ES: TextosSelectorApariencia = {
+  paleta: "Paleta",
+  tonoOscuro: "Tono oscuro",
+  tipografia: "Tipografía",
+  paletaColor: "Paleta de color",
+  tonoModoOscuro: "Tono del modo oscuro",
+  tipografiaFuente: "Tipografía",
+};
+
 /** Paleta, tono oscuro y tipografía con su rótulo. Va en el menú de usuario bajo el tema. */
-export function SelectorApariencia({ className }: { className?: string }) {
+export function SelectorApariencia({ className, textos: textosParciales }: { className?: string; textos?: Partial<TextosSelectorApariencia> }) {
+  const textos = { ...TEXTOS_SELECTOR_APARIENCIA_ES, ...textosParciales };
   const { paletas } = useApariencia();
   if (paletas.length < 2) return null;
   return (
     <div className={cn("grid gap-3", className)}>
       <div className="flex items-center justify-between gap-3">
-        <span className={ROTULO}>Paleta</span>
-        <SelectorPaleta />
+        <span className={ROTULO}>{textos.paleta}</span>
+        <SelectorPaleta etiqueta={textos.paletaColor} />
       </div>
       <div className="grid gap-1.5">
-        <span className={ROTULO}>Tono oscuro</span>
-        <SelectorTonoOscuro />
+        <span className={ROTULO}>{textos.tonoOscuro}</span>
+        <SelectorTonoOscuro etiqueta={textos.tonoModoOscuro} />
       </div>
       <div className="grid gap-1.5">
-        <span className={ROTULO}>Tipografía</span>
-        <SelectorTipografia />
+        <span className={ROTULO}>{textos.tipografia}</span>
+        <SelectorTipografia etiqueta={textos.tipografiaFuente} />
       </div>
     </div>
   );
