@@ -122,7 +122,7 @@ export function MenuUsuario({
           aria-label={textos.menu}
           className={cn(
             "flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 overflow-hidden rounded-xl bg-secondary p-2 text-left transition-colors outline-none select-none rail:justify-center rail:bg-transparent rail:p-1",
-            "hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring/50 data-popup-open:bg-secondary",
+            "hover:bg-secondary focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring data-popup-open:bg-secondary",
           )}
         >
           <div className="flex min-w-0 items-center gap-2.5">

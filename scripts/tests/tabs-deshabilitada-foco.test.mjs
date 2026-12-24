@@ -27,7 +27,7 @@ for (const estilo of ["linea", "segmentado"]) {
 
   test(`${estilo}: el panel muestra el anillo de foco al llegar con Tab`, () => {
     const [panel] = clases(pintar({ estilo }), "tabpanel");
-    for (const clase of ["rounded-md", "pt-4", "outline-none", "focus-visible:ring-2", "focus-visible:ring-ring/50", "focus-visible:ring-offset-2", "focus-visible:ring-offset-background"]) {
+    for (const clase of ["rounded-md", "pt-4", "outline-none", "focus-visible:outline-2", "focus-visible:outline-solid", "focus-visible:outline-offset-2", "focus-visible:outline-ring"]) {
       assert.ok(panel.includes(clase), clase);
     }
   });

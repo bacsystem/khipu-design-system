@@ -72,6 +72,9 @@ export const PARES_NO_TEXTO = [
   ["--ring", "--card"],
   ["--ring", "--background"],
   ["--ring", "--popover"], // contorno de foco de un campo con error, dentro de un popover (#197)
+  ["--ring", "--secondary"], // `FOCO_INTERIOR` y los focos sin separación caen sobre el propio control: segmentos, chips, filas (#260)
+  ["--ring", "--accent"],
+  ["--ring", "--sidebar"], // disparadores del sidebar (`SelectorContexto`, `MenuUsuario`)
   ["--info-foreground", "--info"], // punto de la PillEstado info
   ["--chart-trazo-base", "--card"],
   ["--chart-trazo-destacado", "--card"],

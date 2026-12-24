@@ -33,7 +33,7 @@ const TEXTOS: Record<LocaleFecha, TextosEntradaHora> = {
 export const textosHora = (locale: LocaleFecha, textos?: Partial<TextosEntradaHora>): TextosEntradaHora => ({ ...(locale === "en" ? TEXTOS.en : TEXTOS.es), ...textos });
 
 const BOTON_CAMPO =
-  "grid size-6 place-items-center rounded-full text-texto-terciario transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-60";
+  "grid size-6 place-items-center rounded-full text-texto-terciario transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-60";
 
 /**
  * Hora que se puede teclear o elegir de una lista (cada `paso` minutos, desde `min`). `valor` es `"HH:mm"` (`"HH:mm:ss"` con

@@ -96,7 +96,7 @@ export function EntradaMonto({
                 value={moneda}
                 disabled={disabled}
                 onChange={(e) => onMoneda(e.target.value)}
-                className="me-px h-7 rounded-md border border-border bg-card px-1.5 font-mono text-etiqueta font-medium text-foreground shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+                className="me-px h-7 rounded-md border border-border bg-card px-1.5 font-mono text-etiqueta font-medium text-foreground shadow-xs outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring"
               >
                 {monedas.map((m) => (
                   <option key={m} value={m}>

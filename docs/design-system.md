@@ -194,7 +194,7 @@ Reglas:
 
   `shadow-xs` en controles, `shadow-sm` en tarjetas, `shadow-md` + `ring-1 ring-border` en popups, `shadow-lg` en diálogos, sheets y toasts; diálogos sobre `bg-overlay`. Nada más alto que eso.
 - **Bordes:** `border-border` en contenedores y controles; solo dos opacidades, `border-border/80` en cabeceras de tabla, línea de tiempo y top bar, y `border-border/60` en divisores internos (filas, cabecera y pie de diálogo, tarjetas del sidebar). Ninguna otra.
-- **Foco:** un único anillo, la receta `FOCO` de `lib/estilos.ts` (`focus-visible:ring-2 ring-ring/50 ring-offset-2 ring-offset-background`). La excepción es un campo con error: su anillo sigue siendo rojo y el foco de teclado añade un contorno separado (`FOCO_ERROR_CAMPO`, §10).
+- **Foco:** un único contorno, la receta `FOCO` de `lib/estilos.ts`: 2 px de `--ring` entero, separado 2 px del control (`focus-visible:outline-2 outline-solid outline-offset-2 outline-ring`). Llega a 3:1 contra el fondo, la tarjeta, el popover, `secondary`, `accent` y el sidebar en todas las paletas y tonos (`check:contraste`, `scripts/tests/foco-contraste.test.mjs`). Es un `outline` y no una sombra `ring`, para que se vea también en el modo de colores forzados. Dentro de un contenedor que recorta (pestañas, segmentos, filas con scroll) va hacia dentro: `FOCO_INTERIOR` (`-outline-offset-2`). La excepción es un campo con error: su anillo sigue siendo rojo y el foco de teclado añade un contorno separado (`FOCO_ERROR_CAMPO`, §10).
 
 ### Escala de alturas
 
@@ -319,7 +319,7 @@ El selector de tema **no** está en la top bar: vive en el menú de usuario.
 ## 9. Botones
 
 ### `ui/button.tsx` (cva)
-Base (resumida; la lista completa está en `buttonVariants` de `src/components/ui/button.tsx`): `inline-flex items-center rounded-full text-control font-medium`, foco `focus-visible:ring-2 focus-visible:ring-ring/50` con separación del fondo y `disabled:opacity-50`. Al pulsar se hunde un 2 % con escala (`motion-safe:active:scale-[0.98]`, lo mismo que la receta `PRESION` de `src/lib/estilos.ts`), salvo si abre un menú (`aria-haspopup`); con «reducir movimiento» no se mueve.
+Base (resumida; la lista completa está en `buttonVariants` de `src/components/ui/button.tsx`): `inline-flex items-center rounded-full text-control font-medium`, foco `FOCO` (contorno de 2 px de `--ring` separado 2 px) y `disabled:opacity-50`. Al pulsar se hunde un 2 % con escala (`motion-safe:active:scale-[0.98]`, lo mismo que la receta `PRESION` de `src/lib/estilos.ts`), salvo si abre un menú (`aria-haspopup`); con «reducir movimiento» no se mueve.
 
 | Variante | Estilo | Uso |
 |---|---|---|

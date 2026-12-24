@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 /** El `::after` del enlace cubre la tarjeta: se hace clic en cualquier punto y el anillo de foco la rodea entera. */
 const ENLACE =
-  "outline-none after:absolute after:-inset-px after:rounded-xl after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-ring/50 focus-visible:after:ring-offset-2 focus-visible:after:ring-offset-background";
+  "outline-none after:absolute after:-inset-px after:rounded-xl after:content-[''] focus-visible:after:outline-2 focus-visible:after:outline-solid focus-visible:after:outline-offset-2 focus-visible:after:outline-ring";
 /** Los controles de dentro van por encima de ese `::after`; el resto del contenido queda debajo y también lleva al enlace. */
 const CONTROLES_ENCIMA = "[&_:is(a,button,input,select,textarea,label,summary,[role],[tabindex])]:relative [&_:is(a,button,input,select,textarea,label,summary,[role],[tabindex])]:z-10";
 
