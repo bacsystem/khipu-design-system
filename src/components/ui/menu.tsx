@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
-import { CheckIcon } from "@phosphor-icons/react";
+import { CaretRightIcon, CheckIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
 const Menu = MenuPrimitive.Root;
@@ -80,6 +80,27 @@ function MenuCheckboxItem({ className, children, closeOnClick = false, ...props 
   );
 }
 
+/** Raíz de un submenú. Va dentro de un `MenuContent`; → lo abre y ← o Escape lo cierran. */
+const MenuSubmenu = MenuPrimitive.SubmenuRoot;
+
+/** El ítem que abre el submenú: se ve como un `MenuItem`, con fondo mientras está abierto y un caret al final. */
+function MenuSubmenuTrigger({ className, children, ...props }: MenuPrimitive.SubmenuTrigger.Props) {
+  return (
+    <MenuPrimitive.SubmenuTrigger data-slot="menu-submenu-trigger" className={cn(ITEM, "data-popup-open:bg-accent/70 data-popup-open:text-accent-foreground", className)} {...props}>
+      {children}
+      <CaretRightIcon aria-hidden className="ms-auto rtl:rotate-180" />
+    </MenuPrimitive.SubmenuTrigger>
+  );
+}
+
+/**
+ * El panel del submenú: un `MenuContent` que sale al lado del disparador, hacia donde se lee (`inline-end`: en RTL, a la izquierda; base-ui
+ * toma la dirección de su `DirectionProvider`). Si no cabe, base-ui lo voltea o lo reubica.
+ */
+function MenuSubmenuContent({ side = "inline-end", align = "start", sideOffset = 4, alignOffset = -6, ...props }: React.ComponentProps<typeof MenuContent>) {
+  return <MenuContent side={side} align={align} sideOffset={sideOffset} alignOffset={alignOffset} {...props} />;
+}
+
 function MenuGroupLabel({ className, ...props }: MenuPrimitive.GroupLabel.Props) {
   return (
     <MenuPrimitive.GroupLabel
@@ -94,4 +115,4 @@ function MenuSeparator({ className, ...props }: MenuPrimitive.Separator.Props) {
   return <MenuPrimitive.Separator data-slot="menu-separator" className={cn("-mx-1 my-1 h-px bg-border/70", className)} {...props} />;
 }
 
-export { Menu, MenuTrigger, MenuContent, MenuItem, MenuLinkItem, MenuGroup, MenuGroupLabel, MenuRadioGroup, MenuRadioItem, MenuCheckboxItem, MenuSeparator };
+export { Menu, MenuTrigger, MenuContent, MenuItem, MenuLinkItem, MenuGroup, MenuGroupLabel, MenuRadioGroup, MenuRadioItem, MenuCheckboxItem, MenuSeparator, MenuSubmenu, MenuSubmenuTrigger, MenuSubmenuContent };

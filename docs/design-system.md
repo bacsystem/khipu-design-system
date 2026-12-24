@@ -874,6 +874,17 @@ Props nuevas, todas opcionales: `icono`, `tono` (`ok | aviso | error | neutro | 
 
 **`Avatar estado`** (`en-linea`, `ausente`, `ocupado`): punto abajo a la derecha que se distingue por color y por forma (pleno, anillo hueco, barra), con su texto para el lector de pantalla, traducible en `textosEstado`. Sin `estado` el avatar no cambia. **Fíjalo desde el primer render:** pasar de sin estado a con estado (o al revés) vuelve a montar el avatar y la foto se recarga con las iniciales a la vista; cambiar de un estado a otro no. Un control con `aria-label` que envuelva al avatar tapa ese texto: inclúyelo en la etiqueta.
 
+### Submenús (`ui/menu`, `navegacion/menu-acciones`)
+Para agrupar variantes de una misma acción («Exportar ▸ PDF / XML / CSV»). **Un solo nivel**: en un móvil, más no se puede manejar.
+
+- En `ui/menu`: `MenuSubmenu` envuelve un `MenuSubmenuTrigger` (un ítem con caret) y un `MenuSubmenuContent`. El panel sale en `inline-end` y se voltea o reubica si no cabe.
+- En `MenuAcciones`: `AccionFila.hijos`. Con al menos una, el ítem abre el submenú y se ignoran `href`, `onClick` y `destructiva` (marca destructiva la acción de dentro); `disabled`, `ayuda`, `icon`, `title` y `separador` siguen valiendo. `[]` es una acción normal.
+- Teclado (base-ui): → abre con el foco en el primer ítem, ← o Escape cierran el submenú y devuelven el foco al disparador. En RTL envuelve la app en el `DirectionProvider` de `@base-ui/react`: las flechas y el lado salen de él.
+
+```tsx
+<MenuAcciones acciones={[{ label: "Exportar", hijos: [{ label: "PDF", onClick: pdf }, { label: "XML", onClick: xml }] }]} />
+```
+
 ### Pendientes
 
 Lo pendiente vive en los issues, no en esta lista: el catálogo de v1.0 está en el milestone [«v1.0 — catálogo completo»](https://github.com/bacsystem/khipu-design-system/milestone/1) y el resto en los [issues abiertos](https://github.com/bacsystem/khipu-design-system/issues). Por ejemplo, el nombre repetido `movimiento` en el registro de la CLI es [#135](https://github.com/bacsystem/khipu-design-system/issues/135) y la cuenta de `NumeroAnimado` al cambiar `valor` es [#136](https://github.com/bacsystem/khipu-design-system/issues/136). Las apps que usan el DS adoptan los cambios al subir de versión, con las notas de cada release.
