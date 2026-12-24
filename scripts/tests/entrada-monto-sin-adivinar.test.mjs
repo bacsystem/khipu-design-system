@@ -249,9 +249,8 @@ test("EntradaMonto y EntradaDecimal pintan el estado derivado: aviso, aria-inval
   for (const [nombre, fuente] of [["EntradaMonto", monto], ["EntradaDecimal", decimalFuente]]) {
     assert.match(fuente, /\{r\.aviso \? \(/, `${nombre}: el aviso se pinta`);
     assert.match(fuente, /<p id=\{r\.idAviso\} role="alert"/, `${nombre}: con id y role`);
-    assert.match(fuente, /aria-invalid=\{r\.ariaInvalid\}/, `${nombre}: aria-invalid`);
+    assert.match(fuente, /invalido=\{r\.marcado\}/, `${nombre}: aria-invalid y borde rojo, que pinta el grupo`);
     assert.match(fuente, /aria-describedby=\{(unirIds\()?r\.ariaDescribedby/, `${nombre}: aria-describedby`);
-    assert.match(fuente, /r\.marcado && "border-destructive/, `${nombre}: borde rojo`);
     assert.match(fuente, /r\.textoRechazado \?\? /, `${nombre}: el texto rechazado se conserva`);
     assert.match(fuente, /r\.registrar\(/, `${nombre}: registra el rechazo`);
     assert.match(fuente, /r\.alSalir\(\)/, `${nombre}: el aviso llega al salir`);

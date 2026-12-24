@@ -77,7 +77,9 @@ export function EntradaFecha({
   const conLimpiar = limpiable && conValor && !disabled;
 
   return (
-    <div className={cn("relative inline-flex h-fit min-w-0", className)}>
+    // En un formulario ocupa el ancho de su contenedor, como `Entrada`; `flex` sin `w-full` no empuja a sus vecinos en una fila.
+    // La píldora de barra mide lo que su texto, sin pasar del contenedor.
+    <div className={cn("relative h-fit min-w-0", enBarra ? "inline-flex max-w-full" : "flex", className)}>
       {nombre ? <input type="hidden" name={nombre} value={valor ?? ""} /> : null}
       <Popover open={abierto} onOpenChange={setAbierto}>
         <PopoverTrigger

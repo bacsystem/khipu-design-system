@@ -1,26 +1,21 @@
 "use client";
 
 import { m, useReducedMotion } from "motion/react";
-import { useSyncExternalStore } from "react";
+import type { CSSProperties } from "react";
+import { useNaceQuieto } from "@/components/datos/nace-quieto";
 import { MovimientoLocal } from "@/components/movimiento";
 import { CURVA_SALIDA, DURACION } from "@/lib/movimiento";
 
-const sinSuscripcion = () => () => {};
-const siempre = () => true;
-const nunca = () => false;
+/** @internal Re-export para quien ya lo importaba de aquí; vive en `./nace-quieto`. */
+export { useNaceQuieto };
 
 /**
- * Si un elemento animado debe nacer ya en su estado final (`initial={false}`): con «reducir movimiento» y montado en el cliente. En el
- * servidor y al hidratar es `false` aunque el usuario tenga la preferencia: el HTML tiene que coincidir. Solo decide `initial`; la
- * `transition` se acorta con `useReducedMotion()`, que al hidratar ya vale lo real cuando Motion arranca la animación.
+ * Con «reducir movimiento» el trazo se ve en su estado final desde el HTML del servidor, antes de hidratar (#212). El final va en
+ * `--trazo-final` (1 = completo): es el mismo `stroke-dasharray` que Motion escribe al terminar. `!` porque Motion pinta el inicial en línea.
  *
- * @internal Lo comparten los gráficos; no es API del kit.
+ * @internal Lo comparte `GraficoAnillos`.
  */
-export function useNaceQuieto(reducir: boolean | null): boolean {
-  // Al hidratar React usa el tercer argumento (el del servidor); en un montaje de cliente, el segundo.
-  const enCliente = useSyncExternalStore(sinSuscripcion, siempre, nunca);
-  return enCliente && reducir === true;
-}
+export const TRAZO_SIN_MOVIMIENTO = "motion-reduce:[stroke-dasharray:calc(var(--trazo-final)*1px)_1px]!";
 
 /**
  * Trazo SVG que se dibuja al montarse (`pathLength` 0 → 1). Es de cliente para que `Sparkline` (Server Component) y los
@@ -38,6 +33,8 @@ export function TrazoAnimado({ d, stroke, strokeWidth = 2, retraso = 0 }: { d: s
       strokeWidth={strokeWidth}
       strokeLinejoin="round"
       strokeLinecap="round"
+      className={TRAZO_SIN_MOVIMIENTO}
+      style={{ "--trazo-final": 1 } as CSSProperties}
       // `initial` no puede depender solo de `reducir`: el servidor no conoce la preferencia (#161).
       initial={quieto ? false : { pathLength: 0 }}
       animate={{ pathLength: 1 }}

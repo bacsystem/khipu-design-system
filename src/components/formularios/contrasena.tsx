@@ -4,7 +4,8 @@ import { Meter } from "@base-ui/react/meter";
 import { EyeIcon, EyeSlashIcon } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import { useAtributosCampo } from "@/components/formularios/campo-contexto";
-import { CAMPO } from "@/lib/estilos";
+import { Entrada } from "@/components/formularios/entrada";
+import { GrupoEntrada } from "@/components/formularios/grupo-entrada";
 import { cn } from "@/lib/utils";
 
 type TonoFuerza = "destructive" | "warning" | "success";
@@ -33,7 +34,7 @@ function calcularFuerza(valor: string, e: EtiquetasFuerza): { puntaje: number; e
 
 /**
  * Input de contraseña: botón de mostrar/ocultar y, con `conFuerza`, un medidor debajo (útil en registro; en
- * login sobra). Receta `CAMPO`, igual que `Entrada`.
+ * login sobra). Es una `Entrada` dentro de un `GrupoEntrada`.
  */
 export function Contrasena({
   id,
@@ -76,8 +77,23 @@ export function Contrasena({
 
   return (
     <div className={cn("grid content-start gap-1.5", className)}>
-      <div className="relative flex items-center">
-        <input
+      <GrupoEntrada
+        accionFin={
+          <button
+            type="button"
+            // Evita que el clic o el toque le quiten el foco al campo (y disparen su onBlur / validación); con Tab el botón sigue siendo enfocable.
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => setVisible((v) => !v)}
+            disabled={disabled}
+            aria-label={visible ? etiquetaOcultar : etiquetaMostrar}
+            // Deshabilitado lo atenúa el grupo entero.
+            className="me-1.25 rounded p-0.5 text-muted-foreground/70 transition-colors hover:bg-secondary hover:text-foreground disabled:pointer-events-none"
+          >
+            {visible ? <EyeSlashIcon className="size-4" /> : <EyeIcon className="size-4" />}
+          </button>
+        }
+      >
+        <Entrada
           id={id}
           type={visible ? "text" : "password"}
           value={valor}
@@ -86,22 +102,11 @@ export function Contrasena({
           placeholder={placeholder}
           disabled={disabled}
           autoComplete={autoComplete}
-          aria-invalid={a["aria-invalid"]}
+          invalido={a.invalido}
           aria-describedby={a["aria-describedby"]}
-          className={cn(CAMPO, "pr-9", a.invalido && "border-destructive focus:border-destructive focus:ring-destructive/20")}
+          className="pe-1.75"
         />
-        <button
-          type="button"
-          // Evita que el clic o el toque le quiten el foco al campo (y disparen su onBlur / validación); con Tab el botón sigue siendo enfocable.
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => setVisible((v) => !v)}
-          disabled={disabled}
-          aria-label={visible ? etiquetaOcultar : etiquetaMostrar}
-          className="absolute right-2.5 rounded p-0.5 text-muted-foreground/70 transition-colors hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-60"
-        >
-          {visible ? <EyeSlashIcon className="size-4" /> : <EyeIcon className="size-4" />}
-        </button>
-      </div>
+      </GrupoEntrada>
       {conFuerza && valor ? (
         <Meter.Root value={fuerza.puntaje} getAriaValueText={() => fuerza.etiqueta} className="flex items-center gap-2">
           <Meter.Track className="h-1 flex-1 overflow-hidden rounded-full bg-secondary">

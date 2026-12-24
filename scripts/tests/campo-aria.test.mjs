@@ -18,6 +18,7 @@ const { Combobox } = await cargarTsx("components/formularios/combobox");
 const { Casilla } = await cargarTsx("components/formularios/casilla");
 const { EntradaDecimal } = await cargarTsx("components/formularios/entrada-decimal");
 const { GrupoEntrada } = await cargarTsx("components/formularios/grupo-entrada");
+const { Buscador } = await cargarTsx("components/formularios/buscador");
 
 const opciones = [{ value: "a", label: "A" }];
 // Cada control con el `id` y las props que pida el caso; todos reciben `x` como id.
@@ -28,6 +29,7 @@ const CONTROLES = {
   SelectCampo: (p) => h(SelectCampo, { id: "x", opciones, valor: "a", ...p }),
   EntradaFecha: (p) => h(EntradaFecha, { id: "x", ...p }),
   Contrasena: (p) => h(Contrasena, { id: "x", valor: "", onCambio() {}, ...p }),
+  BuscadorCampo: (p) => h(Buscador, { id: "x", variante: "campo", valor: "", onCambio() {}, ...p }),
   Combobox: (p) => h(Combobox, { id: "x", items: opciones, ...p }),
   SelectCampoMultiple: (p) => h(SelectCampo, { id: "x", opciones, multiple: true, valor: ["a"], ...p }),
   ComboboxMultiple: (p) => h(Combobox, { id: "x", items: opciones, multiple: true, valor: ["a"], ...p }),

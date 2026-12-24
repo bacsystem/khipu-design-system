@@ -2,7 +2,8 @@
 
 import { useState, type ReactNode } from "react";
 import { unirIds, useAtributosCampo } from "@/components/formularios/campo-contexto";
-import { CAMPO } from "@/lib/estilos";
+import { Entrada } from "@/components/formularios/entrada";
+import { GrupoEntrada } from "@/components/formularios/grupo-entrada";
 import { useRechazoDecimal, type TextosAvisoDecimal } from "@/components/formularios/rechazo-decimal";
 import { ajustarDecimal, analizarDecimal, esNormalizacionDelTexto, limpiarTextoDecimal, textoDeDecimal, type MotivoInvalidoDecimal } from "@/lib/decimal";
 import { cn } from "@/lib/utils";
@@ -88,8 +89,11 @@ export function EntradaDecimal({
 
   return (
     <div className={cn("grid content-start gap-1.5", className)}>
-      <div className="relative flex items-center">
-        <input
+      <GrupoEntrada
+        // El sufijo ocupa al menos 40 px desde el borde (crece si es largo); el campo lo referencia como descripción.
+        sufijo={sufijo != null ? <span id={idSufijo} className="-me-px flex min-w-7.25 justify-end text-etiqueta">{sufijo}</span> : undefined}
+      >
+        <Entrada
           id={id}
           ref={conectarInput}
           onKeyDown={(e) => {
@@ -104,8 +108,8 @@ export function EntradaDecimal({
           disabled={disabled}
           placeholder={placeholder}
           aria-label={ariaLabel}
+          invalido={r.marcado}
           aria-describedby={unirIds(r.ariaDescribedby, sufijo != null ? idSufijo : undefined)}
-          aria-invalid={r.ariaInvalid}
           onFocus={() => {
             setTexto(textoDeDecimal(valor));
             setComunicado(valor);
@@ -125,10 +129,9 @@ export function EntradaDecimal({
             r.alSalir();
             if (valor !== null && min !== undefined && valor < min) confirmar(min);
           }}
-          className={cn(CAMPO, "tabular-nums", alinear === "derecha" ? "text-right" : "text-left", sufijo != null && "pr-10", r.marcado && "border-destructive focus:border-destructive focus:ring-destructive/20")}
+          className={cn("tabular-nums", alinear === "derecha" ? "text-right" : "text-left", sufijo != null && "pe-0")}
         />
-        {sufijo != null ? <span id={idSufijo} className="pointer-events-none absolute right-3 text-etiqueta text-muted-foreground">{sufijo}</span> : null}
-      </div>
+      </GrupoEntrada>
       {r.aviso ? (
         <p id={r.idAviso} role="alert" className="text-control text-destructive">
           {r.aviso}

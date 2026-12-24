@@ -35,6 +35,8 @@ function PaginationItem({ ...props }: React.ComponentProps<"li">) {
 
 type PaginationLinkProps = {
   isActive?: boolean
+  /** No navega ni responde al clic, sale del orden de tabulación y se anuncia deshabilitado (p. ej. «Anterior» en la primera página). */
+  deshabilitado?: boolean
 } & Pick<React.ComponentProps<typeof Button>, "size"> &
   React.ComponentProps<"a">
 
@@ -45,6 +47,7 @@ type PaginationLinkProps = {
 function PaginationLink({
   className,
   isActive,
+  deshabilitado = false,
   size = "icon",
   ...props
 }: PaginationLinkProps) {
@@ -55,16 +58,21 @@ function PaginationLink({
       data-slot="pagination-link"
       data-active={isActive}
       {...props}
+      // Sin `href` ni `onClick` no hay forma de activarlo: ni con el puntero ni con Enter.
+      {...(deshabilitado && { href: undefined, onClick: undefined, "aria-disabled": true, tabIndex: -1 })}
     />
   )
+  const atenuado = deshabilitado && "opacity-50"
   if (props.href != null) {
-    return React.cloneElement(enlace, { className: cn(buttonVariants({ variant, size, className })) })
+    // Un `<a>` sin `href` no tiene rol: se le pone para que siga anunciándose como enlace, ahora deshabilitado. El `role` de quien llama manda.
+    return React.cloneElement(enlace, { ...(deshabilitado && { role: props.role ?? "link" }), className: cn(buttonVariants({ variant, size, className }), atenuado) })
   }
   return (
     <Button
       variant={variant}
       size={size}
-      className={cn(className)}
+      className={cn(className, atenuado)}
+      disabled={deshabilitado}
       nativeButton={false}
       render={enlace}
     />

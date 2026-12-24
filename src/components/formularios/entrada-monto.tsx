@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { useAtributosCampo } from "@/components/formularios/campo-contexto";
+import { Entrada } from "@/components/formularios/entrada";
+import { GrupoEntrada } from "@/components/formularios/grupo-entrada";
 import { useRechazoDecimal, type TextosAvisoDecimal } from "@/components/formularios/rechazo-decimal";
 import { acotarDecimales, analizarDecimal, limpiarTextoDecimal, textoConDecimales, valorFinito, type MotivoInvalidoDecimal } from "@/lib/decimal";
-import { CAMPO } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 const SIMBOLOS: Record<string, string> = { PEN: "S/", USD: "$", EUR: "€" };
@@ -83,9 +84,33 @@ export function EntradaMonto({
 
   return (
     <div className={cn("grid content-start gap-1.5", className)}>
-      <div className="relative flex items-center">
-        <span className="pointer-events-none absolute left-3 font-mono text-control text-muted-foreground">{SIMBOLOS[moneda] ?? moneda}</span>
-        <input
+      <GrupoEntrada
+        prefijo={<span className="-ms-px font-mono text-control">{SIMBOLOS[moneda] ?? moneda}</span>}
+        // La moneda ocupa 80 px desde el borde, con selector o sin él: el importe termina siempre en el mismo sitio.
+        // Va como acción también cuando es texto: un `sufijo` de elemento quedaría oculto al lector de pantalla.
+        accionFin={
+          monedas.length > 1 && onMoneda ? (
+            <div className="flex w-19 justify-end">
+              <select
+                aria-label={etiquetaMoneda}
+                value={moneda}
+                disabled={disabled}
+                onChange={(e) => onMoneda(e.target.value)}
+                className="me-px h-7 rounded-md border border-border bg-card px-1.5 font-mono text-etiqueta font-medium text-foreground shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+              >
+                {monedas.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : (
+            <span className="flex w-19 justify-end pe-1.75 font-mono text-etiqueta text-muted-foreground">{moneda}</span>
+          )
+        }
+      >
+        <Entrada
           id={id}
           ref={conectarInput}
           onKeyDown={(e) => {
@@ -95,7 +120,7 @@ export function EntradaMonto({
           inputMode="decimal"
           value={mostrado}
           disabled={disabled}
-          aria-invalid={r.ariaInvalid}
+          invalido={r.marcado}
           aria-describedby={r.ariaDescribedby}
           onFocus={() => {
             setTexto(textoConDecimales(actual, { minimos, maximos }));
@@ -113,26 +138,9 @@ export function EntradaMonto({
             setEditando(false);
             r.alSalir();
           }}
-          className={cn(CAMPO, "pl-9 pr-20 text-right font-mono tabular-nums", r.marcado && "border-destructive focus:border-destructive focus:ring-destructive/20")}
+          className="ps-2.25 pe-0 text-right font-mono tabular-nums"
         />
-        {monedas.length > 1 && onMoneda ? (
-          <select
-            aria-label={etiquetaMoneda}
-            value={moneda}
-            disabled={disabled}
-            onChange={(e) => onMoneda(e.target.value)}
-            className="absolute right-1.5 h-7 rounded-md border border-border bg-card px-1.5 font-mono text-etiqueta font-medium text-foreground shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
-          >
-            {monedas.map((m) => (
-              <option key={m} value={m}>
-                {m}
-              </option>
-            ))}
-          </select>
-        ) : (
-          <span className="absolute right-3 font-mono text-etiqueta text-muted-foreground">{moneda}</span>
-        )}
-      </div>
+      </GrupoEntrada>
       {r.aviso ? (
         <p id={r.idAviso} role="alert" className="text-control text-destructive">
           {r.aviso}
