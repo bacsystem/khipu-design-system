@@ -3,6 +3,7 @@
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import type { ReactNode } from "react";
+import { useAtributosCampo, useCampo } from "@/components/formularios/campo-contexto";
 import { cn } from "@/lib/utils";
 
 export type Opcion<T extends string> = { valor: T; etiqueta: ReactNode; descripcion?: ReactNode; disabled?: boolean };
@@ -11,24 +12,40 @@ export type Opcion<T extends string> = { valor: T; etiqueta: ReactNode; descripc
  * Grupo de opciones excluyentes. `estilo="tarjetas"` las muestra como tarjetas seleccionables (para elegir tipo de documento, plan, etc.).
  */
 export function GrupoOpciones<T extends string>({
+  id,
   nombre,
   opciones,
   valor,
   defaultValor,
   onCambio,
   estilo = "lista",
+  invalido,
+  describidoPor,
   className,
 }: {
+  /** El mismo `id` del `Campo` que lo envuelve: recibe su error o su ayuda y su etiqueta lo nombra. */
+  id?: string;
   nombre: string;
   opciones: Opcion<T>[];
   valor?: T;
   defaultValor?: T;
   onCambio?: (v: T) => void;
   estilo?: "lista" | "tarjetas";
+  /** Marca el campo con error y lo une a su mensaje; dentro de un `Campo` con el mismo `id` se enlazan solos. */
+  invalido?: boolean;
+  describidoPor?: string;
   className?: string;
 }) {
+  const a = useAtributosCampo({ id, invalido, describidoPor });
+  const campo = useCampo();
+  // La etiqueta de `Campo` no puede apuntar a este control: lo nombra por `aria-labelledby`.
+  const idEtiqueta = campo !== null && id === campo.id ? `${id}-etiqueta` : undefined;
   return (
     <RadioGroup
+      id={id}
+      aria-labelledby={idEtiqueta}
+      aria-invalid={a["aria-invalid"]}
+      aria-describedby={a["aria-describedby"]}
       name={nombre}
       value={valor}
       defaultValue={defaultValor}
@@ -47,7 +64,10 @@ export function GrupoOpciones<T extends string>({
           <Radio.Root
             value={o.valor}
             disabled={o.disabled}
-            className="mt-px flex size-[18px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-input bg-card transition-colors duration-(--duracion-rapida) ease-salida outline-none focus-visible:ring-3 focus-visible:ring-acento/55 data-checked:border-primary data-checked:bg-primary"
+            className={cn(
+              "mt-px flex size-[18px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-input bg-card transition-colors duration-(--duracion-rapida) ease-salida outline-none focus-visible:ring-3 focus-visible:ring-acento/55 data-checked:border-primary data-checked:bg-primary",
+              a.invalido && "border-destructive",
+            )}
           >
             <Radio.Indicator className="size-[7px] rounded-full bg-primary-foreground" />
           </Radio.Root>

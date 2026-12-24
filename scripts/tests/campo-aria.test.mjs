@@ -20,6 +20,14 @@ const { EntradaDecimal } = await cargarTsx("components/formularios/entrada-decim
 const { GrupoEntrada } = await cargarTsx("components/formularios/grupo-entrada");
 const { Buscador } = await cargarTsx("components/formularios/buscador");
 
+const { Autocomplete } = await cargarTsx("components/formularios/autocomplete");
+const { StepperNumerico } = await cargarTsx("components/formularios/stepper-numerico");
+const { Deslizador } = await cargarTsx("components/formularios/deslizador");
+const { ZonaArchivos } = await cargarTsx("components/formularios/zona-archivos");
+const { EntradaRangoFechas } = await cargarTsx("components/formularios/entrada-rango-fechas");
+const { Interruptor } = await cargarTsx("components/formularios/casilla");
+const { GrupoOpciones } = await cargarTsx("components/formularios/opciones");
+
 const opciones = [{ value: "a", label: "A" }];
 // Cada control con el `id` y las props que pida el caso; todos reciben `x` como id.
 const CONTROLES = {
@@ -34,6 +42,14 @@ const CONTROLES = {
   SelectCampoMultiple: (p) => h(SelectCampo, { id: "x", opciones, multiple: true, valor: ["a"], ...p }),
   ComboboxMultiple: (p) => h(Combobox, { id: "x", items: opciones, multiple: true, valor: ["a"], ...p }),
   Casilla: (p) => h(Casilla, { id: "x", etiqueta: "Acepto", ...p }),
+  Autocomplete: (p) => h(Autocomplete, { id: "x", items: ["A"], ...p }),
+  StepperNumerico: (p) => h(StepperNumerico, { id: "x", valor: 1, onCambio() {}, ...p }),
+  Deslizador: (p) => h(Deslizador, { id: "x", etiqueta: "Monto", valor: 1, onCambio() {}, ...p }),
+  Interruptor: (p) => h(Interruptor, { id: "x", etiqueta: "Activo", ...p }),
+  GrupoOpciones: (p) => h(GrupoOpciones, { id: "x", nombre: "n", opciones: [{ valor: "a", etiqueta: "A" }], ...p }),
+  ZonaArchivos: (p) => h(ZonaArchivos, { id: "x", archivo: null, onCambio() {}, ...p }),
+  EntradaRangoFechas: (p) => h(EntradaRangoFechas, { id: "x", valor: {}, onCambio() {}, ...p }),
+  BuscadorFiltro: (p) => h(Buscador, { id: "x", valor: "", onCambio() {}, ...p }),
   EntradaDecimal: (p) => h(EntradaDecimal, { id: "x", valor: null, onCambio() {}, ...p }),
 };
 
@@ -137,5 +153,67 @@ test("Entrada y AreaTexto: aria-invalid=\"grammar\" y \"spelling\" nativos se co
       assert.equal(invalido(renderToStaticMarkup(h(C, { id: "x", "aria-invalid": valor }))), valor);
       assert.equal(invalido(enCampo(h(C, { id: "x", "aria-invalid": valor }), { error: "Mal" })), valor);
     }
+  }
+});
+
+// #139 y #228: lo que no cabe en una fila de la matriz.
+const elementos = (html, patron) => (html.match(new RegExp(`<${patron}[^>]*>`, "g")) ?? []).map((e) => [invalido(e), describedby(e)]);
+const nombradoPor = (etiqueta) => etiqueta.match(/aria-labelledby="([^"]*)"/)?.[1];
+const manijas = (html) => html.match(/<input[^>]*type="range"[^>]*>/g);
+
+test("Deslizador de rango: las dos manijas reciben el error", () => {
+  const html = enCampo(h(Deslizador, { id: "x", etiqueta: "Monto", valor: [1, 2], onCambio() {} }), { error: "Mal" });
+  assert.deepEqual(elementos(html, "input"), [["true", "x-error"], ["true", "x-error"]]);
+});
+
+test("Deslizador sin etiqueta propia: lo nombra la etiqueta del Campo, y en un rango con su extremo", () => {
+  const uno = enCampo(h(Deslizador, { id: "x", valor: 1, onCambio() {} }), {});
+  assert.match(uno, /<label for="x" id="x-etiqueta"/);
+  assert.match(uno, /<div[^>]* id="x"/, "el for apunta a un elemento que existe");
+  assert.equal(nombradoPor(manijas(uno)[0]), "x-etiqueta");
+  const dos = enCampo(h(Deslizador, { id: "x", valor: [1, 2], onCambio() {} }), {});
+  assert.deepEqual(manijas(dos).map(nombradoPor), ["x-etiqueta x-extremo-0", "x-etiqueta x-extremo-1"]);
+  assert.match(dos, /<span id="x-extremo-0" hidden="">mínimo<\/span><span id="x-extremo-1" hidden="">máximo<\/span>/);
+});
+
+test("Deslizador con etiqueta propia: manda ella", () => {
+  const html = enCampo(h(Deslizador, { id: "x", etiqueta: "Monto", valor: 1, onCambio() {} }), {});
+  assert.match(manijas(html)[0], /aria-label="Monto"/);
+});
+
+test("GrupoOpciones y EntradaRangoFechas: la etiqueta del Campo nombra el grupo", () => {
+  for (const nombre of ["GrupoOpciones", "EntradaRangoFechas"]) {
+    const html = enCampo(CONTROLES[nombre]({}), {});
+    const grupo = html.match(/<div[^>]*role="(radio)?group"[^>]*>/)[0];
+    assert.match(grupo, / id="x"/, nombre);
+    assert.equal(nombradoPor(grupo), "x-etiqueta", nombre);
+  }
+  assert.doesNotMatch(renderToStaticMarkup(CONTROLES.EntradaRangoFechas({})), /role="group"| id="x"/);
+});
+
+test("ZonaArchivos con archivo: el botón de quitar se describe con el mensaje", () => {
+  const html = enCampo(h(ZonaArchivos, { id: "x", archivo: { name: "a.csv", size: 1 }, onCambio() {} }), { error: "Mal" });
+  assert.deepEqual(elementos(html, "button"), [[undefined, "x-error"]]);
+  assert.match(html, /<div class="[^"]*border-destructive/);
+});
+
+test("EntradaRangoFechas: las dos fechas reciben el error; con otro id, ninguna", () => {
+  const rango = CONTROLES.EntradaRangoFechas({});
+  const marcadas = (html) => elementos(html, "button").filter(([i, d]) => i || d);
+  assert.deepEqual(marcadas(enCampo(rango, { error: "Mal" })), [["true", "x-error"], ["true", "x-error"]]);
+  assert.deepEqual(marcadas(renderToStaticMarkup(h(Campo, { id: "otro", etiqueta: "E", error: "Mal" }, rango))), []);
+});
+
+test("Buscador filtro: el borde rojo y los atributos nativos se suman como en Entrada", () => {
+  const input = (p, campo) => enCampo(h(Buscador, { id: "x", valor: "", onCambio() {}, ...p }), campo).match(/<input[^>]*>/)[0];
+  assert.match(input({}, { error: "Mal" }), / class="[^"]*border-destructive/);
+  assert.doesNotMatch(input({}, {}), /border-destructive/);
+  assert.equal(describedby(input({ "aria-describedby": "nota" }, { error: "Mal" })), "nota x-error");
+  assert.equal(invalido(input({ "aria-invalid": false }, { error: "Mal" })), "false");
+});
+
+test("con error se ve en rojo lo que no es un input con la receta CAMPO", () => {
+  for (const nombre of ["StepperNumerico", "Deslizador", "Interruptor", "GrupoOpciones", "ZonaArchivos"]) {
+    assert.match(enCampo(CONTROLES[nombre]({}), { error: "Mal" }), /destructive/, nombre);
   }
 });

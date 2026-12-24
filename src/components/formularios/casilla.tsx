@@ -82,6 +82,8 @@ export function Interruptor({
   defaultChecked,
   onCheckedChange,
   disabled,
+  invalido,
+  describidoPor,
   className,
 }: {
   id: string;
@@ -91,8 +93,12 @@ export function Interruptor({
   defaultChecked?: boolean;
   onCheckedChange?: (v: boolean) => void;
   disabled?: boolean;
+  /** Marca el campo con error y lo une a su mensaje; dentro de un `Campo` con el mismo `id` se enlazan solos. */
+  invalido?: boolean;
+  describidoPor?: string;
   className?: string;
 }) {
+  const a = useAtributosCampo({ id, invalido, describidoPor });
   return (
     <label htmlFor={id} className={cn("flex cursor-pointer items-center justify-between gap-4 text-control", disabled && "cursor-not-allowed opacity-60", className)}>
       <span className="grid min-w-0 gap-0.5">
@@ -105,7 +111,9 @@ export function Interruptor({
         defaultChecked={defaultChecked}
         onCheckedChange={onCheckedChange}
         disabled={disabled}
-        className="relative h-[22px] w-9 shrink-0 rounded-full bg-input p-[3px] transition-colors duration-(--duracion-media) ease-salida outline-none focus-visible:ring-3 focus-visible:ring-acento/55 data-checked:bg-primary"
+        aria-invalid={a["aria-invalid"]}
+        aria-describedby={a["aria-describedby"]}
+        className="relative h-[22px] w-9 shrink-0 rounded-full bg-input p-[3px] transition-colors duration-(--duracion-media) ease-salida outline-none focus-visible:ring-3 focus-visible:ring-acento/55 data-checked:bg-primary aria-invalid:ring-2 aria-invalid:ring-destructive aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-solid aria-invalid:focus-visible:outline-offset-2 aria-invalid:focus-visible:outline-ring"
       >
         <SwitchPrimitive.Thumb className="block size-4 rounded-full bg-white shadow-sm transition-transform duration-(--duracion-media) ease-salida data-checked:translate-x-3.5 dark:data-checked:bg-primary-foreground" />
       </SwitchPrimitive.Root>

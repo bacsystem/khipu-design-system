@@ -33,7 +33,7 @@ export function Campo({
   const idMensaje = error ? `${id}-error` : ayuda ? `${id}-ayuda` : undefined;
   return (
     <div className={cn("grid gap-1.5", className)}>
-      <label htmlFor={id} className={cn(ETIQUETA_CAMPO, "flex items-center gap-1.5")}>
+      <label htmlFor={id} id={`${id}-etiqueta`} className={cn(ETIQUETA_CAMPO, "flex items-center gap-1.5")}>
         {etiqueta}
         {opcional ? <span className="text-etiqueta font-normal text-muted-foreground">{textoOpcional}</span> : null}
       </label>
