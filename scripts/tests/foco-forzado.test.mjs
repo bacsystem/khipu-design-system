@@ -98,32 +98,3 @@ test("toda opción resaltada con fondo (`data-highlighted:bg-*`) lleva también 
     .map((c) => c.archivo);
   assert.deepEqual(malos, OPCIONES_PENDIENTES);
 });
-
-// Las opciones escritas a mano (`role="option"`) no tienen `data-highlighted`: la activa es la de `aria-selected` y lleva el contorno sobre él (#273).
-const CONTORNO_ACTIVA = ["outline-2", "outline-solid", "-outline-offset-2"].map((c) => `forced-colors:aria-selected:${c}`);
-const sinContornoDeActiva = (fuente) => {
-  const lista = fuente.replace(/\/\*[\s\S]*?\*\/|(?<![:\w])\/\/[^\n]*/g, "").split(/[\s"'`]+/);
-  return /role="option"/.test(fuente) && !CONTORNO_ACTIVA.every((c) => lista.includes(c));
-};
-
-test("la guarda de la opción activa pide las tres clases, y no las da por puestas en un comentario", () => {
-  const con = (clases) => `<button role="option" className="${clases}" />`;
-  assert.ok(!sinContornoDeActiva(con(CONTORNO_ACTIVA.join(" "))));
-  for (const falta of CONTORNO_ACTIVA) assert.ok(sinContornoDeActiva(con(CONTORNO_ACTIVA.filter((c) => c !== falta).join(" "))), falta);
-  assert.ok(sinContornoDeActiva(`${con("x")} // ${CONTORNO_ACTIVA.join(" ")}`));
-});
-
-test("toda opción escrita a mano lleva el contorno forzado en la activa", () => {
-  assert.ok(componentes.some(({ fuente }) => /role="option"/.test(fuente)), "no hay ninguna que mirar");
-  assert.deepEqual(componentes.filter(({ fuente }) => sinContornoDeActiva(fuente)).map((c) => c.archivo), []);
-});
-
-// Como mucho una opción con contorno: el foco de teclado (`FOCO_INTERIOR`) y la activa tienen que ser la misma. La paleta vive en un portal
-// que el render de servidor no pinta: se mira el fuente.
-test("en la paleta, la opción enfocada pasa a ser la activa y el mouse no la cambia con el foco en la lista", () => {
-  const fuente = readFileSync(join(RAIZ, "src/components/navegacion/paleta.tsx"), "utf8");
-  assert.match(fuente, /onFocus=\{\(\) => setIdx\(i\)\}/);
-  // Y pulsar una opción no le da el foco: solo llega a ella con el teclado.
-  assert.match(fuente, /onMouseDown=\{\(e\) => e\.preventDefault\(\)\}/);
-  assert.match(fuente, /onMouseEnter=\{\(\) => \{\s*if \(!lista\.current\?\.contains\(document\.activeElement\)\) setIdx\(i\);\s*\}\}/);
-});

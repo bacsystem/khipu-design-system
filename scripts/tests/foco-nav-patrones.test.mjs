@@ -42,9 +42,9 @@ test("los enlaces del sidebar y del índice, el tema, el código y su segmentado
 });
 
 // La paleta y los toasts viven en un portal que el render de servidor no pinta: se mira el fuente.
-test("la paleta (buscador y opciones), el toast y su acción llevan el foco del kit, como los botones de la demo", () => {
+test("la paleta (su buscador), el toast y su acción llevan el foco del kit, como los botones de la demo", () => {
   const paleta = readFileSync("src/components/navegacion/paleta.tsx", "utf8");
-  assert.equal(paleta.match(/FOCO_INTERIOR\b/g).length, 3, "el import, el buscador y las opciones");
+  assert.equal(paleta.match(/FOCO_INTERIOR\b/g).length, 2, "el import y el buscador: las opciones no reciben foco");
   assert.doesNotMatch(paleta, /outline-none/);
   const toast = readFileSync("src/components/feedback/toast.tsx", "utf8");
   assert.match(toast, /<ToastPrimitive\.Action className=\{cn\("[^"]*", FOCO\)\}/);
