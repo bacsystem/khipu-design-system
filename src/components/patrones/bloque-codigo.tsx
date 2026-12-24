@@ -45,8 +45,9 @@ export function BloqueCodigo({
           "overflow-auto p-4 font-mono text-control leading-relaxed",
           // El `pre` que se desplaza recibe el foco del teclado; hacia dentro porque el bloque recorta.
           FOCO_INTERIOR,
-          // Sobre el fondo oscuro del código `--ring` del tema claro no llega a 3:1: el contorno toma el color del texto.
-          tono === "oscuro" ? "bg-codigo text-codigo-foreground focus-visible:outline-codigo-foreground" : "bg-muted/50 text-foreground",
+          // Sobre el fondo oscuro del código `--ring` del tema claro no llega a 3:1: el contorno toma el color del texto,
+          // y va más adentro para que quede franja oscura a su alrededor (pegado al borde se confunde con la tarjeta clara).
+          tono === "oscuro" ? "bg-codigo text-codigo-foreground focus-visible:-outline-offset-4 focus-visible:outline-codigo-foreground" : "bg-muted/50 text-foreground",
         )}
       >
         <code>{codigo}</code>

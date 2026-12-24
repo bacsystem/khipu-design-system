@@ -22,11 +22,14 @@ const COLORES: Record<Tono, string> = {
 };
 
 /** Lista de toasts (abajo a la derecha). Va dentro de `ToastProvider`, una sola vez por app. */
-function Lista({ etiquetaCerrar }: { etiquetaCerrar: string }) {
+function Lista({ etiqueta, etiquetaCerrar }: { etiqueta: string; etiquetaCerrar: string }) {
   const { toasts } = ToastPrimitive.useToastManager();
   return (
     <ToastPrimitive.Portal>
-      <ToastPrimitive.Viewport className="fixed inset-x-0 mx-auto md:inset-x-auto md:right-4 md:mx-0 bottom-[calc(1rem+var(--khipu-reserva-inferior,0px))] z-60 flex w-[min(360px,calc(100vw-2rem))] flex-col gap-2 outline-none">
+      <ToastPrimitive.Viewport
+        aria-label={etiqueta}
+        className={cn("fixed inset-x-0 mx-auto md:inset-x-auto md:right-4 md:mx-0 bottom-[calc(1rem+var(--khipu-reserva-inferior,0px))] z-60 flex w-[min(360px,calc(100vw-2rem))] flex-col gap-2 rounded-xl", FOCO)}
+      >
         {toasts.map((t) => {
           const tono = tonoDe(t.type);
           const Icono = ICONOS[tono];
@@ -61,10 +64,13 @@ function Lista({ etiquetaCerrar }: { etiquetaCerrar: string }) {
 export function ToastProvider({
   children,
   timeout = 5000,
+  etiqueta = "Avisos",
   etiquetaCerrar = "Cerrar",
 }: {
   children: ReactNode;
   timeout?: number;
+  /** Nombre de la zona de avisos para el lector de pantalla (F6 lleva a ella), para traducirlo (por defecto «Avisos»). */
+  etiqueta?: string;
   /** Nombre del botón de cerrar de cada aviso, para traducirlo (por defecto «Cerrar»). */
   etiquetaCerrar?: string;
 }) {
@@ -79,7 +85,7 @@ export function ToastProvider({
   return (
     <ToastPrimitive.Provider timeout={timeout} limit={3} toastManager={manager}>
       {children}
-      <Lista etiquetaCerrar={etiquetaCerrar} />
+      <Lista etiqueta={etiqueta} etiquetaCerrar={etiquetaCerrar} />
     </ToastPrimitive.Provider>
   );
 }

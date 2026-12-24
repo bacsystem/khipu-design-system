@@ -36,8 +36,8 @@ test("los enlaces del sidebar y del índice, el tema, el código y su segmentado
   conFoco(h(IndiceSecciones, { secciones: [{ id: "a", titulo: "A" }] }), /<a [^>]*>/g, FOCO_INTERIOR);
   conFoco(h(ThemeToggle, {}), /<button[^>]*>/g, FOCO_INTERIOR, 3);
   conFoco(h(BloqueCodigo, { codigo: "x", tono: "claro" }), /<pre[^>]*>/g, FOCO_INTERIOR);
-  // Sobre el código oscuro el contorno es del color del texto del código.
-  conFoco(h(BloqueCodigo, { codigo: "x" }), /<pre[^>]*>/g, FOCO_INTERIOR.replace("focus-visible:outline-ring", "focus-visible:outline-codigo-foreground"));
+  // Sobre el código oscuro el contorno es del color del texto del código y va más adentro: pegado al borde se confunde con la tarjeta clara.
+  conFoco(h(BloqueCodigo, { codigo: "x" }), /<pre[^>]*>/g, FOCO_INTERIOR.replace("focus-visible:outline-ring", "focus-visible:outline-codigo-foreground").replace("-outline-offset-2", "-outline-offset-4"));
   conFoco(h(Segmentado, { opciones: [{ id: "a", etiqueta: "A" }, { id: "b", etiqueta: "B" }], valor: "a", onCambio() {} }), /<button[^>]*>/g, FOCO_INTERIOR, 2);
 });
 
@@ -52,4 +52,15 @@ test("la paleta (buscador y opciones), el toast y su acción llevan el foco del 
   const galeria = readFileSync("src/app/ejemplo/galeria.tsx", "utf8");
   assert.match(readFileSync("src/app/ejemplo/tabla.tsx", "utf8"), /title="Refrescar" className=\{cn\(CONTROL_FILTRO, "[^"]*", FOCO\)\}/);
   for (const id of ["g-monto-poner-100", "g-monto-ocultar"]) assert.match(galeria, new RegExp(`id="${id}" className=\\{cn\\("[^"]*", FOCO\\)\\}`), id);
+});
+
+test("el buscador de la paleta redondea su contorno y separa el texto; la zona de toasts tiene foco y nombre traducible", () => {
+  assert.match(readFileSync("src/components/navegacion/paleta.tsx", "utf8"), /className=\{cn\("h-11 w-full rounded-md [^"]*\bpx-2\b[^"]*", FOCO_INTERIOR\)\}/);
+  const toast = readFileSync("src/components/feedback/toast.tsx", "utf8");
+  const [, apertura] = toast.match(/<ToastPrimitive\.Viewport\b([\s\S]*?)>\n/);
+  assert.match(apertura, /aria-label=\{etiqueta\}/);
+  assert.match(apertura, /className=\{cn\("[^"]*", FOCO\)\}/);
+  assert.doesNotMatch(apertura, /outline-none/);
+  assert.match(toast, /etiqueta = "Avisos"/);
+  assert.match(toast, /<Lista etiqueta=\{etiqueta\} /);
 });

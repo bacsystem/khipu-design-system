@@ -110,7 +110,7 @@ export function Paleta({
             onKeyDown={teclas}
             placeholder={placeholder}
             aria-label={placeholder}
-            className={cn("h-11 w-full bg-transparent text-campo md:text-control text-foreground placeholder:text-muted-foreground/70", FOCO_INTERIOR)}
+            className={cn("h-11 w-full rounded-md bg-transparent px-2 text-campo md:text-control text-foreground placeholder:text-muted-foreground/70", FOCO_INTERIOR)}
           />
           <Kbd className="bg-muted shadow-none">Esc</Kbd>
         </div>
