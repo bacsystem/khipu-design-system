@@ -60,21 +60,25 @@ export function CalendarioMes({
   const sinAnterior = !habilitado(`${anio - 1}-12`);
   const sinSiguiente = !habilitado(`${anio + 1}-01`);
 
+  const llevarFoco = (mes: string) => caja.current?.querySelector<HTMLButtonElement>(`[data-iso="${mes}"]`)?.focus();
   useEffect(() => {
     if (!enfocar.current) return;
     enfocar.current = false;
-    caja.current?.querySelector<HTMLButtonElement>(`[data-iso="${foco}"]`)?.focus();
+    llevarFoco(foco);
   }, [foco]);
 
   function teclado(e: KeyboardEvent<HTMLTableElement>) {
-    const origen = (e.target as Partial<HTMLElement>).dataset?.iso ?? foco;
+    // Un mes deshabilitado puede tener el foco (un clic se lo da), pero las teclas no parten de él.
+    const enfocado = (e.target as Partial<HTMLElement>).dataset?.iso;
+    const origen = enfocado && habilitado(enfocado) ? enfocado : foco;
     const saltos: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3, PageUp: -12, PageDown: 12 };
     const destino = e.key === "Home" ? `${origen.slice(0, 4)}-01` : e.key === "End" ? `${origen.slice(0, 4)}-12` : e.key in saltos ? sumarAlMes(origen, saltos[e.key]) : null;
     if (destino === null) return;
     e.preventDefault();
     // La tecla llega hasta `min`/`max` y no pasa.
     const nuevo = acotarMes(destino, min, max);
-    if (nuevo === origen) return;
+    // Sin cambio de estado no corre el efecto: el foco se pone aquí y no queda nada pendiente.
+    if (nuevo === foco) return llevarFoco(nuevo);
     enfocar.current = true;
     setFoco(nuevo);
   }
@@ -128,7 +132,10 @@ export function CalendarioMes({
                       onClick={() => {
                         if (libre) onElegir(m.mes);
                       }}
-                      onFocus={() => setFoco(m.mes)}
+                      // Uno deshabilitado no puede ser el del tabulador.
+                      onFocus={() => {
+                        if (libre) setFoco(m.mes);
+                      }}
                       className={cn(
                         "h-control w-full rounded-full text-control transition-colors duration-(--duracion-rapida) ease-salida",
                         FOCO,

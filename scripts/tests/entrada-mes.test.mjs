@@ -95,3 +95,19 @@ test("el teclado se detiene en min y max, y las flechas de año se acotan", () =
   const otro = tras((a) => elementos(a, (e) => e.props["aria-label"] === "Año anterior")[0].props.onClick(), { valor: "2026-09", min: "2025-11" });
   assert.deepEqual(tabulable(otro), ["2025-11"]);
 });
+
+for (const [key, desde, destino] of [["ArrowRight", "2026-12", "2027-01"], ["ArrowDown", "2026-11", "2027-02"], ["ArrowLeft", "2026-01", "2025-12"], ["ArrowUp", "2026-02", "2025-11"]]) {
+  test(`teclado: ${key} desde ${desde} cruza de año hasta ${destino}`, () => {
+    const arbol = tras(tecla(key, desde), { valor: desde });
+    assert.deepEqual(tabulable(arbol), [destino]);
+    assert.equal(anioDe(arbol), Number(destino.slice(0, 4)));
+  });
+}
+
+test("un mes deshabilitado que recibe el foco no pasa a ser el del tabulador ni el origen de las teclas", () => {
+  const props = { valor: "2025-03", min: "2025-03" };
+  const enfocar = (mes) => (a) => elementos(a, (e) => e.props["data-iso"] === mes)[0].props.onFocus();
+  assert.deepEqual(tabulable(tras(enfocar("2025-02"), props)), ["2025-03"]);
+  assert.deepEqual(tabulable(tras(enfocar("2025-05"), props)), ["2025-05"]);
+  assert.deepEqual(tabulable(tras(tecla("ArrowRight", "2025-02"), props)), ["2025-04"]);
+});
