@@ -1,26 +1,12 @@
 "use client";
 
 import { m, useReducedMotion } from "motion/react";
-import { useSyncExternalStore } from "react";
+import { useNaceQuieto } from "@/components/datos/nace-quieto";
 import { MovimientoLocal } from "@/components/movimiento";
 import { CURVA_SALIDA, DURACION } from "@/lib/movimiento";
 
-const sinSuscripcion = () => () => {};
-const siempre = () => true;
-const nunca = () => false;
-
-/**
- * Si un elemento animado debe nacer ya en su estado final (`initial={false}`): con «reducir movimiento» y montado en el cliente. En el
- * servidor y al hidratar es `false` aunque el usuario tenga la preferencia: el HTML tiene que coincidir. Solo decide `initial`; la
- * `transition` se acorta con `useReducedMotion()`, que al hidratar ya vale lo real cuando Motion arranca la animación.
- *
- * @internal Lo comparten los gráficos; no es API del kit.
- */
-export function useNaceQuieto(reducir: boolean | null): boolean {
-  // Al hidratar React usa el tercer argumento (el del servidor); en un montaje de cliente, el segundo.
-  const enCliente = useSyncExternalStore(sinSuscripcion, siempre, nunca);
-  return enCliente && reducir === true;
-}
+/** @internal Re-export para quien ya lo importaba de aquí; vive en `./nace-quieto`. */
+export { useNaceQuieto };
 
 /**
  * Trazo SVG que se dibuja al montarse (`pathLength` 0 → 1). Es de cliente para que `Sparkline` (Server Component) y los
