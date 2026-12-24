@@ -318,7 +318,7 @@ El selector de tema **no** está en la top bar: vive en el menú de usuario.
 ## 9. Botones
 
 ### `ui/button.tsx` (cva)
-Base: `inline-flex items-center rounded-full text-control font-medium transition-all focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px disabled:opacity-50`.
+Base (resumida; la lista completa está en `buttonVariants` de `src/components/ui/button.tsx`): `inline-flex items-center rounded-full text-control font-medium`, foco `focus-visible:ring-2 focus-visible:ring-ring/50` con separación del fondo y `disabled:opacity-50`. Al pulsar se hunde un 2 % con escala (`motion-safe:active:scale-[0.98]`, lo mismo que la receta `PRESION` de `src/lib/estilos.ts`), salvo si abre un menú (`aria-haspopup`); con «reducir movimiento» no se mueve.
 
 | Variante | Estilo | Uso |
 |---|---|---|
