@@ -102,13 +102,11 @@ export const FOCO_FORZADO_VISIBLE = "forced-colors:focus-visible:outline-2 force
 export const FOCO_CAMPO_VISIBLE = `focus-visible:border-acento-texto focus-visible:ring-3 focus-visible:ring-acento/55 dark:focus-visible:border-acento dark:focus-visible:ring-acento/25 ${FOCO_FORZADO_VISIBLE}`;
 /** Opción resaltada de una lista con foco itinerante (`data-highlighted`): en colores forzados el fondo se anula; el resaltado es un contorno hacia dentro (#273; la misma de `Menu`, #278). */
 export const OPCION_FORZADA = "forced-colors:data-highlighted:outline-2 forced-colors:data-highlighted:outline-solid forced-colors:data-highlighted:-outline-offset-2";
-// Estados de una fecha (o de cualquier opción) en colores forzados, donde el fondo y el color del texto se anulan. Son borde o
-// subrayado, nunca `outline`, que queda para el foco y la opción resaltada; fuera de ese modo no generan nada.
-/** Elegido o activo: borde continuo de 2 px. */
+/** Elegido o activo en colores forzados, donde su fondo se anula: borde continuo de 2 px (`outline` queda para el foco). Fuera de ese modo no hace nada (#298). */
 export const SELECCION_FORZADA = "forced-colors:border-2 forced-colors:border-solid";
-/** Dentro de un rango sin ser extremo: borde punteado de 1 px. */
+/** Dentro de un rango sin ser extremo, en colores forzados, donde su fondo se anula: borde punteado de 1 px, distinto de `SELECCION_FORZADA`. Fuera de ese modo no hace nada (#298). */
 export const TRAMO_FORZADO = "forced-colors:border forced-colors:border-dashed";
-/** Hoy o el período actual: subrayado; se combina con las otras marcas. */
+/** Hoy o el período actual en colores forzados, donde su color se anula: subrayado, que se combina con `SELECCION_FORZADA` y `TRAMO_FORZADO`. Fuera de ese modo no hace nada (#298). */
 export const ACTUAL_FORZADO = "forced-colors:underline forced-colors:underline-offset-4";
 /** Foco de teclado de un campo con error: contorno de `--ring` separado 2 px del borde rojo (el rojo y el acento no llegan a 3:1 pegados; con la superficie entre medias, sí). `CAMPO_BASE`, `ERROR_CAMPO` y `SELECT_NATIVO` lo llevan escrito. */
 export const FOCO_ERROR_CAMPO =
