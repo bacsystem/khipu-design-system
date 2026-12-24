@@ -1,7 +1,7 @@
 "use client";
 
 import { Toast as ToastPrimitive } from "@base-ui/react/toast";
-import { CheckCircleIcon, InfoIcon, WarningCircleIcon, WarningIcon, } from "@phosphor-icons/react";
+import { CheckCircleIcon, InfoIcon, WarningCircleIcon, WarningIcon } from "@phosphor-icons/react";
 import { type ReactNode, useEffect } from "react";
 import { crearCola, crearToast, type Tono, tonoDe } from "@/lib/cola-toast";
 import { Spinner } from "@/components/feedback/spinner";

@@ -9,7 +9,7 @@ import { cargarTsx } from "./cargar-tsx.mjs";
 
 const fuente = (ruta) => readFileSync(fileURLToPath(new URL(`../../src/components/${ruta}.tsx`, import.meta.url)), "utf8");
 
-const { BotonCerrar } = await cargarTsx("components/ui/boton-cerrar");
+const { BotonCerrar, CERRAR_DE_VENTANA } = await cargarTsx("components/ui/boton-cerrar");
 const { Alerta } = await cargarTsx("components/feedback/alerta");
 const { Banner } = await cargarTsx("components/feedback/banner");
 
@@ -94,10 +94,30 @@ test("Banner y Alerta usan BotonCerrar chico y con el color de la banda", () => 
   }
 });
 
+test("BotonCerrar: `heredarColor` no pinta fondo al pasar el ratón y anima su opacidad", () => {
+  const heredado = boton(pintar(BotonCerrar, { tamano: "sm", heredarColor: true })).clases;
+  assert.ok(heredado.includes("not-disabled:hover:bg-transparent"));
+  assert.ok(!heredado.includes("not-disabled:hover:bg-secondary"), "el fondo del hover taparía el color de la banda");
+  assert.ok(heredado.includes("not-disabled:hover:opacity-100"));
+  assert.ok(heredado.includes("transition-[color,background-color,opacity]"));
+});
+
+// El aspecto de cada X es el que tenía antes de ser común (#124).
+test("BotonCerrar: la compacta es atenuada y la de 32 px no", () => {
+  assert.ok(boton(pintar(BotonCerrar, { tamano: "sm" })).clases.includes("text-muted-foreground/70"));
+  assert.ok(!boton(pintar(BotonCerrar, {})).clases.includes("text-muted-foreground/70"));
+});
+
+test("la X de Dialog y Sheet conserva el hover apagado y se hunde al pulsar", () => {
+  const { clases } = boton(pintar(BotonCerrar, { className: CERRAR_DE_VENTANA }));
+  for (const clase of ["not-disabled:hover:bg-muted", "dark:not-disabled:hover:bg-muted/50", "motion-safe:active:scale-[0.98]", "bg-clip-padding", "transition-[color,background-color,transform]"]) assert.ok(clases.includes(clase), clase);
+  assert.ok(!clases.includes("not-disabled:hover:bg-secondary"));
+});
+
 // Sheet, Dialog y Toast no montan su portal en SSR, y PanelLateral y Popover viven dentro de uno: se mira el fuente.
 const CONSUMIDORES = {
-  "ui/dialog": /render=\{<BotonCerrar etiqueta=\{etiquetaCerrar\} className="absolute top-4 right-4" \/>\}/,
-  "ui/sheet": /render=\{<BotonCerrar etiqueta=\{etiquetaCerrar\} className="absolute top-4 right-4" \/>\}/,
+  "ui/dialog": /render=\{<BotonCerrar etiqueta=\{etiquetaCerrar\} className=\{cn\(CERRAR_DE_VENTANA, "absolute top-4 right-4"\)\} \/>\}/,
+  "ui/sheet": /render=\{<BotonCerrar etiqueta=\{etiquetaCerrar\} className=\{cn\(CERRAR_DE_VENTANA, "absolute top-4 right-4"\)\} \/>\}/,
   "ui/popover": /render=\{<BotonCerrar etiqueta=\{etiquetaCerrar\} tamano="sm" \/>\}/,
   "navegacion/panel-lateral": /render=\{<BotonCerrar etiqueta=\{etiquetaCerrar\} className="-mt-1 -mr-1" \/>\}/,
   "feedback/toast": /render=\{<BotonCerrar etiqueta=\{etiquetaCerrar\} tamano="sm" \/>\}/,

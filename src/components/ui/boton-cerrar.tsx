@@ -3,10 +3,17 @@ import type { ComponentProps } from "react";
 import { FOCO, OBJETIVO_TACTIL } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
-const BASE = `inline-flex shrink-0 items-center justify-center transition-colors duration-(--duracion-rapida) ease-salida ${FOCO} not-disabled:hover:bg-secondary`;
+const BASE = `inline-flex shrink-0 items-center justify-center transition-[color,background-color,opacity] duration-(--duracion-rapida) ease-salida ${FOCO} not-disabled:hover:bg-secondary`;
 const TAMANOS = { default: "size-control rounded-full [&_svg]:size-4", sm: "rounded p-0.5 [&_svg]:size-3.5" } as const;
-const COLOR = "text-texto-terciario not-disabled:hover:text-foreground";
+const COLOR = { default: "text-texto-terciario not-disabled:hover:text-foreground", sm: "text-muted-foreground/70 not-disabled:hover:text-foreground" } as const;
 const COLOR_HEREDADO = "text-current opacity-70 not-disabled:hover:bg-transparent not-disabled:hover:opacity-100";
+
+/**
+ * @internal El aspecto que la X de `Dialog` y `Sheet` ya tenía (el de `Button` fantasma: hover apagado y se hunde al pulsar). Llega con la
+ * CLI porque ellos lo importan; no es API.
+ */
+export const CERRAR_DE_VENTANA =
+  "border border-transparent bg-clip-padding transition-[color,background-color,transform] not-disabled:hover:bg-muted dark:not-disabled:hover:bg-muted/50 motion-safe:active:scale-[0.98]";
 
 /**
  * La X de cerrar del kit. Es un `<button>` (`type="button"`) que recibe el resto de sus props y la `ref`, así que también sirve en el
@@ -28,7 +35,7 @@ export function BotonCerrar({
 }) {
   return (
     // `OBJETIVO_TACTIL` va primero: trae `relative` y el `absolute` de quien lo usa tiene que ganarle.
-    <button type="button" data-slot="boton-cerrar" aria-label={etiqueta} {...props} className={cn(OBJETIVO_TACTIL, BASE, TAMANOS[tamano], heredarColor ? COLOR_HEREDADO : COLOR, className)}>
+    <button type="button" data-slot="boton-cerrar" aria-label={etiqueta} {...props} className={cn(OBJETIVO_TACTIL, BASE, TAMANOS[tamano], heredarColor ? COLOR_HEREDADO : COLOR[tamano], className)}>
       <XIcon weight="bold" aria-hidden />
     </button>
   );

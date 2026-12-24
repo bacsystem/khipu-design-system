@@ -4,7 +4,7 @@ import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "@/lib/utils"
 
-import { BotonCerrar } from "@/components/ui/boton-cerrar"
+import { BotonCerrar, CERRAR_DE_VENTANA } from "@/components/ui/boton-cerrar"
 
 /**
  * Un clic fuera no cierra el modal (`disablePointerDismissal` por defecto): un clic perdido no debe tirar lo escrito en un formulario
@@ -68,7 +68,7 @@ function DialogContent({
           {showCloseButton && (
             <DialogPrimitive.Close
               data-slot="dialog-close"
-              render={<BotonCerrar etiqueta={etiquetaCerrar} className="absolute top-4 right-4" />}
+              render={<BotonCerrar etiqueta={etiquetaCerrar} className={cn(CERRAR_DE_VENTANA, "absolute top-4 right-4")} />}
             />
           )}
         </DialogPrimitive.Popup>

@@ -1,4 +1,4 @@
-import { CheckCircleIcon, InfoIcon, WarningCircleIcon, WarningIcon, } from "@phosphor-icons/react/dist/ssr";
+import { CheckCircleIcon, InfoIcon, WarningCircleIcon, WarningIcon } from "@phosphor-icons/react/dist/ssr";
 import { PESO_ICONO, type IconoComponente } from "@/lib/iconos";
 import type { ReactNode } from "react";
 import { BotonCerrar } from "@/components/ui/boton-cerrar";
