@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { ajustarAltura } from "@/lib/ajustar-altura";
 import { avisoRestantes, TEXTOS_CONTADOR, type TextosContador } from "@/lib/contador-texto";
-import { CAMPO, CAMPO_EN_GRUPO } from "@/lib/estilos";
+import { CAMPO, CAMPO_BASE, CAMPO_EN_GRUPO } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 import { unirIds, useAtributosCampo } from "@/components/formularios/campo-contexto";
 import { useGrupoEntrada } from "@/components/formularios/grupo-entrada-contexto";
@@ -176,10 +176,9 @@ export function AreaTexto({
       aria-invalid={ariaInvalidNativo(ariaInvalid) ?? a["aria-invalid"]}
       aria-describedby={maximo === undefined ? a["aria-describedby"] : unirIds(a["aria-describedby"], idContador)}
       className={cn(
-        CAMPO,
-        "h-auto min-h-20 py-2 leading-relaxed",
-        // `[&]:` porque `cn` no quita el `h-control` de `CAMPO` y con él no crecería; `h-auto!` pisaría la altura que mide el JS.
-        autoAjuste ? "field-sizing-content resize-none [&]:h-auto" : "resize-y",
+        CAMPO_BASE,
+        "min-h-20 py-2 leading-relaxed",
+        autoAjuste ? "field-sizing-content resize-none" : "resize-y",
         className,
       )}
       style={autoAjuste ? { minHeight: altoDeFilas(minFilas), maxHeight: maxFilas === undefined ? undefined : altoDeFilas(maxFilas), ...style } : style}
