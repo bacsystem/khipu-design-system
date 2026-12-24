@@ -19,3 +19,12 @@ test("khipu-ds verificar marca [&]:h-<fijo> en recetas y componentes, y respeta 
     ["fija h-40", "fijaConVariante size-14", "enComponente h-10", "exenta h-40 (exenta)"],
   );
 });
+
+test("las variantes [&…] que apuntan al propio control cuentan; las que bajan a otro elemento no (#262)", () => {
+  const texto = readFileSync(new URL("./fixtures/altura-variantes.tsx", import.meta.url), "utf8");
+  const porLinea = texto.split("\n");
+  const nombre = (h) => porLinea[h.linea - 1].match(/^export const (\w+)/)[1];
+  const enRecetas = ["conPseudoclase", "conClase", "doble", "conAtributo", "conParentesis"];
+  assert.deepEqual(revisarRecetas(texto).map(nombre), enRecetas);
+  assert.deepEqual(analizarTexto(texto, { grupos: ["alturas"] }).map(nombre), [...enRecetas, "enComponente"]);
+});
