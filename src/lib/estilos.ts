@@ -88,9 +88,12 @@ export const FOCO_ERROR_CAMPO =
 /** Campo con error (`aria-invalid`): borde y anillo rojo tenue, iguales con y sin foco; el foco lo marca `FOCO_ERROR_CAMPO`. */
 export const ERROR_CAMPO =
   "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/15 dark:aria-invalid:focus-visible:border-destructive dark:aria-invalid:focus-visible:ring-destructive/15 aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-solid aria-invalid:focus-visible:outline-offset-2 aria-invalid:focus-visible:outline-ring";
+/** Foco de teclado de un control que no es un campo (casilla, radio, interruptor, botones del calendario): contorno de 2 px de `--ring`, separado 2 px (llega a 3:1 en claro y en oscuro). Con `outline-none` en el control, `outline-solid` es obligatorio. `CASILLA` lo lleva escrito. */
+export const FOCO_CONTORNO =
+  "focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring";
 /** Caja de una casilla (checkbox), sin etiqueta: `Casilla` (formularios) y la columna de selección de `TablaDatos`. Mide 18 px a propósito: va dentro de una fila con texto, no forma fila con otros controles. */
 export const CASILLA =
-  "flex size-[18px] shrink-0 items-center justify-center rounded-[6px] border-[1.5px] border-input bg-card transition-colors duration-(--duracion-rapida) ease-salida outline-none focus-visible:ring-3 focus-visible:ring-acento/55 data-checked:border-primary data-checked:bg-primary data-indeterminate:border-primary data-indeterminate:bg-primary";
+  "flex size-[18px] shrink-0 items-center justify-center rounded-[6px] border-[1.5px] border-input bg-card transition-colors duration-(--duracion-rapida) ease-salida outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring data-checked:border-primary data-checked:bg-primary data-indeterminate:border-primary data-indeterminate:bg-primary";
 // `text-campo` (16 px) hasta `md`: con menos, iOS Safari amplía la página al enfocar el campo.
 /** Todo lo de `CAMPO` menos la altura: para un área de texto, que crece con `rows` o con su contenido y no forma fila con otros controles. Nunca para un control de una línea: esos usan `CAMPO`. */
 export const CAMPO_BASE =

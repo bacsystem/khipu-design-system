@@ -4,6 +4,7 @@ import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import type { ReactNode } from "react";
 import { useAtributosCampo, useCampo } from "@/components/formularios/campo-contexto";
+import { FOCO_CONTORNO } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 export type Opcion<T extends string> = { valor: T; etiqueta: ReactNode; descripcion?: ReactNode; disabled?: boolean };
@@ -65,9 +66,9 @@ export function GrupoOpciones<T extends string>({
             value={o.valor}
             disabled={o.disabled}
             className={cn(
-              "mt-px flex size-[18px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-input bg-card transition-colors duration-(--duracion-rapida) ease-salida outline-none focus-visible:ring-3 focus-visible:ring-acento/55 data-checked:border-primary data-checked:bg-primary",
-              // El contorno de `FOCO_ERROR_CAMPO`, sin su `aria-invalid:`: la marca la lleva el grupo, no cada radio (ARIA no la admite en ellos).
-              a.invalido && "border-destructive focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring",
+              "mt-px flex size-[18px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-input bg-card transition-colors duration-(--duracion-rapida) ease-salida outline-none data-checked:border-primary data-checked:bg-primary",
+              FOCO_CONTORNO,
+              a.invalido && "border-destructive",
             )}
           >
             <Radio.Indicator className="size-[7px] rounded-full bg-primary-foreground" />
