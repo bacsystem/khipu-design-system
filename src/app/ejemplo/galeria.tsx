@@ -50,6 +50,7 @@ import { Pasos, TarjetaPaso } from "@/components/navegacion/pasos";
 import { Tabs } from "@/components/navegacion/tabs";
 import { DemoAcciones } from "./demo-acciones";
 import { DemoAvisos } from "./demo-avisos";
+import { DemoBotonCerrar } from "./demo-boton-cerrar";
 import { DemoEscena } from "./demo-escena";
 import { DemoIndice } from "./demo-indice";
 import { DemoMenuUsuario } from "./demo-menu-usuario";
@@ -289,6 +290,9 @@ export function Galeria() {
       {/* ── Acciones agrupadas ──────────────────────────────────── */}
       {/* Paso 5.5: entra entre las dos vecinas sin renumerar el resto. */}
       <DemoAcciones className={SECCION} style={pasoEntrada(5.5)} />
+
+      {/* Paso 5.8: entra antes de Feedback sin renumerar el resto. */}
+      <DemoBotonCerrar className={SECCION} style={pasoEntrada(5.8)} />
 
       {/* ── Feedback ─────────────────────────────────────────────── */}
       <section className={SECCION} style={pasoEntrada(6)}>

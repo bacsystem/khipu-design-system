@@ -70,10 +70,10 @@ test("el texto de opcional del campo y el nombre de la X del diálogo y de la ho
   assert.doesNotMatch(campo, />\(opcional\)</);
   const dialogo = leer("src/components/ui/dialog.tsx");
   assert.match(dialogo, /etiquetaCerrar = "Cerrar"/);
-  assert.match(dialogo, /<span className="sr-only">\{etiquetaCerrar\}<\/span>/);
+  assert.match(dialogo, /<BotonCerrar etiqueta=\{etiquetaCerrar\}/);
   const hoja = leer("src/components/ui/sheet.tsx");
   assert.match(hoja, /etiquetaCerrar = "Cerrar"/);
-  assert.match(hoja, /<span className="sr-only">\{etiquetaCerrar\}<\/span>/);
+  assert.match(hoja, /<BotonCerrar etiqueta=\{etiquetaCerrar\}/);
   const confirmacion = leer("src/components/navegacion/dialogo-confirmacion.tsx");
   assert.match(confirmacion, /etiquetaCerrar = "Cerrar"/);
   assert.match(confirmacion, /<DialogContent[^>]*etiquetaCerrar=\{etiquetaCerrar\}/);
@@ -133,12 +133,8 @@ test("el objetivo táctil mide 44 px y lo llevan los botones de icono sueltos", 
   // Fuera de pointer-coarse no hay halo: con mouse el área es la del botón.
   assert.ok(receta.split(" ").every((c) => c === "relative" || c.startsWith("pointer-coarse:")));
   for (const ruta of [
-    "src/components/ui/dialog.tsx",
-    "src/components/ui/sheet.tsx",
-    "src/components/ui/popover.tsx",
-    "src/components/feedback/toast.tsx",
-    "src/components/feedback/banner.tsx",
-    "src/components/navegacion/panel-lateral.tsx",
+    // La X de Dialog, Sheet, Popover, Toast, Banner, Alerta y PanelLateral es `BotonCerrar` (boton-cerrar.test.mjs).
+    "src/components/ui/boton-cerrar.tsx",
     "src/components/navegacion/menu-acciones.tsx",
     "src/components/nav/mobile-nav.tsx",
     "src/components/formularios/calendario.tsx",
@@ -153,10 +149,10 @@ test("el halo táctil de la X del Banner no tapa la acción de al lado", () => {
   const banner = leer("src/components/feedback/banner.tsx");
   const px = (paso) => Number(paso) * 4;
   const gap = px(banner.match(/role=\{tono === "error"[^>]*className=\{cn\("flex items-center gap-([\d.]+)/)?.[1]);
-  const boton = banner.match(/aria-label=\{etiquetaCerrar\} className=\{cn\(OBJETIVO_TACTIL, "([^"]*)"/)?.[1] ?? "";
-  const margen = px(boton.match(/(?:^| )ml-([\d.]+)/)?.[1] ?? 0);
-  const relleno = px(boton.match(/(?:^| )p-([\d.]+)/)?.[1]);
-  const icono = px(banner.match(/<XIcon weight="bold" className="size-([\d.]+)"/)?.[1]);
+  const x = leer("src/components/ui/boton-cerrar.tsx").match(/sm: "([^"]*)"/)?.[1] ?? "";
+  const margen = px(banner.match(/<BotonCerrar [^>]*tamano="sm"[^>]*className="(?:[^"]* )?ml-([\d.]+)/)?.[1] ?? 0);
+  const relleno = px(x.match(/(?:^| )p-([\d.]+)/)?.[1]);
+  const icono = px(x.match(/\[&_svg\]:size-([\d.]+)/)?.[1]);
   const objetivo = Number(leer("src/styles/theme.css").match(/--spacing-objetivo-tactil:\s*([\d.]+)rem/)?.[1]) * 16;
   const sobresale = (objetivo - (icono + 2 * relleno)) / 2;
   assert.ok(gap + margen >= sobresale, `separación ${gap + margen} px < halo ${sobresale} px`);
