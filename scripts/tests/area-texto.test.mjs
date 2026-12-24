@@ -58,9 +58,12 @@ test("respaldo de altura: devuelve el scroll de la página y de los contenedores
   const caja = (scrollTop, parentElement = null) => ({ scrollTop, scrollLeft: 0, parentElement, scrollTo({ top, behavior }) { this.scrollTop = top; this.behavior = behavior; } });
   const pagina = caja(1240);
   const panel = caja(80, caja(0, pagina));
-  let alto = "81px";
-  const area = Object.assign(caja(12, panel), {
-    scrollHeight: 100,
+  let alto = "300px"; // el texto se acaba de borrar
+  const area = Object.defineProperties(caja(12, panel), Object.getOwnPropertyDescriptors({
+    // Como en el navegador: sin pasar antes por `auto`, `scrollHeight` no baja del alto que ya tiene.
+    get scrollHeight() {
+      return alto === "auto" ? 100 : Math.max(100, parseInt(alto, 10) - 2);
+    },
     offsetHeight: 83,
     clientHeight: 81,
     style: {
@@ -70,11 +73,36 @@ test("respaldo de altura: devuelve el scroll de la página y de los contenedores
         if (v === "auto") for (const el of [area, panel, pagina]) el.scrollTop = 0;
       },
     },
-  });
+  }));
   ajustarAltura(area);
   assert.equal(alto, "102px");
   assert.deepEqual([area.scrollTop, panel.scrollTop, pagina.scrollTop], [12, 80, 1240]);
   assert.equal(pagina.behavior, "instant");
+});
+
+test("respaldo de altura: con `field-sizing` no mide ni toca la altura", (t) => {
+  const antes = globalThis.CSS;
+  t.after(() => {
+    globalThis.CSS = antes;
+  });
+  globalThis.CSS = { supports: (propiedad, valor) => propiedad === "field-sizing" && valor === "content" };
+  const tocado = [];
+  const area = {
+    scrollTop: 0,
+    scrollLeft: 0,
+    parentElement: null,
+    get scrollHeight() {
+      tocado.push("scrollHeight");
+      return 100;
+    },
+    style: {
+      set height(v) {
+        tocado.push(v);
+      },
+    },
+  };
+  ajustarAltura(area);
+  assert.deepEqual(tocado, []);
 });
 
 test("contador sin maxLength no pinta nada", () => {
