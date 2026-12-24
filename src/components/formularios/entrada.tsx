@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { ajustarAltura } from "@/lib/ajustar-altura";
 import { avisoRestantes, TEXTOS_CONTADOR, type TextosContador } from "@/lib/contador-texto";
 import { CAMPO, CAMPO_EN_GRUPO } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
@@ -48,14 +49,6 @@ export function Entrada({
   );
 }
 
-/** Con `field-sizing` el navegador mide solo; sin él (Firefox, Safari anteriores a 26.2) se mide `scrollHeight`. */
-function ajustarAltura(area: HTMLTextAreaElement) {
-  if (typeof CSS !== "undefined" && CSS.supports("field-sizing", "content")) return;
-  area.style.height = "auto";
-  // `scrollHeight` no cuenta el borde; los topes los ponen `min-height` y `max-height`.
-  area.style.height = `${area.scrollHeight + area.offsetHeight - area.clientHeight}px`;
-}
-
 /** Alto de `filas` líneas más el `py-2` y el borde de 1 px. */
 const altoDeFilas = (filas: number) => `calc(${filas}lh + 1rem + 2px)`;
 
@@ -64,6 +57,8 @@ const altoDeFilas = (filas: number) => `calc(${filas}lh + 1rem + 2px)`;
  * `autoAjuste` la hace crecer con el texto, entre `minFilas` (3) y `maxFilas` (sin tope); a partir de ahí se desplaza.
  * `contador`, junto con `maxLength`, pinta «120/250» debajo y avisa al lector de pantalla cerca del límite (último 10 %).
  * Cuenta como `maxLength`: en unidades UTF-16 (un emoji suele valer 2).
+ * Un valor puesto por código sin evento `input` (`ref.current.value = …`, el `setValue` de react-hook-form) se ve en el contador
+ * y en la altura medida por JS al siguiente render del componente; para que sea inmediato, contrólalo con `value` o dispara `input`.
  */
 export function AreaTexto({
   className,
@@ -119,15 +114,21 @@ export function AreaTexto({
   // Sin `value`, el largo vive en el DOM.
   const [largoDom, setLargoDom] = useState(() => String(props.defaultValue ?? "").length);
   const largo = props.value !== undefined ? String(props.value).length : largoDom;
+  // Último valor medido: medir fuerza un layout, así que solo se hace cuando el texto cambia (o el ancho).
+  const medido = useRef<string | null>(null);
   const sincronizar = useCallback(() => {
     const el = area.current;
     if (!el) return;
+    medido.current = el.value;
     if (autoAjuste) ajustarAltura(el);
     if (maximo !== undefined) setLargoDom(el.value.length);
   }, [autoAjuste, maximo]);
 
-  // En cada render: `value` nuevo, o un valor puesto por ref antes de volver a pintar.
-  useLayoutEffect(sincronizar);
+  // Al montar y si cambian los topes; después, en cada render, solo si el texto es otro (`value` nuevo o puesto por ref).
+  useLayoutEffect(sincronizar, [sincronizar, minFilas]);
+  useLayoutEffect(() => {
+    if (area.current && area.current.value !== medido.current) sincronizar();
+  });
 
   useEffect(() => {
     const el = area.current;
@@ -140,8 +141,10 @@ export function AreaTexto({
     const formulario = el.form;
     formulario?.addEventListener("reset", alReiniciar);
     // Al cambiar el ancho cambian los saltos de línea (y un área oculta al montar mide 0). El alto no se mira: lo cambia el ajuste.
-    let ancho = el.offsetWidth;
-    const observador = autoAjuste
+    // Con `field-sizing` no hay nada que observar.
+    const porJs = autoAjuste && !CSS.supports("field-sizing", "content");
+    let ancho = porJs ? el.offsetWidth : 0;
+    const observador = porJs
       ? new ResizeObserver(() => {
           if (el.offsetWidth === ancho) return;
           ancho = el.offsetWidth;

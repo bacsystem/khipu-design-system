@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { cargarTsx } from "./cargar-tsx.mjs";
 
 const { Campo, AreaTexto } = await cargarTsx("components/formularios/campo");
+const { ajustarAltura } = await cargarTsx("lib/ajustar-altura");
 const { avisoRestantes, TEXTOS_CONTADOR } = await cargarTsx("lib/contador-texto");
 
 const pintar = (p) => renderToStaticMarkup(h(AreaTexto, { id: "x", ...p }));
@@ -46,6 +47,34 @@ test("contador: cuenta lo escrito, con value o defaultValue, y describe el área
     assert.match(area(html), /maxLength="250"/);
   }
   assert.match(pintar({ contador: true, maxLength: 9 }), /<span aria-live="polite" class="sr-only"><\/span>/);
+});
+
+test("contador: cuenta en unidades UTF-16, como `maxLength`", () => {
+  assert.match(pintar({ contador: true, maxLength: 5, value: "😀", onChange() {} }), />2\/5</);
+});
+
+// El recorte del scroll se simula: al poner `height: auto`, los ancestros pierden su `scrollTop`.
+test("respaldo de altura: devuelve el scroll de la página y de los contenedores", () => {
+  const caja = (scrollTop, parentElement = null) => ({ scrollTop, scrollLeft: 0, parentElement, scrollTo({ top, behavior }) { this.scrollTop = top; this.behavior = behavior; } });
+  const pagina = caja(1240);
+  const panel = caja(80, caja(0, pagina));
+  let alto = "81px";
+  const area = Object.assign(caja(12, panel), {
+    scrollHeight: 100,
+    offsetHeight: 83,
+    clientHeight: 81,
+    style: {
+      get height() { return alto; },
+      set height(v) {
+        alto = v;
+        if (v === "auto") for (const el of [area, panel, pagina]) el.scrollTop = 0;
+      },
+    },
+  });
+  ajustarAltura(area);
+  assert.equal(alto, "102px");
+  assert.deepEqual([area.scrollTop, panel.scrollTop, pagina.scrollTop], [12, 80, 1240]);
+  assert.equal(pagina.behavior, "instant");
 });
 
 test("contador sin maxLength no pinta nada", () => {

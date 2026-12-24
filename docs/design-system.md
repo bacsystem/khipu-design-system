@@ -878,7 +878,7 @@ Props nuevas, todas opcionales: `icono`, `tono` (`ok | aviso | error | neutro | 
 
 `AreaTexto` mide 3 líneas como mínimo y se redimensiona a mano. Dos props opcionales, independientes:
 
-- **`autoAjuste`:** crece y encoge con el texto, entre `minFilas` (3) y `maxFilas` (sin tope); al llegar se desplaza por dentro. Usa `field-sizing: content` y, donde no existe, mide por JS (al escribir, al cambiar `value`, al cambiar el ancho y en `form.reset()`). Quita el tirador.
+- **`autoAjuste`:** crece y encoge con el texto, entre `minFilas` (3) y `maxFilas` (sin tope); al llegar se desplaza por dentro. Usa `field-sizing: content` y, donde no existe, mide por JS (al escribir, al cambiar `value`, al cambiar el ancho y en `form.reset()`), sin mover el scroll. Un valor puesto por código sin evento `input` (el `setValue` de react-hook-form) se recoge en el siguiente render del componente. Quita el tirador.
 - **`contador`** (con `maxLength`; sin él no pinta nada): «120/250» debajo, en rojo solo si un `value` puesto por código se pasa. El lector de pantalla oye «120 de 250 caracteres» al entrar y, en el último 10 %, lo que queda, un segundo después de dejar de escribir. `textosContador` traduce los tres textos.
 - **Qué cuenta:** lo mismo que `maxLength`, unidades UTF-16 (un emoji suele valer 2). Si tu API cuenta otra cosa, valida también en el servidor.
 - **Maquetación:** con contador, el área y la cifra van en un `div`; `className` y `ref` siguen siendo del `textarea`.
