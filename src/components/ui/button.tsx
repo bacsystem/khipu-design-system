@@ -21,7 +21,7 @@ const buttonVariants = cva(
           "bg-accent text-accent-foreground not-disabled:hover:bg-[color-mix(in_oklch,var(--accent),var(--accent-foreground)_8%)] aria-expanded:bg-accent aria-expanded:text-accent-foreground",
         link: "text-primary underline-offset-4 not-disabled:hover:underline",
       },
-      // Todos los tamaños miden h-control (34 px, la altura única de control, §4): cambian el padding y el texto, no la altura.
+      // Todos los tamaños miden h-control (32 px, la altura única de control, §4): cambian el padding y el texto, no la altura.
       // `xs`/`icon-xs` son la excepción: solo van DENTRO de otro control (un copiar dentro de un input), nunca en una fila.
       size: {
         default:

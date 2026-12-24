@@ -125,7 +125,7 @@
 
   /* controls */
   .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-  .btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 8px; font: inherit; font-size: 12px; font-weight: 500; border: 1px solid transparent; cursor: pointer; white-space: nowrap; color: var(--foreground); background: transparent; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 8px; font: inherit; font-size: 12px; font-weight: 500; border: 1px solid transparent; cursor: pointer; white-space: nowrap; color: var(--foreground); background: transparent; }
   .btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
   .btn.primary { background: var(--foreground); color: var(--background); box-shadow: var(--shadow-xs); }
   .btn.brand { background: var(--primary); color: var(--primary-foreground); font-weight: 600; box-shadow: var(--shadow-xs); }
@@ -136,12 +136,12 @@
   .btn.danger:hover { background: var(--destructive-soft); }
   .btn.danger-solid { background: var(--destructive); color: var(--primary-foreground); box-shadow: var(--shadow-xs); }
   .btn[disabled] { opacity: .6; cursor: not-allowed; }
-  .btn.sm { height: 34px; padding: 0 10px; font-size: 11px; border-radius: 8px; }
-  .btn.h10 { height: 34px; padding: 0 14px; font-size: 13px; }
-  .btn.h9 { height: 34px; padding: 0 14px; font-size: 13px; }
+  .btn.sm { height: 32px; padding: 0 10px; font-size: 11px; border-radius: 8px; }
+  .btn.h10 { height: 32px; padding: 0 14px; font-size: 13px; }
+  .btn.h9 { height: 32px; padding: 0 14px; font-size: 13px; }
   .btn.xs { height: 24px; padding: 0 6px; font-size: 11px; border-radius: 6px; }
-  .btn.icon { width: 34px; padding: 0; justify-content: center; }
-  .btn.icon.sm { width: 34px; }
+  .btn.icon { width: 32px; padding: 0; justify-content: center; }
+  .btn.icon.sm { width: 32px; }
   .btn.suave { background: var(--accent); color: var(--accent-foreground); }
   .destacada { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; padding: 24px; border-radius: 12px; }
   .destacada .ic { flex-shrink: 0; margin-top: 2px; font-size: 18px; line-height: 1; }
@@ -159,18 +159,18 @@
   .segment span.on { background: var(--card); color: var(--foreground); box-shadow: var(--shadow-2xs); }
   .segment.sm { height: 34px; padding: 2px; gap: 2px; }
   .segment.sm span { padding: 0 10px; font-size: 11px; }
-  .select { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); font-size: 12px; font-weight: 500; box-shadow: var(--shadow-2xs); }
+  .select { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); font-size: 12px; font-weight: 500; box-shadow: var(--shadow-2xs); }
   .select.off { color: var(--muted-foreground); opacity: .7; }
   .field { display: grid; gap: 6px; }
   .field label { font-size: 12px; font-weight: 500; }
-  .field input { height: 34px; width: 100%; border-radius: 8px; border: 1px solid var(--border); background: var(--muted); color: var(--foreground); padding: 0 12px; font: inherit; font-size: 14px; }
+  .field input { height: 32px; width: 100%; border-radius: 8px; border: 1px solid var(--border); background: var(--muted); color: var(--foreground); padding: 0 12px; font: inherit; font-size: 14px; }
   .field input:focus { outline: none; border-color: var(--ring); background: var(--card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 30%, transparent); }
   .field input.err { border-color: var(--destructive); }
   .field .help { font-family: var(--font-mono); font-size: 11px; color: var(--muted-foreground); }
   .field .error { font-size: 13px; color: var(--destructive); }
   .dato { display: grid; gap: 4px; }
   .dato .l { font-size: 12px; font-weight: 500; color: var(--muted-foreground); }
-  .dato .v { height: 34px; display: flex; align-items: center; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--muted); font-family: var(--font-mono); font-size: 13px; font-weight: 500; }
+  .dato .v { height: 32px; display: flex; align-items: center; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--muted); font-family: var(--font-mono); font-size: 13px; font-weight: 500; }
   .dato .v.pend { color: var(--muted-foreground); opacity: .6; cursor: not-allowed; border-style: dashed; }
   .tt { display: inline-flex; height: 34px; padding: 2px; gap: 2px; border-radius: 8px; border: 1px solid var(--border); background: var(--muted); }
   .tt span { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 6px; color: var(--muted-foreground); font-size: 12px; }
@@ -193,7 +193,7 @@
   .right { text-align: right; }
   .tfoot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 16px; background: var(--muted); border-top: 1px solid var(--border); font-size: 12px; color: var(--muted-foreground); }
   .pager { display: inline-flex; align-items: center; gap: 4px; }
-  .pager span { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 8px; font-family: var(--font-mono); font-size: 11px; }
+  .pager span { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; font-family: var(--font-mono); font-size: 11px; }
   .pager span.on { background: var(--foreground); color: var(--background); }
   .seg-sm { display: inline-flex; height: 34px; padding: 2px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); }
   .seg-sm span { min-width: 32px; padding: 0 6px; height: 30px; display: grid; place-items: center; border-radius: 6px; font-family: var(--font-mono); font-size: 11px; color: var(--muted-foreground); }
@@ -225,7 +225,7 @@
   .crumb .sl { color: var(--border); }
   .crumb b { font-weight: 600; }
   .vsep { width: 1px; height: 16px; background: var(--border); flex-shrink: 0; }
-  .search { display: inline-flex; align-items: center; gap: 8px; height: 34px; width: 220px; padding: 0 8px 0 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--muted); color: var(--muted-foreground); font-size: 12px; opacity: .8; }
+  .search { display: inline-flex; align-items: center; gap: 8px; height: 32px; width: 220px; padding: 0 8px 0 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--muted); color: var(--muted-foreground); font-size: 12px; opacity: .8; }
   .search kbd { margin-left: auto; font-family: var(--font-mono); font-size: 10px; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--border); background: var(--card); }
   .topbar-note { display: grid; gap: 4px; padding: 10px 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted-foreground); background: var(--card); }
   .shellbody { display: grid; grid-template-columns: 240px minmax(0,1fr); }
@@ -293,7 +293,7 @@
   .two { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
   @media (max-width: 520px) { .two { grid-template-columns: 1fr; } }
   .secret { display: flex; gap: 8px; align-items: center; }
-  .secret code { flex: 1; min-width: 0; height: 34px; display: flex; align-items: center; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--muted); color: var(--foreground); font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .secret code { flex: 1; min-width: 0; height: 32px; display: flex; align-items: center; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--muted); color: var(--foreground); font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .callout { display: flex; gap: 10px; padding: 10px 12px; border-radius: 8px; font-size: 12px; line-height: 1.5; }
   .callout.warn { background: var(--warning); color: var(--warning-foreground); border: 1px solid var(--warning-border); }
   .callout.ok { background: var(--success); color: var(--success-foreground); border: 1px solid var(--success-border); }
@@ -531,7 +531,7 @@
     <div class="section-head"><h2>Botones y recetas</h2><p>La acción principal es casi negra en claro y casi blanca en oscuro; botones, chips y segmentados son píldoras. El color de la paleta no va en botones. <span class="src">ui/button.tsx · lib/estilos.ts · nav/top-bar.tsx</span></p></div>
     <div class="card pad stack">
       <div>
-        <div class="eyebrow" style="margin-bottom:8px">Top bar · h-control (34 px) · 12px</div>
+        <div class="eyebrow" style="margin-bottom:8px">Top bar · h-control (32 px) · 12px</div>
         <div class="row">
           <button class="btn primary">＋ Crear API key</button>
           <button class="btn outline">▤ Referencia técnica</button>
@@ -542,7 +542,7 @@
         </div>
       </div>
       <div>
-        <div class="eyebrow" style="margin-bottom:8px">Formularios y diálogos · h-control (34 px)</div>
+        <div class="eyebrow" style="margin-bottom:8px">Formularios y diálogos · h-control (32 px)</div>
         <div class="row">
           <button class="btn brand h10">Guardar serie</button>
           <button class="btn outline h10">Cancelar</button>
@@ -572,7 +572,7 @@
         </div>
       </div>
       <div>
-        <div class="eyebrow" style="margin-bottom:8px">Acciones de fila · h-control (34 px) · 12px · separadas por |</div>
+        <div class="eyebrow" style="margin-bottom:8px">Acciones de fila · h-control (32 px) · 12px · separadas por |</div>
         <div class="row">
           <button class="btn ghost sm" disabled title="Regenerar: próximamente">⟳ Regenerar</button><span class="sep">|</span><button class="btn danger sm">⊘ Revocar</button>
           <span class="sep">·</span>
@@ -585,13 +585,13 @@
         <p class="lead" style="font-size:12px;margin-top:6px">Las confirmaciones irreversibles se hacen <b>en línea</b> dentro de la fila, no con un diálogo. El botón copiar (<code>boton-copiar.tsx</code>) cambia a ✓ durante 1,5 s y en filas aparece al pasar el cursor.</p>
       </div>
       <div>
-        <div class="eyebrow" style="margin-bottom:8px">Controles de filtro · h-control (34 px)</div>
+        <div class="eyebrow" style="margin-bottom:8px">Controles de filtro · h-control (32 px)</div>
         <div class="row">
           <div class="segment"><span class="on">Todos</span><span>Facturas</span><span>Boletas</span><span>Notas de crédito</span></div>
           <div class="select">Estado SUNAT: Todos <span style="color:var(--muted-foreground)">▾</span></div>
           <div class="select off" title="Filtro por serie: próximamente">Serie: Todas ▾</div>
           <div class="select off" title="Filtro por período: próximamente">Período: Todos ▾</div>
-          <div class="select" style="width:34px;justify-content:center;padding:0" title="Refrescar lista">⟳</div>
+          <div class="select" style="width:32px;justify-content:center;padding:0" title="Refrescar lista">⟳</div>
           <div class="segment sm"><span class="on">cURL</span><span>Node.js / TS</span><span>Python</span></div>
           <div class="tt"><span class="on">☀</span><span>☾</span><span>▭</span></div>
         </div>
@@ -721,7 +721,7 @@
     <div class="section-head"><h2>Tabla estándar</h2><p>Barra de filtros → contenedor → cabecera muted → filas de 46px → vacío → pie con rango, filas por página y paginación. Mismo esqueleto en comprobantes, series y API keys.</p></div>
     <div class="thead-bar">
       <div class="sec-head"><div class="sec-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></svg></div><div><h3>Llaves de acceso</h3><span class="sub">Solo se guarda el hash · el secreto se muestra una vez, al crearla</span></div></div>
-      <div class="row"><div class="select">Estado: Todas ▾</div><div class="select" style="width:34px;justify-content:center;padding:0">⟳</div></div>
+      <div class="row"><div class="select">Estado: Todas ▾</div><div class="select" style="width:32px;justify-content:center;padding:0">⟳</div></div>
     </div>
     <div class="card" style="overflow:hidden">
       <div style="overflow-x:auto">
