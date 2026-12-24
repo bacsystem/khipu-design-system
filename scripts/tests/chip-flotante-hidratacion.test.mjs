@@ -5,6 +5,7 @@ import { hasReducedMotionListener, prefersReducedMotion } from "motion-dom";
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { cargarTsx } from "./cargar-tsx.mjs";
+import { montarEnCliente } from "./montar-en-cliente.mjs";
 
 const { ChipFlotante } = await cargarTsx("components/patrones/chip-flotante");
 
@@ -53,4 +54,24 @@ test("sin `pulso` no late", () => {
     assert.equal(quieto.initial, false);
     assert.equal(quieto.animate, undefined);
   }
+});
+
+/** Las props del latido en un montaje de cliente (no una hidratación). */
+function latidoMontadoEnCliente(props, reducir) {
+  return conPreferencia(reducir, () => montarEnCliente(ChipFlotante, props)).props.children.props.children.props;
+}
+
+test("un montaje de cliente con «reducir movimiento» nace en su tamaño final: ningún fotograma a 0,7", () => {
+  const quieto = latidoMontadoEnCliente(PROPS, true);
+  assert.equal(quieto.initial, false);
+  assert.deepEqual(quieto.animate, { scale: [1.12, 1] });
+  assert.deepEqual(quieto.transition, { duration: 0 });
+});
+
+test("un montaje de cliente sin la preferencia late desde 0,7", () => {
+  assert.deepEqual(latidoMontadoEnCliente(PROPS, false).initial, { scale: 0.7 });
+});
+
+test("al hidratar con «reducir movimiento», `initial` es el mismo del servidor", () => {
+  assert.deepEqual(latido(PROPS, true).initial, latido(PROPS, null).initial);
 });
