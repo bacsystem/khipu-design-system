@@ -1,8 +1,8 @@
 "use client";
 
 import { CalendarBlankIcon, CaretDownIcon, XIcon } from "@phosphor-icons/react";
-import { useRef, useState, type ReactNode } from "react";
-import { useAtributosCampo } from "@/components/formularios/campo-contexto";
+import { useId, useRef, useState, type ReactNode } from "react";
+import { unirIds, useAtributosCampo } from "@/components/formularios/campo-contexto";
 import { Calendario } from "@/components/formularios/calendario";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { CAMPO, CONTROL_FILTRO, FOCO } from "@/lib/estilos";
@@ -89,9 +89,16 @@ export function EntradaFechaBase({
   const quitar = etiquetaLimpiar ?? TEXTOS[idioma].quitar;
   const [abierto, setAbierto] = useState(false);
   const caja = useRef<HTMLDivElement>(null);
+  const disparador = useRef<HTMLButtonElement>(null);
   const conValor = !!valor;
   const texto = valor ? (formatear ? formatear(valor) : formatearFecha(valor, idioma)) : "";
   const conLimpiar = limpiable && conValor && !disabled;
+  // Con un `<label>` (el de `Campo` o uno propio), la etiqueta es todo el nombre del disparador y al llegar el foco tras la ✕ no
+  // se oiría que quedó vacío: desde ese momento, y mientras no haya valor, el `placeholder` lo describe. Sin `<label>` ya va en
+  // el nombre y se oiría dos veces.
+  const [vaciado, setVaciado] = useState(false);
+  const idVacio = useId();
+  const describirVacio = vaciado && !texto;
 
   return (
     // En un formulario ocupa el ancho de su contenedor, como `Entrada`; `flex` sin `w-full` no empuja a sus vecinos en una fila.
@@ -100,10 +107,11 @@ export function EntradaFechaBase({
       {nombre ? <input type="hidden" name={nombre} value={valor ?? ""} /> : null}
       <Popover open={abierto} onOpenChange={setAbierto}>
         <PopoverTrigger
+          ref={disparador}
           id={id}
           disabled={disabled}
           aria-invalid={a["aria-invalid"]}
-          aria-describedby={a["aria-describedby"]}
+          aria-describedby={describirVacio ? unirIds(idVacio, a["aria-describedby"]) : a["aria-describedby"]}
           render={<button type="button" />}
           className={cn(
             enBarra ? cn(CONTROL_FILTRO, "px-3") : CAMPO,
@@ -114,7 +122,7 @@ export function EntradaFechaBase({
         >
           {etiqueta ? <span className="sr-only">{etiqueta}: </span> : null}
           <CalendarBlankIcon weight={PESO_ICONO} className="size-4 shrink-0 text-muted-foreground" />
-          <span className={cn("min-w-0 flex-1 truncate tabular-nums", !texto && "text-texto-terciario")}>{texto || elegir}</span>
+          <span id={describirVacio ? idVacio : undefined} className={cn("min-w-0 flex-1 truncate tabular-nums", !texto && "text-texto-terciario")}>{texto || elegir}</span>
           {conLimpiar ? null : (
             <CaretDownIcon weight="bold" className="size-3.5 shrink-0 text-texto-terciario transition-transform duration-(--duracion-rapida) ease-salida group-data-popup-open:rotate-180" />
           )}
@@ -144,7 +152,12 @@ export function EntradaFechaBase({
           type="button"
           aria-label={quitar}
           title={quitar}
-          onClick={() => onCambio?.("")}
+          onClick={() => {
+            // La ✕ desaparece al vaciar: sin esto el foco cae en `<body>`.
+            disparador.current?.focus();
+            setVaciado(!!disparador.current?.labels?.length);
+            onCambio?.("");
+          }}
           className={cn("absolute top-1/2 right-2 grid size-5 -translate-y-1/2 place-items-center rounded-full text-texto-terciario transition-colors hover:bg-secondary hover:text-foreground", FOCO)}
         >
           <XIcon weight="bold" className="size-3" />

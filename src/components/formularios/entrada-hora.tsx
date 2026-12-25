@@ -4,7 +4,7 @@ import { Autocomplete as AutocompletePrimitive } from "@base-ui/react/autocomple
 import { CheckIcon, ClockIcon, XIcon } from "@phosphor-icons/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { unirIds, useAtributosCampo } from "@/components/formularios/campo-contexto";
-import { CAMPO, POPUP_LISTA } from "@/lib/estilos";
+import { CAMPO, FOCO, OPCION_FORZADA, POPUP_LISTA } from "@/lib/estilos";
 import type { LocaleFecha } from "@/lib/formato";
 import { analizarHora, filtrarHoras, formatearHora, listaHoras, mensajeValidezHora, motivoVisibleHora, recuperable, salirHora, sincronizarHora, teclearHora, type BorradorHora, type CicloHora, type EstadoHora, type MotivoInvalidoHora } from "@/lib/hora";
 import { PESO_ICONO } from "@/lib/iconos";
@@ -32,8 +32,7 @@ const TEXTOS: Record<LocaleFecha, TextosEntradaHora> = {
 /** Los textos por defecto del idioma (`es` si no se conoce) con los de la app encima. */
 export const textosHora = (locale: LocaleFecha, textos?: Partial<TextosEntradaHora>): TextosEntradaHora => ({ ...(locale === "en" ? TEXTOS.en : TEXTOS.es), ...textos });
 
-const BOTON_CAMPO =
-  "grid size-6 place-items-center rounded-full text-texto-terciario transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-60";
+const BOTON_CAMPO = `grid size-6 place-items-center rounded-full text-texto-terciario transition-colors hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-60 ${FOCO}`;
 
 /**
  * Hora que se puede teclear o elegir de una lista (cada `paso` minutos, desde `min`). `valor` es `"HH:mm"` (`"HH:mm:ss"` con
@@ -216,7 +215,7 @@ export function EntradaHora({
                     key={hora}
                     value={hora}
                     ref={hora === elegida ? alElegida : undefined}
-                    className="flex w-full cursor-pointer data-disabled:cursor-not-allowed items-center justify-between gap-2 rounded-md px-2 py-1.5 text-control font-medium tabular-nums outline-none select-none data-highlighted:bg-accent/70 data-highlighted:text-accent-foreground"
+                    className={`${OPCION_FORZADA} flex w-full cursor-pointer data-disabled:cursor-not-allowed items-center justify-between gap-2 rounded-md px-2 py-1.5 text-control font-medium tabular-nums outline-none select-none data-highlighted:bg-accent/70 data-highlighted:text-accent-foreground`}
                   >
                     {hora}
                     {hora === elegida ? <CheckIcon weight="bold" className="size-4 text-primary" /> : null}

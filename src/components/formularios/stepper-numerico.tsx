@@ -4,6 +4,7 @@ import { MinusIcon, PlusIcon } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 import { useAtributosCampo } from "@/components/formularios/campo-contexto";
 import { acotarDecimales, admiteNegativos, ajustarDecimal, cambioAlSalir, enfocaAlPulsar, esNormalizacionDelTexto, interpretarEntrada, moverValor, pasoConModificadores, textoConDecimales, valorFinito } from "@/lib/decimal";
+import { FOCO_FORZADO_VISIBLE } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 // Las dos variantes miden h-control (altura única de control); `variante` se conserva por compatibilidad.
@@ -96,7 +97,7 @@ export function StepperNumerico({
   };
 
   return (
-    <div className={cn("inline-flex w-fit items-stretch overflow-hidden rounded-full border border-input bg-card focus-within:border-acento-texto focus-within:ring-3 focus-within:ring-acento/55 dark:focus-within:border-acento dark:focus-within:ring-acento/25", "has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/15 dark:focus-within:has-aria-invalid:border-destructive dark:focus-within:has-aria-invalid:ring-destructive/15 has-[[aria-invalid=true]:focus-visible]:outline-2 has-[[aria-invalid=true]:focus-visible]:outline-solid has-[[aria-invalid=true]:focus-visible]:outline-offset-2 has-[[aria-invalid=true]:focus-visible]:outline-ring", t.grupo, className)}>
+    <div className={cn("inline-flex w-fit items-stretch overflow-hidden rounded-full border border-input bg-card focus-within:border-acento-texto focus-within:ring-3 focus-within:ring-acento/55 dark:focus-within:border-acento dark:focus-within:ring-acento/25 forced-colors:has-[input:focus]:outline-2 forced-colors:has-[input:focus]:outline-solid", "has-aria-invalid:border-destructive has-aria-invalid:ring-3 has-aria-invalid:ring-destructive/15 dark:focus-within:has-aria-invalid:border-destructive dark:focus-within:has-aria-invalid:ring-destructive/15 has-[[aria-invalid=true]:focus-visible]:outline-2 has-[[aria-invalid=true]:focus-visible]:outline-solid has-[[aria-invalid=true]:focus-visible]:outline-offset-2 has-[[aria-invalid=true]:focus-visible]:outline-ring", t.grupo, className)}>
       <button
         type="button"
         aria-label={etiquetaDisminuir}
@@ -110,6 +111,8 @@ export function StepperNumerico({
         onClick={() => pulsar(-1)}
         className={cn(
           "flex shrink-0 items-center justify-center text-muted-foreground transition-colors outline-none hover:bg-secondary hover:text-foreground focus-visible:bg-secondary disabled:pointer-events-none disabled:opacity-40",
+          FOCO_FORZADO_VISIBLE,
+          "forced-colors:focus-visible:-outline-offset-2",
           t.boton,
         )}
       >
@@ -174,6 +177,8 @@ export function StepperNumerico({
         onClick={() => pulsar(1)}
         className={cn(
           "flex shrink-0 items-center justify-center text-muted-foreground transition-colors outline-none hover:bg-secondary hover:text-foreground focus-visible:bg-secondary disabled:pointer-events-none disabled:opacity-40",
+          FOCO_FORZADO_VISIBLE,
+          "forced-colors:focus-visible:-outline-offset-2",
           t.boton,
         )}
       >
