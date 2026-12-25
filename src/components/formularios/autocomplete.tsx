@@ -3,7 +3,7 @@
 import { Autocomplete as AutocompletePrimitive } from "@base-ui/react/autocomplete";
 import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import { useAtributosCampo } from "@/components/formularios/campo-contexto";
-import { CAMPO, POPUP_LISTA } from "@/lib/estilos";
+import { CAMPO, OPCION_FORZADA, POPUP_LISTA } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 /**
@@ -54,7 +54,7 @@ export function Autocomplete({
                 <AutocompletePrimitive.Item
                   key={item}
                   value={item}
-                  className="relative flex w-full cursor-pointer data-disabled:cursor-not-allowed items-center rounded-md px-2 py-1.5 text-control font-medium outline-none select-none data-highlighted:bg-accent/70 data-highlighted:text-accent-foreground"
+                  className={`${OPCION_FORZADA} relative flex w-full cursor-pointer data-disabled:cursor-not-allowed items-center rounded-md px-2 py-1.5 text-control font-medium outline-none select-none data-highlighted:bg-accent/70 data-highlighted:text-accent-foreground`}
                 >
                   {item}
                 </AutocompletePrimitive.Item>
