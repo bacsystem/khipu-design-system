@@ -6,14 +6,14 @@ import { useNaceQuieto } from "@/components/datos/nace-quieto";
 import { MovimientoLocal } from "@/components/movimiento";
 import { CURVA_SALIDA, DURACION } from "@/lib/movimiento";
 
-/** @internal Re-export para quien ya lo importaba de aquí; vive en `./nace-quieto`. */
+/** @internal Lo usa quien ya lo importaba de aquí; vive en `./nace-quieto`. No es API pública: puede cambiar o desaparecer en cualquier versión, sin deprecación previa (ADR 0001). */
 export { useNaceQuieto };
 
 /**
  * Con «reducir movimiento» el trazo se ve en su estado final desde el HTML del servidor, antes de hidratar (#212). El final va en
  * `--trazo-final` (1 = completo): es el mismo `stroke-dasharray` que Motion escribe al terminar. `!` porque Motion pinta el inicial en línea.
  *
- * @internal Lo comparte `GraficoAnillos`.
+ * @internal Lo usa `GraficoAnillos`. No es API pública: puede cambiar o desaparecer en cualquier versión, sin deprecación previa (ADR 0001); usa `TrazoAnimado`.
  */
 export const TRAZO_SIN_MOVIMIENTO = "motion-reduce:[stroke-dasharray:calc(var(--trazo-final)*1px)_1px]!";
 

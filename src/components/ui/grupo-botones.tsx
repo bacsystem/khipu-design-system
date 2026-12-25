@@ -44,7 +44,7 @@ const lista = <T extends string>(v: T | readonly T[] | undefined): T[] | undefin
 /**
  * Los `valores` en el orden de `opciones`, sin repetidos y sin los que no están en `opciones`.
  *
- * @internal Se exporta para poder probarla; no es API.
+ * @internal Lo usa `GrupoBotones`, y se exporta para probarla. No es API pública: puede cambiar o desaparecer en cualquier versión, sin deprecación previa (ADR 0001); usa `GrupoBotones`.
  */
 export function valoresSegunOpciones<T extends string>(opciones: readonly OpcionSegmentada<T>[], valores: readonly string[]): T[] {
   return [...new Set(opciones.map((o) => o.valor))].filter((v) => valores.includes(v));

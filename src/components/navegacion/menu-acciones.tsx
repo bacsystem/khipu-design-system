@@ -29,7 +29,7 @@ export type AccionFila = {
 /**
  * Qué se pinta para una acción.
  *
- * @internal Se exporta para poder probarla; no es API.
+ * @internal Lo usa `MenuAcciones`, y se exporta para probarla. No es API pública: puede cambiar o desaparecer en cualquier versión, sin deprecación previa (ADR 0001); usa `MenuAcciones`.
  */
 export function tipoAccion(a: AccionFila): "submenu" | "enlace" | "boton" {
   if (a.hijos?.length) return "submenu";
