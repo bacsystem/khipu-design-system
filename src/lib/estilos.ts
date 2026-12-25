@@ -32,6 +32,8 @@ export const FOCO = "outline-none focus-visible:outline-2 focus-visible:outline-
  * filas de una lista con scroll): con separación hacia fuera, el contorno se cortaría. `SEGMENTO_BASE` y `PESTANA_LINEA_BASE` lo llevan escrito.
  */
 export const FOCO_INTERIOR = "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring";
+/** Límite de una superficie o un control en colores forzados, donde `ring-*` y `shadow-*` se anulan (son `box-shadow`): un borde real de 1 px que pinta el sistema (`outline` queda para el foco y la opción resaltada). Fuera de ese modo no hace nada (#295, #296). Va aquí arriba porque las recetas de botón la interpolan. */
+export const BORDE_FORZADO = "forced-colors:border forced-colors:border-solid";
 /**
  * Foco sobre una superficie invertida (`bg-foreground`: la barra de selección de `TablaDatos`): contorno hacia dentro en `--background`, que
  * contrasta con la barra en claro y en oscuro (15:1 como mínimo; `check:contraste`, par `--background`/`--foreground`); `--ring` es del tema de la
@@ -59,7 +61,7 @@ export const ACCION_PRINCIPAL = `inline-flex h-control items-center gap-1.5 roun
  * otros controles): con `ACCION_PRINCIPAL` + `size-14`, en Tailwind v4 gana `h-control` y el botón mide 56×34 en vez de un círculo.
  */
 export const ACCION_FLOTANTE = `inline-flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ${TRANSICION_CONTROL} not-disabled:hover:bg-primary/85 ${FOCO} ${PRESION} ${DESHABILITADO}`;
-export const ACCION_SECUNDARIA = `inline-flex h-control items-center gap-1.5 rounded-full bg-card px-3.5 text-control font-medium whitespace-nowrap text-foreground ring-1 ring-border ${TRANSICION_CONTROL} not-disabled:hover:bg-secondary ${FOCO} ${PRESION} ${DESHABILITADO}`;
+export const ACCION_SECUNDARIA = `inline-flex h-control items-center gap-1.5 rounded-full bg-card px-3.5 text-control font-medium whitespace-nowrap text-foreground ring-1 ring-border ${BORDE_FORZADO} ${TRANSICION_CONTROL} not-disabled:hover:bg-secondary ${FOCO} ${PRESION} ${DESHABILITADO}`;
 // Select, buscador y refrescar de una barra de filtros: la misma altura que las acciones de arriba.
 export const CONTROL_FILTRO = `h-control rounded-full border border-border bg-card text-control font-medium text-foreground ${FOCO}`;
 /**
@@ -74,9 +76,10 @@ export const SEGMENTADO = `inline-flex min-h-control w-fit flex-nowrap items-cen
 /**
  * Segmento sin fondo de activo: para `Tabs`, que pinta el activo con un indicador que se desliza. El foco es **hacia dentro** (`FOCO_INTERIOR`):
  * la caja segmentada de `Tabs` y `TabsRuta` se desplaza en horizontal (`overflow-x-auto`) y recorta también en vertical.
+ * En colores forzados el foco entra 3 px más, para no fundirse con el borde de 2 px (`SELECCION_FORZADA`) del segmento activo (#296).
  */
 export const SEGMENTO_BASE =
-  "relative inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-control font-medium whitespace-nowrap text-muted-foreground transition-colors duration-(--duracion-rapida) ease-salida outline-none not-disabled:hover:text-foreground focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 data-active:text-foreground aria-[current=page]:text-foreground [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+  "relative inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-control font-medium whitespace-nowrap text-muted-foreground transition-colors duration-(--duracion-rapida) ease-salida outline-none not-disabled:hover:text-foreground focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring forced-colors:focus-visible:-outline-offset-5 disabled:cursor-not-allowed disabled:opacity-50 data-active:text-foreground aria-[current=page]:text-foreground [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
 // El segmento activo se marca con `data-active` (base-ui) o con `aria-current="page"` (un enlace a la vista actual).
 // En oscuro el activo usa `input` (blanco translúcido): `card` es más oscuro que `secondary` y el activo se hundiría.
 export const SEGMENTO = `${SEGMENTO_BASE} data-active:bg-card data-active:shadow-sm dark:data-active:bg-input aria-[current=page]:bg-card aria-[current=page]:shadow-sm dark:aria-[current=page]:bg-input`;
@@ -108,8 +111,6 @@ export const SELECCION_FORZADA = "forced-colors:border-2 forced-colors:border-so
 export const TRAMO_FORZADO = "forced-colors:border forced-colors:border-dashed";
 /** Hoy o el período actual en colores forzados, donde su color se anula: subrayado, que se combina con `SELECCION_FORZADA` y `TRAMO_FORZADO`. Fuera de ese modo no hace nada (#298). */
 export const ACTUAL_FORZADO = "forced-colors:underline forced-colors:underline-offset-4";
-/** Límite de una superficie en colores forzados, donde `ring-*` y `shadow-*` se anulan (son `box-shadow`): un borde real de 1 px que pinta el sistema (`outline` queda para el foco y la opción resaltada). Fuera de ese modo no hace nada (#295). */
-export const BORDE_FORZADO = "forced-colors:border forced-colors:border-solid";
 /** Foco de teclado de un campo con error: contorno de `--ring` separado 2 px del borde rojo (el rojo y el acento no llegan a 3:1 pegados; con la superficie entre medias, sí). `CAMPO_BASE`, `ERROR_CAMPO` y `SELECT_NATIVO` lo llevan escrito. */
 export const FOCO_ERROR_CAMPO =
   "aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-solid aria-invalid:focus-visible:outline-offset-2 aria-invalid:focus-visible:outline-ring";
@@ -144,7 +145,7 @@ export const SELECT_NATIVO =
 // Un deshabilitado NO lleva pointer-events-none (igual que ui/button.tsx): con él `cursor-not-allowed` nunca se vería y el navegador no mostraría su `title`, que es donde el portal dice por qué
 // está bloqueado. Un enlace con `aria-disabled` sí lo lleva (no tiene `:disabled`).
 export const BOTON_PRIMARIO = `inline-flex h-control items-center justify-center gap-1.5 rounded-full bg-primary px-4 text-control font-semibold text-primary-foreground shadow-xs ${TRANSICION_CONTROL} not-disabled:hover:bg-primary/85 ${FOCO} ${PRESION} ${DESHABILITADO}`;
-export const BOTON_SECUNDARIO = `inline-flex h-control items-center justify-center gap-1.5 rounded-full bg-card px-4 text-control font-medium text-foreground ring-1 ring-border ${TRANSICION_CONTROL} not-disabled:hover:bg-secondary ${FOCO} ${PRESION} ${DESHABILITADO}`;
+export const BOTON_SECUNDARIO = `inline-flex h-control items-center justify-center gap-1.5 rounded-full bg-card px-4 text-control font-medium text-foreground ring-1 ring-border ${BORDE_FORZADO} ${TRANSICION_CONTROL} not-disabled:hover:bg-secondary ${FOCO} ${PRESION} ${DESHABILITADO}`;
 export const BOTON_DESTRUCTIVO = `inline-flex h-control items-center justify-center gap-1.5 rounded-full bg-destructive px-4 text-control font-semibold text-destructive-foreground shadow-xs ${TRANSICION_CONTROL} not-disabled:hover:bg-destructive/90 ${FOCO} ${PRESION} ${DESHABILITADO}`;
 
 // El pie de diálogo, PanelLateral, TarjetaPaso y Drawer ya no tiene una altura propia: usa los mismos botones.
