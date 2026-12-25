@@ -4,7 +4,7 @@ import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "@/lib/utils"
 import { CaretDownIcon, CaretUpIcon, CheckIcon } from "@phosphor-icons/react";
-import { ANIMACION_POPUP, ERROR_CAMPO, FOCO_CAMPO_VISIBLE, ROTULO } from "@/lib/estilos"
+import { ANIMACION_POPUP, ERROR_CAMPO, FOCO_CAMPO_VISIBLE, OPCION_FORZADA, ROTULO } from "@/lib/estilos"
 
 const Select = SelectPrimitive.Root
 
@@ -122,7 +122,7 @@ function SelectItem({
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "relative flex min-h-[34px] w-full cursor-pointer data-disabled:cursor-not-allowed items-center gap-2 rounded-[10px] py-1.5 pr-9 pl-2.5 text-control outline-hidden select-none focus:bg-secondary focus:text-foreground data-selected:font-semibold data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+        `${OPCION_FORZADA} relative flex min-h-[34px] w-full cursor-pointer data-disabled:cursor-not-allowed items-center gap-2 rounded-[10px] py-1.5 pr-9 pl-2.5 text-control outline-none select-none focus:bg-secondary focus:text-foreground data-selected:font-semibold data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2`,
         className
       )}
       {...props}

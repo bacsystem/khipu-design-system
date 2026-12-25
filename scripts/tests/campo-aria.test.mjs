@@ -25,6 +25,7 @@ const { StepperNumerico } = await cargarTsx("components/formularios/stepper-nume
 const { Deslizador } = await cargarTsx("components/formularios/deslizador");
 const { ZonaArchivos } = await cargarTsx("components/formularios/zona-archivos");
 const { EntradaRangoFechas } = await cargarTsx("components/formularios/entrada-rango-fechas");
+const { EntradaMes } = await cargarTsx("components/formularios/entrada-mes");
 const { Interruptor } = await cargarTsx("components/formularios/casilla");
 const { GrupoOpciones } = await cargarTsx("components/formularios/opciones");
 
@@ -50,6 +51,7 @@ const CONTROLES = {
   ZonaArchivos: (p) => h(ZonaArchivos, { id: "x", archivo: null, onCambio() {}, ...p }),
   EntradaRangoFechas: (p) => h(EntradaRangoFechas, { id: "x", valor: {}, onCambio() {}, ...p }),
   BuscadorFiltro: (p) => h(Buscador, { id: "x", valor: "", onCambio() {}, ...p }),
+  EntradaMes: (p) => h(EntradaMes, { id: "x", ...p }),
   EntradaDecimal: (p) => h(EntradaDecimal, { id: "x", valor: null, onCambio() {}, ...p }),
 };
 

@@ -135,7 +135,24 @@ function clasesDeControles(texto) {
   return salida;
 }
 
-const lineaDe = (texto, indice) => texto.slice(0, indice).split("\n").length;
+/**
+ * Devuelve `(indice) => línea` (desde 1). Los saltos se localizan una sola vez y cada consulta es una búsqueda binaria: cortar y
+ * partir el prefijo en cada hallazgo costaba en proporción a hallazgos por tamaño (#303).
+ */
+function numeradorDeLineas(texto) {
+  const saltos = [];
+  for (let i = texto.indexOf("\n"); i !== -1; i = texto.indexOf("\n", i + 1)) saltos.push(i);
+  return (indice) => {
+    let bajo = 0;
+    let alto = saltos.length;
+    while (bajo < alto) {
+      const medio = (bajo + alto) >> 1;
+      if (saltos[medio] < indice) bajo = medio + 1;
+      else alto = medio;
+    }
+    return bajo + 1;
+  };
+}
 
 /**
  * Recorre el texto con un autómata de comillas (string, template, comentario de línea y de bloque) y devuelve el código con los
@@ -186,12 +203,13 @@ export const sinComentarios = (texto) => separarComentarios(texto).codigo;
 // Se leen de los comentarios reales, no de cualquier texto: un `// estilos-ok` dentro de un string no exime nada.
 export function leerExenciones(texto, comentarios = separarComentarios(texto).comentarios) {
   const porLinea = new Map();
+  const lineaDe = numeradorDeLineas(texto);
   const patron = /^(?:\/\/|\/\*)\s*(tipografia|alturas|estilos|iconos)-ok\b(?:\s*:\s*([\w/-]+(?:\s*,\s*[\w/-]+)*))?/;
   for (const c of comentarios) {
     const m = c.texto.match(patron);
     if (!m) continue;
     const reglas = m[2] ? m[2].split(",").map((r) => r.trim()).map((r) => (r.includes("/") ? r : `${m[1]}/${r}`)) : null;
-    const linea = lineaDe(texto, c.inicio);
+    const linea = lineaDe(c.inicio);
     (porLinea.get(linea) ?? porLinea.set(linea, []).get(linea)).push({ grupo: m[1], reglas });
   }
   return porLinea;
@@ -289,6 +307,7 @@ export function analizarTexto(original, { grupos = GRUPOS, monto = null } = {}) 
   const { codigo: texto, comentarios } = separarComentarios(original);
   const exenciones = leerExenciones(original, comentarios);
   const lineas = texto.split("\n");
+  const lineaDe = numeradorDeLineas(texto); // los comentarios blanqueados no mueven los saltos: vale para `texto` y `original`
   const hallazgos = [];
   const agregar = (linea, grupo, regla, mensaje, coincidencia) => {
     const id = `${grupo}/${regla}`;
@@ -339,12 +358,12 @@ export function analizarTexto(original, { grupos = GRUPOS, monto = null } = {}) 
     for (const { indice, claves } of estilosEnLinea(texto)) {
       const visuales = claves.filter((k) => !k.startsWith("--") && !PROPIEDADES_NO_VISUALES.has(k));
       if (visuales.length === 0) continue;
-      agregar(lineaDe(texto, indice), "estilos", "style-inline", "style={{}} con propiedades visuales: usa clases con tokens", `style={{${[...new Set(visuales)].sort().join(",")}}}`);
+      agregar(lineaDe(indice), "estilos", "style-inline", "style={{}} con propiedades visuales: usa clases con tokens", `style={{${[...new Set(visuales)].sort().join(",")}}}`);
     }
     if (monto) {
       // Cada `font-mono` se evalúa con su propio elemento (su etiqueta y su contenido), no con toda la línea.
       for (const m of texto.matchAll(/(?<![\w-])font-mono(?![\w-])/g)) {
-        if (monto.test(segmentoDelElemento(texto, m.index))) agregar(lineaDe(texto, m.index), "estilos", "font-mono-monto", "font-mono en un monto: los montos van en Inter con tabular-nums", "font-mono");
+        if (monto.test(segmentoDelElemento(texto, m.index))) agregar(lineaDe(m.index), "estilos", "font-mono-monto", "font-mono en un monto: los montos van en Inter con tabular-nums", "font-mono");
       }
     }
   }
@@ -352,10 +371,10 @@ export function analizarTexto(original, { grupos = GRUPOS, monto = null } = {}) 
   if (activos.has("alturas")) {
     const mensaje = `altura/size sobre un control: todos miden ${nombreAlturaControl(temaDelKit())}, sin sobrescribir`;
     for (const m of texto.matchAll(RECETAS)) {
-      for (const h of alturasFijas(m[2])) agregar(lineaDe(texto, m.index), "alturas", "receta", mensaje, h);
+      for (const h of alturasFijas(m[2])) agregar(lineaDe(m.index), "alturas", "receta", mensaje, h);
     }
     for (const { indice, valor } of clasesDeControles(texto)) {
-      for (const h of alturasFijas(valor)) agregar(lineaDe(texto, indice), "alturas", "componente", mensaje, h);
+      for (const h of alturasFijas(valor)) agregar(lineaDe(indice), "alturas", "componente", mensaje, h);
     }
   }
   return hallazgos.sort((a, b) => a.linea - b.linea);

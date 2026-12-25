@@ -29,6 +29,8 @@ Si tu PR cambia algo de `src/` (también si borra), de `cli/` o de `package.json
 
 Tipos válidos: `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security` (se ordenan así en el release). Una sección vacía, un tipo desconocido o texto antes del primer `###` hacen fallar `npm run changelog:check`. Los cambios incompatibles o que obligan a re-copiar archivos con la CLI van en `Changed` y empiezan con **negrita** (como en las versiones anteriores).
 
+Un export marcado `@internal` no es API pública: puede cambiar o desaparecer en cualquier versión sin deprecación previa, y su cambio va en `Changed` (o en `Removed` si desaparece) sin negrita, con «(`@internal`, ADR 0001)». Cómo se marca y qué reglas cumple: [ADR 0001](docs/adr/0001-exports-internos.md).
+
 - La CI (`.github/workflows/changelog.yml`) falla un PR que cambia `src/`, `cli/` o `package.json` sin **añadir** un fragmento nuevo. Editar un fragmento que ya existe (de otro PR aún sin publicar) no cuenta: si corriges algo todavía no publicado, añade tu propio fragmento (otro `### Fixed`/`Changed` con tu slug) o usa `sin-changelog`. **Opt-out:** ponle la etiqueta `sin-changelog` al PR cuando no cambia nada visible para quien consume el kit (refactor interno, pruebas, la app de ejemplo).
 - Un PR que solo toca docs, `scripts/` o CI no necesita fragmento (si `scripts/` cambia lo que ve quien consume el kit, como `check:*` o `verificar`, añádelo igualmente).
 

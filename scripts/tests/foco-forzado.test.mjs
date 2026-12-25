@@ -71,10 +71,7 @@ test("`ui/Input` y los ítems de `Menu` usan las recetas", () => {
   assert.match(leer("src/components/ui/menu.tsx"), /const ITEM =\s*`\$\{OPCION_FORZADA\} /);
 });
 
-// Pendientes de `nav/` (#273, otro PR).
-const OPCIONES_PENDIENTES = [
-  "src/components/nav/selector-contexto.tsx",
-];
+const OPCIONES_PENDIENTES = [];
 
 // Aplicada de verdad: interpolada en una clase, como argumento de `cn` o escrita a mano. Un import o un comentario no cuentan.
 const aplicaOpcionForzada = (fuente) =>
@@ -86,9 +83,8 @@ test("la guarda de opciones no da por aplicada la receta por un import o un come
 });
 
 test("toda opción resaltada con fondo (`data-highlighted:bg-*`) lleva también el contorno forzado", () => {
-  // `ui/select.tsx` no lo necesita: sus opciones llevan `outline-hidden`, que en colores forzados ya se pinta.
   const malos = componentes
-    .filter(({ archivo, fuente }) => archivo !== "src/components/ui/select.tsx" && /data-highlighted:bg-/.test(fuente) && !aplicaOpcionForzada(fuente))
+    .filter(({ fuente }) => /data-highlighted:bg-/.test(fuente) && !aplicaOpcionForzada(fuente))
     .map((c) => c.archivo);
   assert.deepEqual(malos, OPCIONES_PENDIENTES);
 });
@@ -108,4 +104,50 @@ test("EntradaHora: la ✕ y el botón de la lista llevan FOCO", async () => {
   const botones = [...html.matchAll(/<button[^>]*class="([^"]*)"/g)].map((m) => clases(m[1]));
   assert.equal(botones.length, 2);
   for (const b of botones) for (const c of clases(estilos.FOCO)) assert.ok(b.includes(c), c);
+});
+
+// #287: las opciones de `Select` se resaltan con `focus:bg-*`, así que la guarda de arriba no las ve. `outline-hidden` pinta en colores forzados
+// un contorno en todas: solo la resaltada (`data-highlighted`) puede llevarlo.
+test("en colores forzados solo la opción resaltada de `Select` lleva contorno", () => {
+  const select = componentes.find((c) => c.archivo === "src/components/ui/select.tsx").fuente;
+  // Toda la llamada a `cn`, no solo su primer argumento: un contorno añadido en otro también las pintaría todas.
+  const llamada = select.match(/data-slot="select-item"\s+className=\{cn\(([\s\S]*?)\)\}\s+\{\.\.\.props\}/)?.[1] ?? "";
+  const literal = /"([^"]*)"|'([^']*)'|`([^`]*)`/g;
+  const lista = [...llamada.matchAll(literal)].flatMap((m) => clases(m[1] ?? m[2] ?? m[3]));
+  // Fuera de los literales solo queda `className`: una receta pasada por nombre no se podría revisar aquí.
+  const sobra = llamada.replace(literal, "").replace(/[\s,]/g, "");
+  assert.equal(sobra, "className", `fuera de los literales del \`cn\` solo puede ir \`className\`; queda: ${sobra}`);
+  assert.ok(lista.includes("${OPCION_FORZADA}"), "la resaltada no lleva OPCION_FORZADA");
+  assert.ok(lista.includes("outline-none"), llamada);
+  // Ni `outline-hidden` ni un contorno sin condicionar a `data-highlighted`.
+  assert.deepEqual(lista.filter((c) => /(^|:)outline-(hidden|solid|\d)/.test(c) && !c.includes("data-highlighted:")), []);
+});
+
+// Las opciones escritas a mano (`role="option"`) no tienen `data-highlighted`: la activa es la de `aria-selected` y lleva el contorno sobre él (#273).
+const CONTORNO_ACTIVA = ["outline-2", "outline-solid", "-outline-offset-2"].map((c) => `forced-colors:aria-selected:${c}`);
+const sinContornoDeActiva = (fuente) => {
+  const lista = fuente.replace(/\/\*[\s\S]*?\*\/|(?<![:\w])\/\/[^\n]*/g, "").split(/[\s"'`]+/);
+  return /role="option"/.test(fuente) && !CONTORNO_ACTIVA.every((c) => lista.includes(c));
+};
+
+test("la guarda de la opción activa pide las tres clases, y no las da por puestas en un comentario", () => {
+  const con = (clases) => `<button role="option" className="${clases}" />`;
+  assert.ok(!sinContornoDeActiva(con(CONTORNO_ACTIVA.join(" "))));
+  for (const falta of CONTORNO_ACTIVA) assert.ok(sinContornoDeActiva(con(CONTORNO_ACTIVA.filter((c) => c !== falta).join(" "))), falta);
+  assert.ok(sinContornoDeActiva(`${con("x")} // ${CONTORNO_ACTIVA.join(" ")}`));
+});
+
+test("toda opción escrita a mano lleva el contorno forzado en la activa", () => {
+  assert.ok(componentes.some(({ fuente }) => /role="option"/.test(fuente)), "no hay ninguna que mirar");
+  assert.deepEqual(componentes.filter(({ fuente }) => sinContornoDeActiva(fuente)).map((c) => c.archivo), []);
+});
+
+// Como mucho una opción con contorno: el foco de teclado (`FOCO_INTERIOR`) y la activa tienen que ser la misma. La paleta vive en un portal
+// que el render de servidor no pinta: se mira el fuente.
+test("en la paleta, la opción enfocada pasa a ser la activa y el mouse no la cambia con el foco en la lista", () => {
+  const fuente = readFileSync(join(RAIZ, "src/components/navegacion/paleta.tsx"), "utf8");
+  assert.match(fuente, /onFocus=\{\(\) => setIdx\(i\)\}/);
+  // Y pulsar una opción no le da el foco: solo llega a ella con el teclado.
+  assert.match(fuente, /onMouseDown=\{\(e\) => e\.preventDefault\(\)\}/);
+  assert.match(fuente, /onMouseEnter=\{\(\) => \{\s*if \(!lista\.current\?\.contains\(document\.activeElement\)\) setIdx\(i\);\s*\}\}/);
 });

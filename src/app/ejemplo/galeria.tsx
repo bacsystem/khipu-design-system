@@ -30,6 +30,7 @@ import { EntradaFechaHora } from "@/components/formularios/entrada-fecha-hora";
 import { EntradaHora } from "@/components/formularios/entrada-hora";
 import { EntradaDecimal } from "@/components/formularios/entrada-decimal";
 import { EntradaMonto } from "@/components/formularios/entrada-monto";
+import { EntradaMes } from "@/components/formularios/entrada-mes";
 import { EntradaRangoFechas, type RangoFechas } from "@/components/formularios/entrada-rango-fechas";
 import { GrupoCampos } from "@/components/formularios/grupo-campos";
 import { GrupoCasillas } from "@/components/formularios/grupo-casillas";
@@ -237,6 +238,7 @@ export function Galeria() {
   const [filtroEstados, setFiltroEstados] = useState<("aceptados" | "observados" | "anulados")[]>(["aceptados"]);
   const [bannerVisible, setBannerVisible] = useState(true);
   const [descuento, setDescuento] = useState(15);
+  const [periodo, setPeriodo] = useState("2026-09");
   const [rangoMonto, setRangoMonto] = useState<[number, number]>([200, 1500]);
   const [producto, setProducto] = useState("");
   const [operacion, setOperacion] = useState("0101");
@@ -392,7 +394,7 @@ export function Galeria() {
 
       {/* ── Formularios ─────────────────────────────────────────── */}
       <section className={SECCION} style={pasoEntrada(7)}>
-        <CabeceraSeccion icon={PencilSimpleIcon} titulo="Formularios" subtitulo="campo · combobox · autocomplete · fecha · hora · fecha y hora · monto · decimal · casilla · grupo de casillas · grupo de campos · grupo de entrada · interruptor · opciones · archivos · buscador · stepper · rango de fechas · contraseña · código · google · deslizador" conBorde={false} className="px-0 py-0" />
+        <CabeceraSeccion icon={PencilSimpleIcon} titulo="Formularios" subtitulo="campo · combobox · autocomplete · fecha · hora · fecha y hora · monto · decimal · casilla · grupo de casillas · grupo de campos · grupo de entrada · interruptor · opciones · archivos · buscador · stepper · rango de fechas · mes · contraseña · código · google · deslizador" conBorde={false} className="px-0 py-0" />
         <div className="grid gap-3 sm:grid-cols-2">
           <Buscador etiqueta="Buscar documentos" valor={busqueda} onCambio={setBusqueda} placeholder="Buscar por serie o cliente…" />
           <Campo id="g-buscador-campo" etiqueta="Buscar cliente (variante campo)">
@@ -557,6 +559,9 @@ export function Galeria() {
           </Campo>
           <Campo id="g-rango-en" etiqueta="Issue range (en, hasta max)" ayuda="Calendario de rango con límites">
             <EntradaRangoFechas id="g-rango-en" locale="en" valor={rango} onCambio={setRango} max="2026-09-30" />
+          </Campo>
+          <Campo id="g-periodo" etiqueta="Período" ayuda="Mes del libro electrónico">
+            <EntradaMes id="g-periodo" valor={periodo} onCambio={setPeriodo} min="2025-03" max="2026-12" limpiable nombre="periodo" />
           </Campo>
           <Campo id="g-descuento-deslizador" etiqueta="Descuento" ayuda="Aplica sobre el subtotal">
             <Deslizador id="g-descuento-deslizador" etiqueta="Descuento" valor={descuento} onCambio={(v) => setDescuento(v as number)} min={0} max={50} formato={(v) => `${v}%`} />

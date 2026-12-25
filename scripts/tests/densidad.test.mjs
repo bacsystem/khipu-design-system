@@ -66,7 +66,7 @@ test("ya no existe el diseño «papel»", () => {
 test("EntradaFecha se puede limpiar, se envía en un formulario y tiene el aspecto de la barra de filtros", () => {
   const fecha = leer("src/components/formularios/entrada-fecha.tsx");
   assert.match(fecha, /const conLimpiar = limpiable && conValor && !disabled;/);
-  assert.match(fecha, /onClick=\{\(\) => onCambio\?\.\(""\)\}/);
+  assert.match(fecha, /onCambio\?\.\(""\);/);
   assert.match(fecha, /<input type="hidden" name=\{nombre\} value=\{valor \?\? ""\} \/>/);
   assert.match(fecha, /enBarra \? cn\(CONTROL_FILTRO, "px-3"\) : CAMPO/);
 });

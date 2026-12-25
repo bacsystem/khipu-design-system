@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { analizarTexto, comparar, agrupar, ejecutarVerificar } from "../../cli/verificar.mjs";
+import { analizarTexto, comparar, agrupar, ejecutarVerificar, leerExenciones } from "../../cli/verificar.mjs";
 import { avisoAlturas, revisarRecetas } from "../verificar-alturas.mjs";
 import { nombreAlturaControl } from "../../cli/reglas.mjs";
 import { revisarTexto } from "../verificar-tipografia.mjs";
@@ -297,17 +297,70 @@ test("CLI: en una app de ~400 archivos cuesta una sola pasada de análisis", () 
   assert.ok(proporcion < 1.5, `verificar cuesta ${proporcion.toFixed(2)} veces analizar cada archivo una vez`);
 });
 
-test("analizarTexto: el coste crece en proporción al tamaño del archivo", () => {
-  const corto = LIMPIO.repeat(160);
-  const largo = LIMPIO.repeat(640); // 4 veces más: ~4x si es lineal, ~16x si es cuadrático
+// Se comparan dos mediciones del MISMO total de texto: 16 pasadas sobre un archivo corto frente a una sobre uno 16 veces más
+// largo. Lineal: cuestan lo mismo (~1); cuadrático: el largo cuesta ~16 veces más. El umbral, 4, queda a 4x de cada lado, y las
+// dos duran parecido y se miden intercaladas, así que la carga les pega por igual (#301, como #294). El texto no tiene hallazgos:
+// numerar la línea de cada uno (`lineaDe`) cuesta hoy en proporción a hallazgos por tamaño (#303).
+// Asíncrono y con pausas: a un test síncrono el `timeout` no lo corta, y una mutación muy cuadrática colgaría la suite.
+test("analizarTexto: sin hallazgos, el coste crece en proporción al tamaño del archivo", { timeout: 30_000 }, async (t) => {
+  const corto = LIMPIO.repeat(80);
+  const largo = LIMPIO.repeat(1280);
   const cortos = [];
   const largos = [];
-  for (let ronda = 0; ronda < 3; ronda++) {
+  for (let ronda = 0; ronda < 7; ronda++) {
     cortos.push(cpu(() => { for (let i = 0; i < 16; i++) analizarTexto(corto); }));
-    largos.push(cpu(() => { for (let i = 0; i < 16; i++) analizarTexto(largo); }));
+    largos.push(cpu(() => analizarTexto(largo)));
+    await new Promise(setImmediate);
+    t.signal.throwIfAborted();
   }
   const proporcion = Math.min(...largos) / Math.min(...cortos);
-  assert.ok(proporcion < 8, `4 veces más texto cuesta ${proporcion.toFixed(1)} veces más`);
+  assert.ok(proporcion < 4, `sin hallazgos, un archivo 16 veces más largo cuesta ${proporcion.toFixed(1)} veces más por carácter`);
+});
+
+// Numerar la línea de cada hallazgo o exención no puede releer el archivo desde el principio (#303). Una forma por cada sitio que
+// numera, para que volver atrás en uno solo ponga el test en rojo. Mismo total de texto que arriba, con 400 y 6400 líneas: lineal
+// cuesta ~1; releyendo el prefijo, ~8. El umbral, 3, queda a más de 2,5x de cada lado.
+const NUMERAN = {
+  "exención en comentario": "<i /> // estilos-ok\n",
+  "style en línea": '<i style={{ color: "red" }} />\n',
+  "altura en componente": '<Button className="h-9" />\n',
+  "altura en receta": 'const A_CAMPO = cn(CAMPO, "h-9");\n',
+  "font-mono en monto": '<i className="font-mono">{monto}</i>\n',
+};
+
+test("analizarTexto: con un hallazgo o exención por línea, el coste crece en proporción al tamaño del archivo", { timeout: 60_000 }, async (t) => {
+  const opciones = { monto: /monto/ };
+  for (const [forma, linea] of Object.entries(NUMERAN)) {
+    const corto = linea.repeat(400);
+    const largo = linea.repeat(6400);
+    const cortos = [];
+    const largos = [];
+    for (let ronda = 0; ronda < 5; ronda++) {
+      cortos.push(cpu(() => { for (let i = 0; i < 16; i++) analizarTexto(corto, opciones); }));
+      largos.push(cpu(() => analizarTexto(largo, opciones)));
+      await new Promise(setImmediate);
+      t.signal.throwIfAborted();
+    }
+    const proporcion = Math.min(...largos) / Math.min(...cortos);
+    assert.ok(proporcion < 3, `${forma}: un archivo 16 veces más largo cuesta ${proporcion.toFixed(1)} veces más por carácter`);
+  }
+});
+
+test("analizarTexto: la línea de cada hallazgo y exención es la del archivo (primera, última sin salto y CRLF)", () => {
+  const opciones = { monto: /monto/ };
+  for (const [forma, linea] of Object.entries(NUMERAN)) {
+    const una = linea.trimEnd();
+    for (const salto of ["\n", "\r\n"]) {
+      // En la línea 1, en la 3 y en la 6, que es la última y no termina en salto.
+      const texto = [una, "", una, "/* bloque", "*/", una].join(salto);
+      const hallazgos = analizarTexto(texto, opciones);
+      if (forma === "exención en comentario") {
+        assert.deepEqual([...leerExenciones(texto).keys()], [1, 3, 6], `${forma} ${JSON.stringify(salto)}`);
+      } else {
+        assert.deepEqual(hallazgos.map((h) => h.linea), [1, 3, 6], `${forma} ${JSON.stringify(salto)}`);
+      }
+    }
+  }
 });
 
 test("khipu-ds sin comando lista verificar en la ayuda", () => {
