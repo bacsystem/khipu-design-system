@@ -382,7 +382,7 @@ export function Galeria() {
           Cuando emitas el primero aparecerá aquí con su estado en SUNAT.
         </EstadoVacio>
         <CabeceraPagina
-          volver={<EnlaceVolver href="/ejemplo">Cuentas</EnlaceVolver>}
+          volver={<EnlaceVolver href="/ejemplos/facturacion">Cuentas</EnlaceVolver>}
           titulo="Comercial Andina S.A.C."
           descripcion="Cabecera de una página sin título en la barra superior (backoffice, detalle): volver, título, descripción y acciones."
           acciones={<button type="button" className={ACCION_SECUNDARIA}>Suspender</button>}
@@ -931,8 +931,8 @@ export function Galeria() {
           open={paleta}
           onOpenChange={setPaleta}
           comandos={[
-            { id: "docs", label: "Documentos", detalle: "/ejemplo", grupo: "Ir a", icon: FileTextIcon, href: "/ejemplo" },
-            { id: "series", label: "Series", detalle: "/ejemplo/series", grupo: "Ir a", href: "/ejemplo/series" },
+            { id: "docs", label: "Documentos", detalle: "/ejemplos/facturacion", grupo: "Ir a", icon: FileTextIcon, href: "/ejemplos/facturacion" },
+            { id: "series", label: "Series", detalle: "/ejemplos/series", grupo: "Ir a", href: "/ejemplos/series" },
             { id: "nuevo", label: "Nuevo documento", grupo: "Acciones", icon: PencilSimpleIcon, onSelect: () => toast.info("Nuevo documento") },
           ]}
         />

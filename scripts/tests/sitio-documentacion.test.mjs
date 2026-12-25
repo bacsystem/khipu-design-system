@@ -1,0 +1,97 @@
+// El sitio de documentación de la demo (#321): el catálogo, qué entradas están activas y la plantilla de las páginas.
+import assert from "node:assert/strict";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join, relative, sep } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { cargarTsx } from "./cargar-tsx.mjs";
+
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const APP = join(RAIZ, "src/app");
+const { CATALOGO, ENTRADAS, buscarEntrada } = await cargarTsx("app/_docs/catalogo");
+const { rutasPublicadas } = await cargarTsx("app/_docs/paginas");
+const { anclaDeSeccion, comandoAdd, NOMBRES_AMBIGUOS } = await cargarTsx("app/_docs/referencias");
+const { PaginaComponente, Variante } = await cargarTsx("app/_docs/pagina-componente");
+const { default: IntroduccionPage } = await cargarTsx("app/(docs)/page");
+
+const fuentes = readdirSync(APP, { recursive: true }).filter((f) => f.endsWith(".tsx")).map((f) => join(APP, f));
+/** Las rutas que tienen `page.tsx`, sin los grupos de rutas. */
+const paginas = fuentes
+  .filter((f) => f.endsWith(`${sep}page.tsx`) || f === join(APP, "page.tsx"))
+  .map((f) => `/${relative(APP, dirname(f)).split(sep).filter((s) => s && !/^\(.*\)$/.test(s)).join("/")}`);
+
+test("el catálogo tiene los grupos de la épica en orden, con sus 103 entradas", () => {
+  assert.deepEqual(
+    CATALOGO.map((g) => [g.titulo, g.entradas.length]),
+    [["Empezar", 3], ["Fundamentos", 5], ["Botones y acciones", 11], ["Formularios", 17], ["Fechas y números", 8], ["Datos", 9], ["Feedback", 10], ["Superposiciones", 11], ["Navegación", 7], ["Contenido", 12], ["App shell", 9], ["Ejemplos", 1]],
+  );
+});
+
+test("cada slug y cada ruta del catálogo son únicos", () => {
+  for (const clave of ["slug", "href"]) {
+    const valores = ENTRADAS.map((e) => e[clave]);
+    assert.deepEqual(valores.filter((v, i) => valores.indexOf(v) !== i), [], clave);
+  }
+});
+
+test("las entradas activas son justo las que tienen página", () => {
+  const publicadas = rutasPublicadas();
+  assert.deepEqual(publicadas, ENTRADAS.map((e) => e.href).filter((href) => paginas.includes(href)));
+  for (const href of ["/", "/ejemplos/facturacion"]) assert.ok(publicadas.includes(href), href);
+});
+
+test("ninguna página de componente, fundamento o «Empezar» queda fuera del catálogo (un slug mal escrito la dejaría «pronto»)", () => {
+  const huerfanas = paginas.filter((p) => /^\/(componentes|fundamentos|empezar)\//.test(p) && !ENTRADAS.some((e) => e.href === p));
+  assert.deepEqual(huerfanas, []);
+});
+
+test("la Introducción enlaza las entradas con página y deshabilita las demás con «próximamente»", () => {
+  const html = renderToStaticMarkup(createElement(IntroduccionPage));
+  assert.match(html, /<a [^>]*href="\/ejemplos\/facturacion">Panel de facturación<\/a>/);
+  assert.match(html, /<a [^>]*href="\/galeria">galería<\/a>/);
+  const publicadas = rutasPublicadas();
+  for (const e of ENTRADAS) {
+    if (publicadas.includes(e.href)) assert.ok(html.includes(`href="${e.href}"`), e.href);
+    else {
+      assert.ok(!html.includes(`href="${e.href}"`), e.href);
+      assert.ok(html.includes(`title="${e.titulo}: próximamente"`), e.titulo);
+    }
+  }
+});
+
+test("PaginaComponente presenta título, propósito, importación, comando, variantes, código y su sección de diseño", () => {
+  const pagina = (props) =>
+    renderToStaticMarkup(createElement(PaginaComponente, { slug: "button", modulo: "ui/button", codigo: "codigo-de-muestra", ...props }, createElement(Variante, { titulo: "Tamaños" }, "contenido")));
+  const html = pagina({ seccion: "9. Botones" });
+  const { entrada } = buscarEntrada("button");
+  for (const texto of [entrada.titulo, entrada.descripcion, "khipu-design-system/ui/button", "add button", "Tamaños", "contenido", "codigo-de-muestra"]) assert.ok(html.includes(texto), texto);
+  assert.match(html, /<h1[^>]*>Button<\/h1>/);
+  assert.match(html, /design-system\.md#9-botones"/);
+  assert.doesNotMatch(pagina({}), /design-system\.md/);
+  assert.throws(() => pagina({ slug: "no-existe" }), /no-existe/);
+});
+
+test("el comando pide la clave completa de los nombres que el registro tiene repetidos", () => {
+  const registro = JSON.parse(readFileSync(join(RAIZ, "registry/registry.json"), "utf8"));
+  const cuenta = new Map();
+  for (const clave of Object.keys(registro.items)) cuenta.set(clave.split("/").at(-1), (cuenta.get(clave.split("/").at(-1)) ?? 0) + 1);
+  assert.deepEqual([...cuenta].filter(([, n]) => n > 1).map(([nombre]) => nombre).sort(), [...NOMBRES_AMBIGUOS].sort());
+  assert.match(comandoAdd(["formularios/calendario", "ui/button"]), / add components\/formularios\/calendario button$/);
+});
+
+test("cada `seccion` de una página es un título de docs/design-system.md, y cada `modulo` un archivo de src/components", () => {
+  const titulos = [...readFileSync(join(RAIZ, "docs/design-system.md"), "utf8").matchAll(/^#{2,4} (.+)$/gm)].map((m) => m[1].trim());
+  assert.ok(titulos.includes("9. Botones"));
+  assert.equal(anclaDeSeccion("Indicador superpuesto y estado del avatar (`ui/indicador-badge`, `ui/avatar`)"), "indicador-superpuesto-y-estado-del-avatar-uiindicador-badge-uiavatar");
+  for (const archivo of fuentes) {
+    const fuente = readFileSync(archivo, "utf8");
+    for (const [, seccion] of fuente.matchAll(/\bseccion="([^"]+)"/g)) {
+      if (fuente.includes("<PaginaComponente")) assert.ok(titulos.includes(seccion), `${relative(RAIZ, archivo)}: «${seccion}»`);
+    }
+    for (const [, modulo] of fuente.matchAll(/\bmodulo="([^"]+)"/g)) {
+      assert.ok([".tsx", ".ts"].some((ext) => existsSync(join(RAIZ, "src/components", modulo + ext))), `${relative(RAIZ, archivo)}: ${modulo}`);
+    }
+  }
+});

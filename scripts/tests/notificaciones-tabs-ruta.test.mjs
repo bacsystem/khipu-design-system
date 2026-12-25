@@ -314,7 +314,7 @@ test("H6: los helpers puros viven en lib/navegacion, sin \"use client\", y no se
   for (const f of ["src/components/navegacion/tabs-ruta.tsx", "src/components/nav/centro-notificaciones.tsx"]) {
     assert.ok(!/export (function|const) (indiceActivoRuta|hrefNotificacionSeguro|TEXTOS_NOTIFICACIONES_ES|etiquetaBotonNotificaciones)/.test(leer(f)), f);
   }
-  const pagina = leer("src/app/ejemplo/series/page.tsx");
+  const pagina = leer("src/app/ejemplos/series/page.tsx");
   assert.ok(!/^["']use client["']/m.test(pagina));
   assert.match(pagina, /indiceActivoRuta\(/, "un Server Component lo llama (lo prueba `next build`)");
   assert.match(pagina, /hrefNotificacionSeguro\(/);

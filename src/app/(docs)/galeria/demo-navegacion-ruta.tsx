@@ -8,10 +8,10 @@ import { TabsRuta } from "@/components/navegacion/tabs-ruta";
 /** Instante de hace `minutos` minutos, en ISO: las fechas de la demo siempre son recientes. */
 const hace = (minutos: number) => new Date(Date.now() - minutos * 60_000).toISOString();
 
-// Las pestañas son rutas reales de la demo: «Documentos» (exacta: no sigue activa en /ejemplo/series) y «Series».
+// Las pestañas son rutas reales de la demo: «Documentos» (exacta: no sigue activa en /ejemplos/series) y «Series».
 const ITEMS_TABS = [
-  { href: "/ejemplo", etiqueta: "Documentos", contador: 136, exacto: true },
-  { href: "/ejemplo/series", etiqueta: "Series", contador: "4 activas", tonoContador: "ok" as const },
+  { href: "/ejemplos/facturacion", etiqueta: "Documentos", contador: 136, exacto: true },
+  { href: "/ejemplos/series", etiqueta: "Series", contador: "4 activas", tonoContador: "ok" as const },
 ];
 
 /** `TabsRuta` en sus dos estilos, sobre las dos rutas de la demo. */
@@ -30,8 +30,8 @@ export function DemoNotificaciones({ vacio = false, mostrarCuenta = false }: { v
     vacio
       ? []
       : [
-          { id: "1", titulo: "Factura F001-136 aceptada", descripcion: "CDR recibido de SUNAT.", fecha: hace(5), tono: "ok", href: "/ejemplo", categoria: "sunat", acciones: [{ etiqueta: "Descargar CDR", onClick: () => {} }, { etiqueta: "Ver comprobante", href: "/ejemplo" }], leida: false },
-          { id: "2", titulo: "Boleta B001-2210 con observaciones", descripcion: "Se reintentará a las 16:00.", fecha: hace(42), tono: "aviso", href: "/ejemplo/series", categoria: "sunat", leida: false },
+          { id: "1", titulo: "Factura F001-136 aceptada", descripcion: "CDR recibido de SUNAT.", fecha: hace(5), tono: "ok", href: "/ejemplos/facturacion", categoria: "sunat", acciones: [{ etiqueta: "Descargar CDR", onClick: () => {} }, { etiqueta: "Ver comprobante", href: "/ejemplos/facturacion" }], leida: false },
+          { id: "2", titulo: "Boleta B001-2210 con observaciones", descripcion: "Se reintentará a las 16:00.", fecha: hace(42), tono: "aviso", href: "/ejemplos/series", categoria: "sunat", leida: false },
           { id: "3", titulo: "Nota de crédito FC01-104 rechazada", descripcion: "Error 2335: el comprobante de referencia no existe.", fecha: hace(130), tono: "error", categoria: "stock", leida: false },
           { id: "4", titulo: "Certificado digital: 245 días restantes", fecha: hace(60 * 26), leida: true },
           { id: "5", titulo: "Nueva llave de API creada", descripcion: "Por Ana Torres.", fecha: hace(60 * 50), icono: BellRingingIcon, leida: true },
@@ -45,7 +45,7 @@ export function DemoNotificaciones({ vacio = false, mostrarCuenta = false }: { v
       categorias={vacio ? undefined : [{ id: "sunat", etiqueta: "SUNAT" }, { id: "stock", etiqueta: "Stock" }]}
       onLeer={leer}
       onLeerTodas={() => setNotificaciones((l) => l.map((n) => ({ ...n, leida: true })))}
-      verTodas={{ href: "/ejemplo/series", etiqueta: "Ver historial completo" }}
+      verTodas={{ href: "/ejemplos/series", etiqueta: "Ver historial completo" }}
     />
   );
 }

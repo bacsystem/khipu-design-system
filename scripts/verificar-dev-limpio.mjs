@@ -93,7 +93,7 @@ async function arrancarYParar() {
     for (;;) {
       if (servidor.exitCode !== null) throw new Error(`next dev terminó con ${servidor.exitCode}:\n${salida}`);
       if (Date.now() > limite) throw new Error(`next dev no respondió en ${PLAZO_MS / 1000} s:\n${salida}`);
-      const respuesta = await fetch(`http://localhost:${puerto}/ejemplo`, { signal: AbortSignal.timeout(30_000) }).catch(() => null);
+      const respuesta = await fetch(`http://localhost:${puerto}/`, { signal: AbortSignal.timeout(30_000) }).catch(() => null);
       if (respuesta?.ok) break;
       await esperar(500);
     }

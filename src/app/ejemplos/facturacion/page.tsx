@@ -12,11 +12,10 @@ import { TablaVacia } from "@/components/patrones/pie-tabla";
 import { TextoEscritura } from "@/components/patrones/texto-escritura";
 import { ENTRADA, TARJETA, pasoEntrada } from "@/lib/estilos";
 import { PESO_ICONO } from "@/lib/iconos";
-import { Galeria } from "./galeria";
 import { PiesEjemplo } from "./pies";
 import { TablaEjemplo } from "./tabla";
 
-export default function EjemploPage() {
+export default function FacturacionPage() {
   return (
     <Pagina>
       <header className={`${ENTRADA} flex flex-wrap items-end justify-between gap-3 px-1 pt-1`} style={pasoEntrada(0)}>
@@ -147,8 +146,6 @@ export default function EjemploPage() {
       <section className={`${ENTRADA} ${TARJETA}`} style={pasoEntrada(6)}>
         <TablaVacia icon={<TrayIcon weight={PESO_ICONO} className="size-6" />}>Todavía no hay documentos. Crea el primero con «Nuevo documento».</TablaVacia>
       </section>
-
-      <Galeria />
     </Pagina>
   );
 }

@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // Barrido mecánico del rediseño 0.3.0 (docs/cys/specs/2026-10-31-rediseno-visual-moderno-design.md §4.5).
 // Idempotente: correrlo dos veces no cambia nada. No toca src/lib (las recetas se reescriben a mano).
-// Uso: node scripts/codemod-estilo.mjs [dir…]   (por defecto src/components y src/app/ejemplo)
+// Uso: node scripts/codemod-estilo.mjs [dir…]   (por defecto src/components y src/app)
 
 import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const POR_DEFECTO = ["src/components", "src/app/ejemplo"];
+const POR_DEFECTO = ["src/components", "src/app"];
 const B = "(?<![\\w-])"; // inicio de clase
 const F = "(?![\\w-])"; // fin de clase
 

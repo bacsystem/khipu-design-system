@@ -6,7 +6,7 @@ import { MenuUsuario } from "@/components/nav/menu-usuario";
 import { SelectorContexto } from "@/components/nav/selector-contexto";
 import { ChipSidebar, SidebarContent, TarjetaPieDeshabilitada } from "@/components/nav/sidebar";
 import type { GrupoNav } from "@/components/nav/sidebar-nav";
-import { FOTO_DEMO } from "./demo-menu-usuario";
+import { FOTO_DEMO } from "../(docs)/galeria/demo-menu-usuario";
 
 // Todo lo específico de la app (rutas, textos, iconos, handlers) vive en este componente CLIENTE:
 // los iconos de lucide y los callbacks son funciones y no pueden cruzar desde un layout de servidor.
@@ -14,9 +14,9 @@ const GRUPOS: GrupoNav[] = [
   {
     titulo: "Operación",
     items: [
-      { href: "/ejemplo", label: "Documentos", icon: ReceiptIcon },
+      { href: "/ejemplos/facturacion", label: "Documentos", icon: ReceiptIcon },
       { label: "Emitir", icon: PackageIcon },
-      { href: "/ejemplo/series", label: "Series", icon: ListNumbersIcon },
+      { href: "/ejemplos/series", label: "Series", icon: ListNumbersIcon },
     ],
   },
   {
@@ -43,7 +43,7 @@ const GRUPOS: GrupoNav[] = [
 export function SidebarApp() {
   return (
     <SidebarContent
-      marca={<LogoMarca nombre="miapp" sufijo=".pe" href="/ejemplo" />}
+      marca={<LogoMarca nombre="miapp" sufijo=".pe" href="/" />}
       chip={<ChipSidebar>v1.0</ChipSidebar>}
       // Acordeón: abrir «Reportes» pliega «Configuración» y al revés, así el menú no crece hasta desplazarse.
       acordeonNav

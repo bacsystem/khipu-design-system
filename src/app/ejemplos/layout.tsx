@@ -7,11 +7,11 @@ import { SidebarApp } from "./sidebar-app";
 
 // Migas y pills son datos planos: pueden vivir en el layout de servidor.
 const MIGAS = [
-  { prefijo: "/ejemplo/series", seccion: "Operación", pagina: "Series" },
-  { prefijo: "/ejemplo", seccion: "Operación", pagina: "Documentos" },
+  { prefijo: "/ejemplos/series", seccion: "Operación", pagina: "Series" },
+  { prefijo: "/ejemplos/facturacion", seccion: "Operación", pagina: "Documentos" },
 ];
 
-export default function EjemploLayout({ children }: { children: ReactNode }) {
+export default function EjemplosLayout({ children }: { children: ReactNode }) {
   return (
     <Shell
       // 64 px entre 768 y 1279 px (expandible, se recuerda); en el móvil no hay sidebar ni hamburguesa: manda la barra inferior.
