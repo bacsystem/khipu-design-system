@@ -108,6 +108,8 @@ export const SELECCION_FORZADA = "forced-colors:border-2 forced-colors:border-so
 export const TRAMO_FORZADO = "forced-colors:border forced-colors:border-dashed";
 /** Hoy o el período actual en colores forzados, donde su color se anula: subrayado, que se combina con `SELECCION_FORZADA` y `TRAMO_FORZADO`. Fuera de ese modo no hace nada (#298). */
 export const ACTUAL_FORZADO = "forced-colors:underline forced-colors:underline-offset-4";
+/** Límite de una superficie en colores forzados, donde `ring-*` y `shadow-*` se anulan (son `box-shadow`): un borde real de 1 px que pinta el sistema (`outline` queda para el foco y la opción resaltada). Fuera de ese modo no hace nada (#295). */
+export const BORDE_FORZADO = "forced-colors:border forced-colors:border-solid";
 /** Foco de teclado de un campo con error: contorno de `--ring` separado 2 px del borde rojo (el rojo y el acento no llegan a 3:1 pegados; con la superficie entre medias, sí). `CAMPO_BASE`, `ERROR_CAMPO` y `SELECT_NATIVO` lo llevan escrito. */
 export const FOCO_ERROR_CAMPO =
   "aria-invalid:focus-visible:outline-2 aria-invalid:focus-visible:outline-solid aria-invalid:focus-visible:outline-offset-2 aria-invalid:focus-visible:outline-ring";
@@ -193,8 +195,7 @@ export const ANIMACION_POPUP =
   "origin-(--transform-origin) duration-(--duracion-rapida) ease-salida data-[side=bottom]:slide-in-from-top-1 data-[side=inline-end]:slide-in-from-left-1 data-[side=inline-start]:slide-in-from-right-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95";
 
 // Panel de sugerencias/opciones de un combobox de búsqueda (Combobox, Autocomplete).
-export const POPUP_LISTA =
-  "max-h-72 w-(--anchor-width) min-w-56 overflow-y-auto rounded-xl bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-border outline-none";
+export const POPUP_LISTA = `max-h-72 w-(--anchor-width) min-w-56 overflow-y-auto rounded-xl bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-border outline-none ${BORDE_FORZADO}`;
 /**
  * Tono del contador de una pestaña, con el vocabulario de estado del kit (`PillEstado`, `Chip`): `ok`, `aviso`, `error` (rojo), `info` (azul informativo),
  * `acento` (el acento de la paleta del usuario) o `neutro` (por defecto: gris, y con el acento en la pestaña activa).

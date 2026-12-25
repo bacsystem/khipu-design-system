@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
+import { BORDE_FORZADO } from "@/lib/estilos"
 import { cn } from "@/lib/utils"
 
 import { BotonCerrar, CERRAR_DE_VENTANA } from "@/components/ui/boton-cerrar"
@@ -55,7 +56,7 @@ function SheetContent({
         data-slot="sheet-content"
         data-side={side}
         className={cn(
-          "fixed z-50 flex flex-col gap-4 overflow-hidden bg-popover text-cuerpo text-popover-foreground shadow-lg ring-1 ring-border/70 transition duration-(--duracion-media) ease-in-out data-ending-style:opacity-0 data-starting-style:opacity-0 data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:rounded-t-[20px] data-[side=bottom]:data-ending-style:translate-y-[2.5rem] data-[side=bottom]:data-starting-style:translate-y-[2.5rem] data-[side=left]:inset-y-3 data-[side=left]:left-3 data-[side=left]:w-[calc(75%-0.75rem)] data-[side=left]:rounded-[20px] data-[side=left]:data-ending-style:translate-x-[-2.5rem] data-[side=left]:data-starting-style:translate-x-[-2.5rem] data-[side=right]:inset-y-3 data-[side=right]:right-3 data-[side=right]:w-[calc(75%-0.75rem)] data-[side=right]:rounded-[20px] data-[side=right]:data-ending-style:translate-x-[2.5rem] data-[side=right]:data-starting-style:translate-x-[2.5rem] data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:rounded-b-[20px] data-[side=top]:data-ending-style:translate-y-[-2.5rem] data-[side=top]:data-starting-style:translate-y-[-2.5rem] data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm",
+          `fixed z-50 flex flex-col gap-4 overflow-hidden bg-popover text-cuerpo text-popover-foreground shadow-lg ring-1 ring-border/70 transition duration-(--duracion-media) ease-in-out data-ending-style:opacity-0 data-starting-style:opacity-0 data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:rounded-t-[20px] data-[side=bottom]:data-ending-style:translate-y-[2.5rem] data-[side=bottom]:data-starting-style:translate-y-[2.5rem] data-[side=left]:inset-y-3 data-[side=left]:left-3 data-[side=left]:w-[calc(75%-0.75rem)] data-[side=left]:rounded-[20px] data-[side=left]:data-ending-style:translate-x-[-2.5rem] data-[side=left]:data-starting-style:translate-x-[-2.5rem] data-[side=right]:inset-y-3 data-[side=right]:right-3 data-[side=right]:w-[calc(75%-0.75rem)] data-[side=right]:rounded-[20px] data-[side=right]:data-ending-style:translate-x-[2.5rem] data-[side=right]:data-starting-style:translate-x-[2.5rem] data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:rounded-b-[20px] data-[side=top]:data-ending-style:translate-y-[-2.5rem] data-[side=top]:data-starting-style:translate-y-[-2.5rem] data-[side=left]:sm:max-w-sm data-[side=right]:sm:max-w-sm ${BORDE_FORZADO}`,
           className
         )}
         {...props}

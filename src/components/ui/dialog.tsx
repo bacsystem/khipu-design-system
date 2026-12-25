@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
+import { BORDE_FORZADO } from "@/lib/estilos"
 import { cn } from "@/lib/utils"
 
 import { BotonCerrar, CERRAR_DE_VENTANA } from "@/components/ui/boton-cerrar"
@@ -59,7 +60,7 @@ function DialogContent({
         <DialogPrimitive.Popup
           data-slot="dialog-content"
           className={cn(
-            "pointer-events-auto relative flex max-h-[calc(100vh-2rem)] w-full max-w-lg flex-col gap-4 overflow-y-auto rounded-[22px] bg-popover text-cuerpo text-popover-foreground shadow-lg ring-1 ring-border/70 transition duration-(--duracion-rapida) ease-salida data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0",
+            `pointer-events-auto relative flex max-h-[calc(100vh-2rem)] w-full max-w-lg flex-col gap-4 overflow-y-auto rounded-[22px] bg-popover text-cuerpo text-popover-foreground shadow-lg ring-1 ring-border/70 transition duration-(--duracion-rapida) ease-salida data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0 ${BORDE_FORZADO}`,
             className
           )}
           {...props}

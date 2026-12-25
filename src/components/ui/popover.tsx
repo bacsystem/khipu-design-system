@@ -3,7 +3,7 @@
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import type { ReactNode } from "react";
 import { BotonCerrar } from "@/components/ui/boton-cerrar";
-import { ANIMACION_POPUP } from "@/lib/estilos";
+import { ANIMACION_POPUP, BORDE_FORZADO } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 const Popover = PopoverPrimitive.Root;
@@ -31,7 +31,7 @@ function PopoverContent({
         <PopoverPrimitive.Popup
           data-slot="popover-content"
           className={cn(
-            "w-72 rounded-xl bg-popover p-3.5 text-popover-foreground shadow-md ring-1 ring-border outline-none",
+            `w-72 rounded-xl bg-popover p-3.5 text-popover-foreground shadow-md ring-1 ring-border outline-none ${BORDE_FORZADO}`,
             ANIMACION_POPUP,
             className,
           )}

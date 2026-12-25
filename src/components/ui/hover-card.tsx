@@ -2,7 +2,7 @@
 
 import { PreviewCard as PreviewCardPrimitive } from "@base-ui/react/preview-card";
 import type { ReactElement, ReactNode } from "react";
-import { ANIMACION_POPUP } from "@/lib/estilos";
+import { ANIMACION_POPUP, BORDE_FORZADO } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 const HoverCard = PreviewCardPrimitive.Root;
@@ -49,7 +49,7 @@ function HoverCardContent({
       <PreviewCardPrimitive.Positioner side={side} sideOffset={sideOffset} align={align} className="isolate z-50">
         <PreviewCardPrimitive.Popup
           className={cn(
-            "w-64 rounded-xl bg-popover p-3 text-popover-foreground shadow-md ring-1 ring-border outline-none",
+            `w-64 rounded-xl bg-popover p-3 text-popover-foreground shadow-md ring-1 ring-border outline-none ${BORDE_FORZADO}`,
             ANIMACION_POPUP,
             className,
           )}

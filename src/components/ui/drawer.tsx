@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer";
+import { BORDE_FORZADO } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 /**
@@ -45,7 +46,7 @@ function DrawerContent({ className, children, ...props }: DrawerPrimitive.Popup.
         <DrawerPrimitive.Popup
           data-slot="drawer-content"
           className={cn(
-            "flex max-h-[85vh] w-full flex-col gap-4 overflow-y-auto rounded-t-xl border-t border-border bg-popover bg-clip-padding pb-[env(safe-area-inset-bottom)] text-cuerpo text-popover-foreground shadow-lg transition-transform duration-(--duracion-media) ease-in-out data-ending-style:translate-y-full data-starting-style:translate-y-full sm:max-w-sm",
+            `flex max-h-[85vh] w-full flex-col gap-4 overflow-y-auto rounded-t-xl border-t border-border bg-popover bg-clip-padding pb-[env(safe-area-inset-bottom)] text-cuerpo text-popover-foreground shadow-lg transition-transform duration-(--duracion-media) ease-in-out data-ending-style:translate-y-full data-starting-style:translate-y-full sm:max-w-sm ${BORDE_FORZADO}`,
             className,
           )}
           {...props}

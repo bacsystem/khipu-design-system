@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { CaretRightIcon, CheckIcon } from "@phosphor-icons/react";
-import { OPCION_FORZADA } from "@/lib/estilos";
+import { BORDE_FORZADO, OPCION_FORZADA } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 const Menu = MenuPrimitive.Root;
@@ -25,7 +25,7 @@ function MenuContent({
         <MenuPrimitive.Popup
           data-slot="menu-content"
           className={cn(
-            "min-w-56 rounded-xl bg-popover p-1.5 text-popover-foreground shadow-md ring-1 ring-border outline-none",
+            `min-w-56 rounded-xl bg-popover p-1.5 text-popover-foreground shadow-md ring-1 ring-border outline-none ${BORDE_FORZADO}`,
             "origin-(--transform-origin) transition-[opacity,transform] duration-(--duracion-rapida) data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
             className,
           )}
