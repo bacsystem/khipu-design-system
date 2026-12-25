@@ -4,6 +4,7 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import type { ReactNode } from "react"
 import { CIRCULO, type TonoDialogo } from "@/components/patrones/cabecera-dialogo"
 import { Dialog, DialogDescription, DialogHeader, DialogOverlay, DialogPortal, DialogTitle } from "@/components/ui/dialog"
+import { BORDE_FORZADO } from "@/lib/estilos"
 import { PESO_ICONO, type IconoComponente } from "@/lib/iconos"
 import { cn } from "@/lib/utils"
 
@@ -19,6 +20,7 @@ const POPUP = cn(
   "transition duration-(--duracion-media) ease-salida data-ending-style:opacity-0 data-starting-style:opacity-0",
   "max-sm:max-h-[85dvh] max-sm:rounded-t-[22px] max-sm:motion-safe:data-ending-style:translate-y-full max-sm:motion-safe:data-starting-style:translate-y-full",
   "sm:max-h-[calc(100dvh-2rem)] sm:max-w-lg sm:rounded-[22px] sm:motion-safe:data-ending-style:scale-[0.98] sm:motion-safe:data-starting-style:scale-[0.98]",
+  BORDE_FORZADO,
 )
 
 export type AvisoResponsivoProps = DialogPrimitive.Popup.Props & {

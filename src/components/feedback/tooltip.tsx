@@ -2,6 +2,7 @@
 
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
 import type { ReactNode } from "react";
+import { BORDE_FORZADO } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 /**
@@ -28,6 +29,7 @@ export function Tooltip({
             className={cn(
               "max-w-64 rounded-lg bg-foreground px-2.5 py-1.5 text-etiqueta leading-snug text-background shadow-md",
               "origin-(--transform-origin) transition-[opacity,transform] duration-(--duracion-rapida) data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
+              BORDE_FORZADO,
               className,
             )}
           >

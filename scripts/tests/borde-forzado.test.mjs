@@ -73,9 +73,11 @@ const SUPERFICIES = {
   "src/components/ui/sheet.tsx": "fixed z-50 flex flex-col",
   "src/components/ui/drawer.tsx": "rounded-t-xl border-t",
   "src/components/datos/grafico.tsx": "pointer-events-none absolute top-10",
+  "src/components/feedback/tooltip.tsx": "max-w-64 rounded-lg bg-foreground",
+  "src/components/patrones/aviso-responsivo.tsx": "pointer-events-auto relative flex w-full flex-col",
 };
 
-test("cada superficie flotante de `ui/` y `datos/` lleva el borde forzado", () => {
+test("cada superficie flotante lleva el borde forzado", () => {
   for (const [archivo, marca] of Object.entries(SUPERFICIES)) {
     const suyas = cadenas(leer(archivo)).filter((c) => c.texto.includes(marca));
     assert.equal(suyas.length, 1, `${archivo}: se esperaba una cadena con «${marca}»`);
@@ -86,7 +88,6 @@ test("cada superficie flotante de `ui/` y `datos/` lleva el borde forzado", () =
 // Cuántas cadenas con `ring-border` y sin borde forzado puede tener cada archivo, y por qué. Un popup nuevo cambia la cuenta.
 const SIN_BORDE = {
   "src/components/feedback/toast.tsx": 1, // ya tiene `border` real
-  "src/components/patrones/aviso-responsivo.tsx": 1, // #295, la parte de `patrones/`: quitar al aplicarlo
   "src/components/patrones/burbuja.tsx": 2, // #296
   "src/components/patrones/chip-flotante.tsx": 1, // #296
   "src/components/nav/top-bar.tsx": 1, // #296
