@@ -68,3 +68,9 @@ test("CLI: list muestra la clave completa de los nombres repetidos, y solo de el
   }
   assert.match(salida, /^ {2}button$/m);
 });
+
+test("CLI: add con el nombre de una propiedad heredada de Object dice que no existe", (t) => {
+  const r = correr(t, "add", "constructor");
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /^No se encontró: constructor\./);
+});
