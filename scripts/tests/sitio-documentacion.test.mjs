@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import ts from "typescript";
 import { cargarTsx } from "./cargar-tsx.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -81,17 +82,43 @@ test("el comando pide la clave completa de los nombres que el registro tiene rep
   assert.match(comandoAdd(["formularios/calendario", "ui/button"]), / add components\/formularios\/calendario button$/);
 });
 
+/** Los textos de los atributos `modulo` y `seccion` de cada `<PaginaComponente>`: `"x"`, `{"x"}` o `{["x", "y"]}`. */
+function atributosDePagina(codigo) {
+  const fuente = ts.createSourceFile("x.tsx", codigo, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const hallados = { modulo: [], seccion: [] };
+  const textos = (nodo) => {
+    if (nodo && ts.isJsxExpression(nodo)) return textos(nodo.expression);
+    if (nodo && ts.isArrayLiteralExpression(nodo)) return nodo.elements.flatMap(textos);
+    if (nodo && (ts.isStringLiteral(nodo) || ts.isNoSubstitutionTemplateLiteral(nodo))) return [nodo.text];
+    // Un valor calculado no se puede comprobar aquí: que falle, y se escriba literal.
+    return [`<no literal: ${nodo?.getText() ?? "sin valor"}>`];
+  };
+  const recorrer = (nodo) => {
+    if ((ts.isJsxOpeningElement(nodo) || ts.isJsxSelfClosingElement(nodo)) && nodo.tagName.getText() === "PaginaComponente") {
+      for (const atributo of nodo.attributes.properties) {
+        const nombre = atributo.name?.getText();
+        if (nombre === "modulo" || nombre === "seccion") hallados[nombre].push(...textos(atributo.initializer));
+      }
+    }
+    ts.forEachChild(nodo, recorrer);
+  };
+  recorrer(fuente);
+  return hallados;
+}
+
+test("atributosDePagina lee las tres formas de escribir `modulo` y `seccion`", () => {
+  assert.deepEqual(atributosDePagina(`<PaginaComponente modulo="a" seccion={"s"}>x</PaginaComponente>`), { modulo: ["a"], seccion: ["s"] });
+  assert.deepEqual(atributosDePagina(`<PaginaComponente modulo={["ui/a", \`ui/b\`]} />`).modulo, ["ui/a", "ui/b"]);
+  assert.deepEqual(atributosDePagina(`<PaginaComponente modulo={MODULOS} />`).modulo, ["<no literal: MODULOS>"]);
+});
+
 test("cada `seccion` de una página es un título de docs/design-system.md, y cada `modulo` un archivo de src/components", () => {
   const titulos = [...readFileSync(join(RAIZ, "docs/design-system.md"), "utf8").matchAll(/^#{2,4} (.+)$/gm)].map((m) => m[1].trim());
   assert.ok(titulos.includes("9. Botones"));
   assert.equal(anclaDeSeccion("Indicador superpuesto y estado del avatar (`ui/indicador-badge`, `ui/avatar`)"), "indicador-superpuesto-y-estado-del-avatar-uiindicador-badge-uiavatar");
   for (const archivo of fuentes) {
-    const fuente = readFileSync(archivo, "utf8");
-    for (const [, seccion] of fuente.matchAll(/\bseccion="([^"]+)"/g)) {
-      if (fuente.includes("<PaginaComponente")) assert.ok(titulos.includes(seccion), `${relative(RAIZ, archivo)}: «${seccion}»`);
-    }
-    for (const [, modulo] of fuente.matchAll(/\bmodulo="([^"]+)"/g)) {
-      assert.ok([".tsx", ".ts"].some((ext) => existsSync(join(RAIZ, "src/components", modulo + ext))), `${relative(RAIZ, archivo)}: ${modulo}`);
-    }
+    const { modulo, seccion } = atributosDePagina(readFileSync(archivo, "utf8"));
+    for (const s of seccion) assert.ok(titulos.includes(s), `${relative(RAIZ, archivo)}: «${s}»`);
+    for (const m of modulo) assert.ok([".tsx", ".ts"].some((ext) => existsSync(join(RAIZ, "src/components", m + ext))), `${relative(RAIZ, archivo)}: ${m}`);
   }
 });
