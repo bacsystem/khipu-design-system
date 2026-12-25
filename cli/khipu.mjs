@@ -17,6 +17,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { porNombre } from "./resolver.mjs";
 import { ayudaVerificar, ejecutarVerificar } from "./verificar.mjs";
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -39,21 +40,20 @@ async function cargarRegistro() {
 let registro; // se carga al ejecutar list/add (verificar no lo necesita)
 const pkgKhipu = cargarJson(join(REPO_ROOT, "package.json"));
 
-function porNombre(nombre) {
-  const directo = registro.items[nombre];
-  if (directo) return [nombre, directo];
-  const entrada = Object.entries(registro.items).find(([, item]) => item.name === nombre);
-  return entrada ?? [null, null];
-}
-
 function resolverConDependencias(nombres) {
   const claves = new Set();
   const pendientes = [...nombres];
   const noEncontrados = [];
+  const ambiguos = new Map();
 
   while (pendientes.length) {
     const actual = pendientes.pop();
-    const [clave, item] = porNombre(actual);
+    const { clave, ambiguas } = porNombre(registro.items, actual);
+    if (ambiguas) {
+      ambiguos.set(actual, ambiguas);
+      continue;
+    }
+    const item = registro.items[clave];
     if (!item) {
       if (!noEncontrados.includes(actual)) noEncontrados.push(actual);
       continue;
@@ -62,13 +62,19 @@ function resolverConDependencias(nombres) {
     claves.add(clave);
     pendientes.push(...item.registryDependencies);
   }
-  return { claves: [...claves], noEncontrados };
+  return { claves: [...claves], noEncontrados, ambiguos };
+}
+
+// El nombre corto, o la clave completa si el nombre está en más de un item: así se ve qué pedir.
+function etiqueta(clave) {
+  const { name } = registro.items[clave];
+  return Object.values(registro.items).filter((item) => item.name === name).length > 1 ? clave : name;
 }
 
 function agruparPorCategoria() {
   const grupos = {};
-  for (const item of Object.values(registro.items)) {
-    (grupos[item.category] ??= []).push(item.name);
+  for (const [clave, item] of Object.entries(registro.items)) {
+    (grupos[item.category] ??= []).push(etiqueta(clave));
   }
   for (const nombres of Object.values(grupos)) nombres.sort();
   return grupos;
@@ -96,9 +102,10 @@ function comandoAdd(nombres, { force }) {
     return;
   }
 
-  const { claves, noEncontrados } = resolverConDependencias(nombres);
-  if (noEncontrados.length) {
-    console.error(`No se encontró: ${noEncontrados.join(", ")}. Usa "node cli/khipu.mjs list" para ver los nombres disponibles.`);
+  const { claves, noEncontrados, ambiguos } = resolverConDependencias(nombres);
+  if (noEncontrados.length) console.error(`No se encontró: ${noEncontrados.join(", ")}. Usa "node cli/khipu.mjs list" para ver los nombres disponibles.`);
+  for (const [nombre, opciones] of ambiguos) console.error(`"${nombre}" es ambiguo: hay ${opciones.join(" y ")}. Pide uno por su clave completa: add ${opciones[0]}`);
+  if (noEncontrados.length || ambiguos.size) {
     process.exitCode = 1;
     return;
   }
@@ -123,7 +130,7 @@ function comandoAdd(nombres, { force }) {
     }
   }
 
-  console.log(`\nComponentes resueltos (con dependencias): ${claves.map((c) => registro.items[c].name).join(", ")}\n`);
+  console.log(`\nComponentes resueltos (con dependencias): ${claves.map(etiqueta).join(", ")}\n`);
   if (copiados.length) {
     console.log("Copiados:");
     for (const f of copiados) console.log(`  + ${f}`);
