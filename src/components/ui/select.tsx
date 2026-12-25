@@ -4,7 +4,7 @@ import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "@/lib/utils"
 import { CaretDownIcon, CaretUpIcon, CheckIcon } from "@phosphor-icons/react";
-import { ANIMACION_POPUP, ERROR_CAMPO, FOCO_CAMPO_VISIBLE, OPCION_FORZADA, ROTULO } from "@/lib/estilos"
+import { ANIMACION_POPUP, BORDE_FORZADO, ERROR_CAMPO, FOCO_CAMPO_VISIBLE, OPCION_FORZADA, ROTULO } from "@/lib/estilos"
 
 const Select = SelectPrimitive.Root
 
@@ -85,7 +85,7 @@ function SelectContent({
           data-slot="select-content"
           data-align-trigger={alignItemWithTrigger}
           className={cn(
-            "relative isolate z-50 max-h-(--available-height) w-max min-w-[max(9rem,var(--anchor-width))] max-w-[calc(100vw-1.5rem)] overflow-x-hidden overflow-y-auto rounded-[16px] bg-popover p-1.5 text-popover-foreground shadow-lg ring-1 ring-border data-[align-trigger=true]:animate-none",
+            `relative isolate z-50 max-h-(--available-height) w-max min-w-[max(9rem,var(--anchor-width))] max-w-[calc(100vw-1.5rem)] overflow-x-hidden overflow-y-auto rounded-[16px] bg-popover p-1.5 text-popover-foreground shadow-lg ring-1 ring-border data-[align-trigger=true]:animate-none ${BORDE_FORZADO}`,
             ANIMACION_POPUP,
             className
           )}

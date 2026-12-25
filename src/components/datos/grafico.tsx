@@ -6,7 +6,7 @@ import { MovimientoLocal } from "@/components/movimiento";
 import { useNaceQuieto } from "@/components/datos/nace-quieto";
 import { TRAZO_SIN_MOVIMIENTO, TrazoAnimado } from "@/components/datos/trazo-animado";
 import { agruparPartes, escalaEje, filasDeCategoria, ORDEN_COMPOSICION } from "@/lib/escala-grafico";
-import { TARJETA } from "@/lib/estilos";
+import { BORDE_FORZADO, TARJETA } from "@/lib/estilos";
 import { RESORTE_SUAVE } from "@/lib/movimiento";
 import { cn } from "@/lib/utils";
 
@@ -81,7 +81,7 @@ function useAnchoReal(): [RefObject<HTMLDivElement | null>, number] {
 function Tooltip({ x, titulo, filas }: { x: number; titulo: string; filas: Array<{ nombre: string; valor: string; color?: string; total?: boolean }> }) {
   return (
     <div
-      className="pointer-events-none absolute top-10 z-10 min-w-28 -translate-x-1/2 rounded-lg bg-foreground px-2.5 py-1.5 text-etiqueta text-background shadow-md"
+      className={`pointer-events-none absolute top-10 z-10 min-w-28 -translate-x-1/2 rounded-lg bg-foreground px-2.5 py-1.5 text-etiqueta text-background shadow-md ${BORDE_FORZADO}`}
       style={{ left: `clamp(4rem, ${x}%, calc(100% - 4rem))` }}
     >
       <div className="mb-0.5 font-medium">{titulo}</div>
