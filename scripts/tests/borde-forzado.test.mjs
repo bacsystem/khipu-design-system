@@ -93,7 +93,6 @@ const SIN_BORDE = {
   "src/components/nav/selector-apariencia.tsx": 1, // #296
   "src/components/nav/theme-toggle.tsx": 1, // #296
   "src/components/navegacion/tabs.tsx": 1, // #296
-  "src/lib/estilos.ts": 2, // ACCION_SECUNDARIA y BOTON_SECUNDARIO, #296
 };
 
 function archivos(dir) {
@@ -110,4 +109,11 @@ test("ninguna otra cadena con `ring-border` se queda sin borde forzado", () => {
     if (n > 0) reales[ruta.slice(RAIZ.length)] = n;
   }
   assert.deepEqual(reales, SIN_BORDE);
+});
+
+// #296: los controles secundarios solo tenían `ring-1 ring-border`, y el segmento activo gana un borde de 2 px que el foco no debe tapar.
+test("los botones secundarios llevan el borde forzado, y los segmentos meten el foco para no taparlo", async () => {
+  const estilos = await cargarTsx("lib/estilos");
+  for (const n of ["ACCION_SECUNDARIA", "BOTON_SECUNDARIO", "BOTON_SECUNDARIO_PIE"]) for (const c of BORDE_FORZADO.split(" ")) assert.ok(estilos[n].split(" ").includes(c), `${n} sin ${c}`);
+  for (const n of ["SEGMENTO_BASE", "SEGMENTO"]) assert.ok(estilos[n].split(" ").includes("forced-colors:focus-visible:-outline-offset-5"), n);
 });
