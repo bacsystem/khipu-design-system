@@ -11,7 +11,7 @@ const nunca = () => false;
  * servidor y al hidratar es `false` aunque el usuario tenga la preferencia: el HTML tiene que coincidir. Solo decide `initial`; la
  * `transition` se acorta con `useReducedMotion()`, que al hidratar ya vale lo real cuando Motion arranca la animación.
  *
- * @internal Llega con la CLI porque lo importan `TrazoAnimado`, los gráficos y `ChipFlotante`; no es API, su forma puede cambiar en un minor.
+ * @internal Lo usan `TrazoAnimado`, los gráficos y `ChipFlotante`. No es API pública: puede cambiar o desaparecer en cualquier versión, sin deprecación previa (ADR 0001).
  */
 export function useNaceQuieto(reducir: boolean | null): boolean {
   // Al hidratar React usa el tercer argumento (el del servidor); en un montaje de cliente, el segundo.

@@ -9,8 +9,9 @@ const COLOR = { default: "text-texto-terciario not-disabled:hover:text-foregroun
 const COLOR_HEREDADO = "text-current opacity-70 not-disabled:hover:bg-transparent not-disabled:hover:opacity-100";
 
 /**
- * @internal El aspecto que la X de `Dialog` y `Sheet` ya tenía (el de `Button` fantasma: hover apagado y se hunde al pulsar). Llega con la
- * CLI porque ellos lo importan; no es API.
+ * El aspecto que la X de `Dialog` y `Sheet` ya tenía (el de `Button` fantasma: hover apagado y se hunde al pulsar).
+ *
+ * @internal Lo usan `Dialog` y `Sheet`. No es API pública: puede cambiar o desaparecer en cualquier versión, sin deprecación previa (ADR 0001); usa `BotonCerrar`.
  */
 export const CERRAR_DE_VENTANA =
   "border border-transparent bg-clip-padding transition-[color,background-color,transform] not-disabled:hover:bg-muted dark:not-disabled:hover:bg-muted/50 motion-safe:active:scale-[0.98]";
