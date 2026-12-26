@@ -174,7 +174,7 @@ Reglas:
 - **Mono solo para identificadores.** Ni las ayudas de campo ni los montos van en mono.
 - **Números:** `tabular-nums` en todo dato numérico; montos en 650.
 - El texto terciario nunca baja de 4.5:1 (§2 «Contraste»).
-- `npm run check:tipografia` prohíbe en `src/components`, `src/app/ejemplo` y `src/lib` los tamaños sueltos (`text-[Npx]`), los de Tailwind (`text-sm`, `text-base`…, también en los primitivos de `components/ui/`) y `uppercase` o el tracking ancho fuera de `src/lib/estilos.ts`. Una línea que necesite un literal en mayúsculas lleva el comentario de exención `tipografia-ok`. `cn` (`src/lib/utils.ts`) conoce la escala, `titulo`, `titulo-pagina` y la display incluidos, así que no confunde un tamaño con un color al combinar clases.
+- `npm run check:tipografia` prohíbe en `src/components`, `src/app` y `src/lib` los tamaños sueltos (`text-[Npx]`), los de Tailwind (`text-sm`, `text-base`…, también en los primitivos de `components/ui/`) y `uppercase` o el tracking ancho fuera de `src/lib/estilos.ts`. Una línea que necesite un literal en mayúsculas lleva el comentario de exención `tipografia-ok`. `cn` (`src/lib/utils.ts`) conoce la escala, `titulo`, `titulo-pagina` y la display incluidos, así que no confunde un tamaño con un color al combinar clases.
 
 ---
 
@@ -345,7 +345,7 @@ Tamaños: `default`, `sm` y `lg` miden `h-control` (cambian padding y texto); ic
 ### Acciones dentro de tablas
 `inline-flex h-control rounded-lg px-2.5 text-control font-medium` + icono 14 px: neutras en `text-muted-foreground`, destructivas en `text-destructive-texto hover:bg-destructive-suave`, separadas por `|` (`text-border`). Iconos-botón de fila y menú «⋯»: `size-control`, visibles al 80 % y al 100 % en hover de la fila (`group-hover`). La fila crece hasta la altura del control: una acción de fila mide lo mismo que el botón o el filtro de arriba de la tabla.
 
-### Botón copiar (`comprobantes/boton-copiar.tsx`)
+### Botón copiar (`patrones/boton-copiar.tsx`)
 Icono `Copy` → `Check` 1,5 s, `p-0.5 rounded text-muted-foreground/70 hover:bg-secondary`; en filas aparece con `opacity-0 group-hover:opacity-100`. Con `etiqueta` (barras de acciones) muestra además el texto «Copiar» → «Copiado», `inline-flex gap-1.5 rounded-md text-muted-foreground`, y el check pasa a `text-success-foreground` (`patrones/boton-copiar.tsx`).
 
 ### Botón deshabilitado + hover (regla obligatoria)
@@ -938,7 +938,7 @@ Para detalles y formularios largos. `secciones={[{ id, titulo, nivel? }]}` apunt
 - **Colocación:** en su propia columna (`md:grid-cols-[12rem_minmax(0,1fr)]`); desde `md` queda pegado a `margenSuperior`. En `Shell`, el `main` deja de desplazar en horizontal desde `md` en las páginas que tienen un índice (si no, nada se quedaría pegado): el contenido ancho necesita su propio contenedor con scroll, como ya hacen las tablas del kit. Sin `Shell`, ningún ancestro entre el índice y la ventana puede tener `overflow` distinto de `visible` o `clip`. Debajo de `md` va en el flujo, arriba del contenido. Cuenta con que se desplaza la página entera: dentro de un contenedor con scroll propio marca bien las secciones, pero no detecta su final.
 - Las secciones pueden montarse tarde o cambiar de alto: se vuelve a medir.
 
-### Área de texto que crece y contador (`formularios/campo`)
+### Área de texto que crece y contador (`formularios/entrada`)
 
 `AreaTexto` mide 3 líneas como mínimo y se redimensiona a mano. Dos props opcionales, independientes:
 

@@ -6,13 +6,13 @@ Nació en el portal de facturación electrónica [khipu](https://github.com/bacs
 
 - **Guía visual** (un solo HTML, claro/oscuro): [`docs/guia-visual.html`](docs/guia-visual.html)
 - **Catálogo y convenciones**: [`docs/design-system.md`](docs/design-system.md)
-- **Demo en vivo**: `npm run dev` → <http://localhost:3000/ejemplo>
+- **Demo en vivo**: `npm run dev` → <http://localhost:3000>: una página por componente, con sus variantes y su código
 
 ## Empezar
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000 → /ejemplo con todos los componentes
+npm run dev        # http://localhost:3000: documentación, una página por componente
 npm run typecheck
 npm run lint
 npm run build
@@ -20,7 +20,7 @@ npm run build
 
 ## Usarlo en tu proyecto
 
-**Proyecto nuevo:** clona este repo y borra `src/app/ejemplo/` cuando tengas tu propio shell.
+**Proyecto nuevo:** clona este repo y borra `src/app/(docs)/`, `src/app/_docs/` y `src/app/ejemplos/` cuando tengas tu propio shell.
 
 **Proyecto existente (Next.js + Tailwind v4) — un componente a la vez, con su CLI:**
 
@@ -137,7 +137,9 @@ src/
 ├── styles/tokens.css        tokens claro/oscuro (:root, .dark) y diseños (html[data-diseno]), CSS plano
 ├── styles/theme.css         @custom-variant dark + @theme inline + @layer base + «reducir movimiento» (Tailwind v4)
 ├── app/layout.tsx           Inter + JetBrains Mono, ScriptDiseno, Providers
-├── app/ejemplo/             demo: shell completo + galería de componentes
+├── app/(docs)/              documentación: una página por componente (componentes/), empezar/ y fundamentos/
+├── app/_docs/               catálogo, menú y plantillas de la documentación
+├── app/ejemplos/            aplicación de ejemplo con el shell completo
 ├── components/              inventario por carpeta más abajo (generado)
 ├── components/providers.tsx ThemeProvider + DisenoProvider + AparienciaProvider + IconContext + ProveedorMovimiento + ToastProvider + TooltipProvider
 ├── components/diseno.tsx    DisenoProvider · useDiseno (+ disenos.ts, script-diseno.tsx) — ver docs/design-system.md «Diseños»
@@ -230,9 +232,9 @@ export default function Layout({ children }) {
 >
 ```
 
-Para que no parpadee, `ScriptDiseno` va en el `<head>` (copia la preferencia a `<html data-rail>` antes del primer pintado) y, para que la barra respete la zona segura de iOS, el `viewport` lleva `viewportFit: "cover"`. Si usas la CLI (`khipu add`), la variante `rail:` vive en `styles/theme.css`: copia también ese bloque. Ver [`src/app/ejemplo/layout.tsx`](src/app/ejemplo/layout.tsx) y [`barra-inferior-app.tsx`](src/app/ejemplo/barra-inferior-app.tsx).
+Para que no parpadee, `ScriptDiseno` va en el `<head>` (copia la preferencia a `<html data-rail>` antes del primer pintado) y, para que la barra respete la zona segura de iOS, el `viewport` lleva `viewportFit: "cover"`. Si usas la CLI (`khipu add`), la variante `rail:` vive en `styles/theme.css`: copia también ese bloque. Ver [`src/app/ejemplos/layout.tsx`](src/app/ejemplos/layout.tsx) y [`barra-inferior-app.tsx`](src/app/ejemplos/barra-inferior-app.tsx).
 
-`SidebarApp` (ver [`src/app/ejemplo/sidebar-app.tsx`](src/app/ejemplo/sidebar-app.tsx)) compone `SidebarContent` con `LogoMarca`, `SelectorContexto`, los grupos de `SidebarNav` y `MenuUsuario`.
+`SidebarApp` (ver [`src/app/ejemplos/sidebar-app.tsx`](src/app/ejemplos/sidebar-app.tsx)) compone `SidebarContent` con `LogoMarca`, `SelectorContexto`, los grupos de `SidebarNav` y `MenuUsuario`.
 
 > **Regla del App Router:** los iconos y los callbacks son funciones y no pueden pasarse desde un Server Component a uno cliente. Defínelos en un componente `"use client"`. Migas y pills son datos planos y pueden vivir en el layout de servidor.
 

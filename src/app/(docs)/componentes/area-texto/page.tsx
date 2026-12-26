@@ -5,7 +5,7 @@ const CODIGO = `<AreaTexto id="descripcion" autoAjuste maxFilas={6} contador max
 
 export default function AreaTextoPage() {
   return (
-    <PaginaComponente slug="area-texto" modulo="formularios/entrada" seccion={"Área de texto que crece y contador (`formularios/campo`)"} codigo={CODIGO}>
+    <PaginaComponente slug="area-texto" modulo="formularios/entrada" seccion={"Área de texto que crece y contador (`formularios/entrada`)"} codigo={CODIGO}>
       <Variante titulo="Fija y opcional">
         <Fija />
       </Variante>
