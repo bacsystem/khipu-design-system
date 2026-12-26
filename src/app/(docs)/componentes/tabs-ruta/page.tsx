@@ -9,6 +9,7 @@ const PESTANAS = [
 
 const CODIGO = `import { TabsRuta } from "khipu-design-system/navegacion/tabs-ruta";
 
+{/* Con cacheComponents (Next 16), dentro de <Suspense>. */}
 <TabsRuta
   etiqueta="Secciones del proyecto"
   items={[
