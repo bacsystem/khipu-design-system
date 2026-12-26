@@ -4,7 +4,7 @@ import { RailDeMuestra } from "./demos";
 const CODIGO = `import { Shell } from "khipu-design-system/nav/shell";
 import { TopBar } from "khipu-design-system/nav/top-bar";
 
-// El Shell lo activa; SidebarContent ya trae el botón en su cabecera.
+{/* El Shell lo activa; SidebarContent ya trae el botón en su cabecera. */}
 <Shell rail="auto" sidebar={menu} topBar={<TopBar migas={migas} />}>
   {children}
 </Shell>`;
