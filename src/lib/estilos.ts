@@ -174,8 +174,16 @@ export const CABECERA_TABLA = `h-auto px-3 pt-2.5 pb-1 ${ROTULO}`;
 // Sin borde ni sombra en claro (la separación la da el lienzo gris); en oscuro, borde fino, brillo arriba y un degradado leve.
 export const TARJETA =
   "rounded-xl border border-borde-tarjeta bg-card shadow-tarjeta dark:bg-[linear-gradient(180deg,color-mix(in_srgb,#fff_2.5%,var(--card)),var(--card)_120px)]";
-/** Tarjeta que se eleva 2 px al pasar el mouse (métricas). Con «reducir movimiento» solo cambia la sombra. */
-export const TARJETA_ELEVABLE = `${TARJETA} transition-[transform,box-shadow,border-color] duration-(--duracion-media) ease-salida hover:shadow-elevada motion-safe:hover:-translate-y-0.5`;
+/**
+ * Tarjeta que se eleva 2 px al pasar el mouse (métricas). Con «reducir movimiento» solo cambia la sombra.
+ * Mientras está elevada, un `::before` transparente detrás del contenido cubre la huella en reposo (el borde de 1 px más los 2 px
+ * que la tarjeta deja libres abajo, con esquinas rectas): con el cursor en el borde inferior la tarjeta no pierde el hover al subir
+ * ni vuelve a bajar en bucle (#319). El `translate` hace de bloque contenedor y de contexto de apilamiento, así el `-z-1` queda dentro
+ * de la tarjeta sin pedirle `relative` a quien la usa. La banda sale del mismo valor que la elevación (`--spacing` × 0.5, que crece con
+ * el tamaño de letra del navegador), no de una cifra fija. No le pongas `overflow-hidden` a una tarjeta elevable: recorta la banda y la
+ * vibración vuelve; si el contenido necesita recortarse, recórtalo en un hijo.
+ */
+export const TARJETA_ELEVABLE = `${TARJETA} transition-[transform,box-shadow,border-color] duration-(--duracion-media) ease-salida hover:shadow-elevada motion-safe:hover:-translate-y-0.5 motion-safe:hover:before:absolute motion-safe:hover:before:-inset-x-px motion-safe:hover:before:-top-px motion-safe:hover:before:-bottom-[calc(1px+var(--spacing)*0.5)] motion-safe:hover:before:-z-1 motion-safe:hover:before:content-['']`;
 /** Contenedor de una página (lista o detalle): el ancho máximo del contenido y la separación entre bloques del §4. Todas las páginas lo usan, así ningún detalle queda más angosto o más suelto que otro. */
 export const CONTENEDOR_PAGINA = "mx-auto flex w-full max-w-[1520px] min-w-0 flex-col gap-3";
 export const TITULO_SECCION = "flex items-center gap-1.5 text-etiqueta font-medium text-muted-foreground";
