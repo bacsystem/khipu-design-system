@@ -14,7 +14,7 @@ export function DemoTarjetaEnlace({ className, style }: { className: string; sty
     <section className={className} style={style}>
       <CabeceraSeccion icon={CursorClickIcon} titulo="Tarjeta enlace" subtitulo="tarjeta-enlace · toda la tarjeta es el enlace" conBorde={false} className="px-0 py-0" />
       <div className="grid gap-3 rounded-xl bg-background p-3 sm:grid-cols-2">
-        <TarjetaEnlace titulo="Series" descripcion="Numeración de facturas y boletas." icono={<FileTextIcon />} render={<Link href="/ejemplo/series" />} />
+        <TarjetaEnlace titulo="Series" descripcion="Numeración de facturas y boletas." icono={<FileTextIcon />} render={<Link href="/ejemplos/series" />} />
         <TarjetaEnlace
           titulo="ACME PERÚ S.A.C."
           descripcion="RUC 20123456789"

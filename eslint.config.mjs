@@ -13,7 +13,7 @@ const eslintConfig = defineConfig([
     // seguridad: quedan como aviso, solo ellos, y en el resto del repo siguen en error. Migración (empezando por escribir
     // sus pruebas): https://github.com/bacsystem/khipu-design-system/issues/58. Al migrar un archivo, quítalo de la lista.
     files: [
-      "src/app/ejemplo/demo-avisos.tsx",
+      "src/app/(docs)/galeria/demo-avisos.tsx",
       "src/components/apariencia.tsx",
       "src/components/diseno.tsx",
       "src/components/formularios/calendario.tsx",

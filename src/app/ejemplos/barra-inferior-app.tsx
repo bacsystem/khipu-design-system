@@ -10,13 +10,13 @@ export function BarraInferiorApp() {
   return (
     <BarraInferior
       items={[
-        { href: "/ejemplo", label: "Inicio", icon: ReceiptIcon, exacto: true },
-        { href: "/ejemplo/series", label: "Series", icon: ListNumbersIcon },
+        { href: "/ejemplos/facturacion", label: "Inicio", icon: ReceiptIcon, exacto: true },
+        { href: "/ejemplos/series", label: "Series", icon: ListNumbersIcon },
         { label: "Empresa", icon: HouseIcon },
         { label: "API keys", icon: KeyIcon },
       ]}
       mas={{ etiqueta: "Más", contenido: <SidebarApp /> }}
-      accion={{ href: "/ejemplo/series", etiqueta: "Nueva serie", icono: PlusIcon }}
+      accion={{ href: "/ejemplos/series", etiqueta: "Nueva serie", icono: PlusIcon }}
     />
   );
 }

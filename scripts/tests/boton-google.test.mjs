@@ -318,7 +318,7 @@ test("los textos se traducen", () => {
 });
 
 test("ningún client id fijo ni registro de la credencial en el código", () => {
-  for (const ruta of ["src/lib/google-identidad.ts", "src/components/patrones/boton-google.tsx", "src/app/ejemplo/galeria.tsx"]) {
+  for (const ruta of ["src/lib/google-identidad.ts", "src/components/patrones/boton-google.tsx", "src/app/(docs)/galeria/galeria.tsx"]) {
     const fuente = leer(ruta);
     assert.doesNotMatch(fuente, /\d+-[a-z0-9]+\.apps\.googleusercontent\.com/, `${ruta}: client id fijo`);
     if (ruta.startsWith("src/lib") || ruta.includes("boton-google")) assert.doesNotMatch(fuente, /console\./, `${ruta}: no registra nada`);

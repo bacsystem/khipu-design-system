@@ -17,7 +17,7 @@ const figtree = localFont({ src: "./fonts/figtree-latin-wght-normal.woff2", weig
 const mono = localFont({ src: "./fonts/jetbrains-mono-latin-wght-normal.woff2", weight: "100 600", variable: "--font-mono" });
 const fuentes = [sans, jakarta, manrope, dmSans, figtree, mono].map((f) => f.variable).join(" ");
 
-export const metadata: Metadata = { title: "Mi aplicación" };
+export const metadata: Metadata = { title: "khipu design system" };
 // `viewport-fit=cover` hace que `env(safe-area-inset-bottom)` valga algo en iPhone: la BarraInferior lo usa para no quedar bajo la barra de gestos.
 export const viewport: Viewport = { viewportFit: "cover" };
 

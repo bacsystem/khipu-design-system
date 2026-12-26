@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { TIPOGRAFIA } from "../cli/reglas.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const POR_DEFECTO = ["src/components", "src/app/ejemplo", "src/lib"];
+const POR_DEFECTO = ["src/components", "src/app", "src/lib"];
 
 const RECETAS = "src/lib/estilos.ts";
 

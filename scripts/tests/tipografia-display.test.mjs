@@ -84,11 +84,11 @@ test("cn trata text-display y text-display-seccion como tamaño, no como color",
 });
 
 test("check:tipografia acepta la escala display", () => {
-  assert.deepEqual(revisarTexto('"font-heading text-display text-display-seccion"', "src/app/ejemplo/x.tsx"), []);
+  assert.deepEqual(revisarTexto('"font-heading text-display text-display-seccion"', "src/app/ejemplos/x.tsx"), []);
 });
 
 test("la galería muestra los dos títulos display en <p>, fuera de los niveles de título de sus secciones", () => {
-  const galeria = leer("src/app/ejemplo/galeria.tsx");
+  const galeria = leer("src/app/(docs)/galeria/galeria.tsx");
   assert.match(galeria, /<p className=\{cn\(TITULO_DISPLAY, "text-foreground"\)\}>Interoperabilidad/);
   assert.match(galeria, /<p className=\{cn\(TITULO_DISPLAY_SECCION, "text-foreground"\)\}>/);
   assert.doesNotMatch(galeria, /<h[1-6] className=\{cn\(TITULO_DISPLAY/);
