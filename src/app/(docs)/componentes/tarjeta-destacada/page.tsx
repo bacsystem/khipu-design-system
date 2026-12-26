@@ -4,7 +4,9 @@ import { Button } from "@/components/ui/button";
 import { BOTON_SECUNDARIO } from "@/lib/estilos";
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 
-const CODIGO = `import { TarjetaDestacada } from "khipu-design-system/patrones/tarjeta-destacada";
+const CODIGO = `import { SparkleIcon } from "@phosphor-icons/react";
+import { TarjetaDestacada } from "khipu-design-system/patrones/tarjeta-destacada";
+import { Button } from "khipu-design-system/ui/button";
 
 <TarjetaDestacada tono="info" icono={<SparkleIcon />} titulo="Novedad" descripcion="Ya puedes invitar a tu equipo." accion={<Button variant="suave">Ver</Button>} />`;
 

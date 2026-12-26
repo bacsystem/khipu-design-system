@@ -135,7 +135,7 @@ export const CATALOGO: Grupo[] = [
     ["tabs", "Tabs", "Pestañas dentro de una página."],
     ["tabs-ruta", "Tabs de ruta", "Pestañas que son rutas."],
     ["pasos", "Pasos", "El avance de un proceso."],
-    ["acordeon", "Acordeón", "Secciones que se abren de una en una."],
+    ["acordeon", "Acordeón", "Secciones plegables de una misma tarjeta."],
     ["colapsable", "Colapsable", "Mostrar u ocultar un bloque."],
     ["indice-secciones", "Índice de secciones", "Saltar entre las partes de una página larga."],
     ["breadcrumb", "Breadcrumb", "La ruta hasta la página actual."],

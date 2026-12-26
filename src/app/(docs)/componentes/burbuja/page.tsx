@@ -2,7 +2,8 @@ import { Burbuja } from "@/components/patrones/burbuja";
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { Charla, Chips } from "./demos";
 
-const CODIGO = `import { Burbuja, BurbujaCharla } from "khipu-design-system/patrones/burbuja";
+const CODIGO = `import { CheckCircleIcon } from "@phosphor-icons/react";
+import { Burbuja, BurbujaCharla } from "khipu-design-system/patrones/burbuja";
 import { ChipFlotante } from "khipu-design-system/patrones/chip-flotante";
 
 <Burbuja cola="inicio">¡Hola!</Burbuja>

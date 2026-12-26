@@ -6,7 +6,7 @@ const CODIGO = `import { Tabs } from "khipu-design-system/navegacion/tabs";
 <Tabs
   items={[{ id: "resumen", etiqueta: "Resumen" }, { id: "tareas", etiqueta: "Tareas", contador: 3 }]}
   defaultValor="resumen"
-  paneles={{ resumen: <Resumen />, tareas: <Tareas /> }}
+  paneles={{ resumen: <p>Todo en orden.</p>, tareas: <p>Tres pendientes.</p> }}
 />`;
 
 export default function TabsPage() {

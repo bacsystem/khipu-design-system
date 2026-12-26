@@ -4,7 +4,9 @@ import { TarjetaEnlace } from "@/components/patrones/tarjeta-enlace";
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { TarjetaEnlaceConAccion } from "./demos";
 
-const CODIGO = `import { TarjetaEnlace } from "khipu-design-system/patrones/tarjeta-enlace";
+const CODIGO = `import { FolderIcon } from "@phosphor-icons/react";
+import Link from "next/link";
+import { TarjetaEnlace } from "khipu-design-system/patrones/tarjeta-enlace";
 
 <TarjetaEnlace titulo="Proyectos" descripcion="Todo lo que está en curso." icono={<FolderIcon />} render={<Link href={rutas.proyectos} />} />`;
 

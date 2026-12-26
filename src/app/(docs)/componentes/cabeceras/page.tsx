@@ -6,9 +6,9 @@ import { ACCION_SECUNDARIA } from "@/lib/estilos";
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { DialogoDeMuestra } from "./demos";
 
-const CODIGO = `import { CabeceraPagina, EnlaceVolver } from "khipu-design-system/patrones/cabecera-pagina";
+const CODIGO = `import { UsersIcon } from "@phosphor-icons/react";
+import { CabeceraPagina, EnlaceVolver } from "khipu-design-system/patrones/cabecera-pagina";
 import { CabeceraSeccion } from "khipu-design-system/patrones/cabecera-seccion";
-import { CabeceraDialogo, PieDialogo } from "khipu-design-system/patrones/cabecera-dialogo";
 
 <CabeceraPagina volver={<EnlaceVolver href={rutas.equipos}>Equipos</EnlaceVolver>} titulo="Acme Studio" />
 <CabeceraSeccion icon={UsersIcon} titulo="Miembros" subtitulo="8 personas" />`;
