@@ -1,7 +1,8 @@
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { SidebarCompleto, GruposPlegables } from "./demos";
 
-const CODIGO = `import { LogoMarca } from "khipu-design-system/nav/logo";
+const CODIGO = `import { ChartBarIcon, FolderIcon } from "@phosphor-icons/react";
+import { LogoMarca } from "khipu-design-system/nav/logo";
 import { ChipSidebar, SidebarContent } from "khipu-design-system/nav/sidebar";
 
 <SidebarContent

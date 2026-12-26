@@ -1,10 +1,11 @@
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { RailDeMuestra } from "./demos";
 
-const CODIGO = `import { BotonRail, useRail } from "khipu-design-system/nav/rail";
+const CODIGO = `import { Shell } from "khipu-design-system/nav/shell";
+import { TopBar } from "khipu-design-system/nav/top-bar";
 
 // El Shell lo activa; SidebarContent ya trae el botón en su cabecera.
-<Shell rail="auto" sidebar={<SidebarApp />} topBar={<TopBar migas={migas} />}>
+<Shell rail="auto" sidebar={menu} topBar={<TopBar migas={migas} />}>
   {children}
 </Shell>`;
 

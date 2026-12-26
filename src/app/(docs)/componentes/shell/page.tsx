@@ -4,8 +4,9 @@ import { TarjetaEnlace } from "@/components/patrones/tarjeta-enlace";
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 
 const CODIGO = `import { Pagina, Shell } from "khipu-design-system/nav/shell";
+import { TopBar } from "khipu-design-system/nav/top-bar";
 
-<Shell rail="auto" sidebar={<SidebarApp />} topBar={<TopBar migas={migas} />} barraInferior={<BarraApp />}>
+<Shell rail="auto" sidebar={menu} topBar={<TopBar migas={migas} />} barraInferior={barra}>
   <Pagina>{children}</Pagina>
 </Shell>`;
 

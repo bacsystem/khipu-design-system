@@ -7,7 +7,7 @@ const CODIGO = `import { TopBar } from "khipu-design-system/nav/top-bar";
   migas={[{ prefijo: rutas.proyectos, seccion: "Trabajo", pagina: "Proyectos" }]}
   pills={[{ texto: "Modo de prueba", tono: "aviso" }]}
   buscador={{ placeholder: "Buscar…", atajo: "⌘K", onClick: abrirBuscador }}
-  acciones={<Acciones />}
+  acciones={<button type="button">Nuevo</button>}
 />`;
 
 export default function TopBarPage() {

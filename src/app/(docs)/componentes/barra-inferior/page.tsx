@@ -1,14 +1,20 @@
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { BarraDeMuestra, CajonDeMuestra } from "./demos";
 
-const CODIGO = `import { BarraInferior } from "khipu-design-system/nav/barra-inferior";
+const CODIGO = `import { ChartBarIcon, HouseIcon, PlusIcon } from "@phosphor-icons/react";
+import { BarraInferior } from "khipu-design-system/nav/barra-inferior";
 import { MobileNav } from "khipu-design-system/nav/mobile-nav";
 
 <BarraInferior
   items={[{ href: rutas.inicio, label: "Inicio", icon: HouseIcon, exacto: true }, { label: "Informes", icon: ChartBarIcon }]}
-  mas={{ etiqueta: "Más", contenido: <SidebarApp /> }}
+  mas={{ etiqueta: "Más", contenido: <p>Menú completo</p> }}
   accion={{ href: rutas.nuevo, etiqueta: "Nuevo proyecto", icono: PlusIcon }}
-/>`;
+/>
+
+{/* El mismo menú, en un cajón desde la barra superior. */}
+<MobileNav>
+  <p>Menú completo</p>
+</MobileNav>`;
 
 export default function BarraInferiorPage() {
   return (

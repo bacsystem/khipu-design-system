@@ -1,7 +1,8 @@
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { Cuentas } from "./demos";
 
-const CODIGO = `import { MenuUsuario } from "khipu-design-system/nav/menu-usuario";
+const CODIGO = `import { QuestionIcon } from "@phosphor-icons/react";
+import { MenuUsuario } from "khipu-design-system/nav/menu-usuario";
 
 <MenuUsuario
   usuario={{ nombre: "Ana Torres", email: "ana@example.com", rol: "Administradora" }}
