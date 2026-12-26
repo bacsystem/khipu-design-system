@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { cargarTsx } from "./cargar-tsx.mjs";
+import { codigoDe, faltantes } from "./snippets-docs.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const COMPONENTES = "src/app/(docs)/componentes";
@@ -33,5 +34,13 @@ test("ninguna fuente de esas páginas menciona datos de facturación (lo que no 
     for (const archivo of readdirSync(carpeta)) {
       assert.doesNotMatch(readFileSync(join(carpeta, archivo), "utf8"), FACTURACION, `${slug}/${archivo}`);
     }
+  }
+});
+
+test("el «Código» de cada página importa lo que usa", async () => {
+  for (const slug of SLUGS) {
+    const codigo = codigoDe(join(RAIZ, COMPONENTES, slug, "page.tsx"));
+    assert.ok(codigo, `${slug}: sin CODIGO`);
+    assert.deepEqual(await faltantes(codigo), [], slug);
   }
 });
