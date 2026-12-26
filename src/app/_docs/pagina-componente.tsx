@@ -6,6 +6,35 @@ import { cn } from "@/lib/utils";
 import { buscarEntrada } from "@/app/_docs/catalogo";
 import { anclaDeSeccion, comandoAdd } from "@/app/_docs/referencias";
 
+/** En el teléfono un comando o una ruta larga se parte en líneas en vez de quedar fuera de la vista. */
+export const SIN_CORTE = "[&_pre]:whitespace-pre-wrap [&_pre]:break-words";
+
+export function CabeceraDocumentacion({ titulo, descripcion }: { titulo: string; descripcion: string }) {
+  return (
+    <header className="px-1 pt-1">
+      <h1 className="text-titulo-pagina text-foreground">{titulo}</h1>
+      <p className="mt-0.5 text-cuerpo text-muted-foreground">{descripcion}</p>
+    </header>
+  );
+}
+
+/** El enlace a la sección de `docs/design-system.md` cuyo título es `seccion`. */
+export function EnlaceDiseno({ seccion }: { seccion: string }) {
+  return (
+    <p className="px-1 text-control text-muted-foreground">
+      Reglas de diseño:{" "}
+      <a
+        href={`https://github.com/bacsystem/khipu-design-system/blob/main/docs/design-system.md#${anclaDeSeccion(seccion)}`}
+        target="_blank"
+        rel="noreferrer"
+        className={cn("rounded-sm font-medium text-foreground underline underline-offset-4", FOCO)}
+      >
+        {seccion.replaceAll("`", "")}
+      </a>
+    </p>
+  );
+}
+
 /**
  * La plantilla de una página de componente. Título y descripción salen del catálogo por su `slug`.
  *
@@ -19,29 +48,14 @@ export function PaginaComponente({ slug, modulo, codigo, seccion, children }: { 
   const modulos = [modulo].flat();
   return (
     <Pagina>
-      <header className="px-1 pt-1">
-        <h1 className="text-titulo-pagina text-foreground">{entrada.titulo}</h1>
-        <p className="mt-0.5 text-cuerpo text-muted-foreground">{entrada.descripcion}</p>
-      </header>
+      <CabeceraDocumentacion titulo={entrada.titulo} descripcion={entrada.descripcion} />
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-        <BloqueCodigo tono="claro" url="Importar desde el paquete" codigo={modulos.map((m) => `khipu-design-system/${m}`).join("\n")} />
-        <BloqueCodigo tono="claro" url="Copiar al proyecto" codigo={comandoAdd(modulos)} />
+        <BloqueCodigo tono="claro" url="Importar desde el paquete" codigo={modulos.map((m) => `khipu-design-system/${m}`).join("\n")} className={SIN_CORTE} />
+        <BloqueCodigo tono="claro" url="Copiar al proyecto" codigo={comandoAdd(modulos)} className={SIN_CORTE} />
       </div>
       {children}
       <BloqueCodigo url="Código" codigo={codigo} />
-      {seccion ? (
-        <p className="px-1 text-control text-muted-foreground">
-          Reglas de diseño:{" "}
-          <a
-            href={`https://github.com/bacsystem/khipu-design-system/blob/main/docs/design-system.md#${anclaDeSeccion(seccion)}`}
-            target="_blank"
-            rel="noreferrer"
-            className={cn("rounded-sm font-medium text-foreground underline underline-offset-4", FOCO)}
-          >
-            {seccion.replaceAll("`", "")}
-          </a>
-        </p>
-      ) : null}
+      {seccion ? <EnlaceDiseno seccion={seccion} /> : null}
     </Pagina>
   );
 }

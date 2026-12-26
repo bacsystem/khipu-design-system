@@ -23,6 +23,11 @@ export function Indicadores() {
           <BellIcon />
         </Button>
       </IndicadorBadge>
+      <IndicadorBadge punto="metido" etiqueta={() => "con mensajes sin leer"} atributosMarca={{ "data-demo": "metido" }}>
+        <Button variant="outline" size="icon" aria-label="Mensajes">
+          <BellIcon />
+        </Button>
+      </IndicadorBadge>
       <IndicadorBadge cuenta={5} tono="neutro" etiqueta={(n) => `${n} tareas asignadas`}>
         <Avatar nombre="Rosa Quispe" />
       </IndicadorBadge>

@@ -1,7 +1,7 @@
 import { Pagina } from "@/components/nav/shell";
 import { ENTRADA, pasoEntrada } from "@/lib/estilos";
 import { hrefNotificacionSeguro, indiceActivoRuta } from "@/lib/navegacion";
-import { DemoTabsRuta } from "../../(docs)/galeria/demo-navegacion-ruta";
+import { DemoTabsRuta } from "../tabs-facturacion";
 
 /** Segunda ruta de la demo de `TabsRuta`: al venir de «Documentos», aquí es «Series» la que lleva `aria-current="page"`. */
 export default function SeriesPage() {

@@ -31,6 +31,14 @@ export function Demo() {
           </FilaMetricas>
         </div>
       </Variante>
+      <Variante titulo="KPI con tono en el valor">
+        <div className="w-full min-w-0">
+          <FilaMetricas columnas={2}>
+            <Kpi etiqueta="Entregas a tiempo" tono="ok" valorConTono valor="82" sufijo="%" ayuda="Por encima de la meta" pie={{ etiqueta: "Meta", valor: "75%" }} />
+            <Kpi etiqueta="Atrasadas" tono="error" valorConTono valor="14" pie="Vence el viernes" />
+          </FilaMetricas>
+        </div>
+      </Variante>
       <Variante titulo="Fila que se desliza en el móvil">
         <div className="w-full min-w-0">
           <FilaMetricas columnas={3} desplazable etiqueta="Indicadores del equipo">

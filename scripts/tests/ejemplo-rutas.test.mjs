@@ -15,7 +15,7 @@ const ENLACE = /\b(?:href|prefijo)\s*[:=]\s*\{?\s*["'`](\/[^"'`]*)["'`]/g;
 const enlaces = fuentes.flatMap((ruta) => [...readFileSync(ruta, "utf8").matchAll(ENLACE)].map((m) => ({ archivo: relative(APP, ruta), href: m[1] })));
 
 test("el escaneo encuentra los enlaces de la navegación de ejemplo", () => {
-  for (const archivo of ["ejemplos/sidebar-app.tsx", "ejemplos/barra-inferior-app.tsx", "ejemplos/layout.tsx", "(docs)/galeria/galeria.tsx"]) {
+  for (const archivo of ["ejemplos/sidebar-app.tsx", "ejemplos/barra-inferior-app.tsx", "ejemplos/layout.tsx", "(docs)/componentes/tabs-ruta/page.tsx"]) {
     assert.ok(enlaces.some((e) => e.archivo === archivo), archivo);
   }
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Tabs } from "@/components/navegacion/tabs";
 
 const texto = (t: string) => <p className="text-control text-muted-foreground">{t}</p>;
@@ -50,6 +51,29 @@ export function PestanasVerticales() {
         ]}
         paneles={{ general: texto("Nombre e imagen del equipo."), miembros: texto("Quién pertenece al equipo."), avisos: texto("Qué se notifica y a quién.") }}
       />
+    </div>
+  );
+}
+
+/** Sin paneles propios: la app pinta el contenido según `valor` y la tira lo declara con `controla`. */
+export function PestanasTiraSola() {
+  const [bandeja, setBandeja] = useState("borradores");
+  return (
+    <div className="grid w-full gap-3">
+      <Tabs
+        estilo="segmentado"
+        etiqueta="Bandeja"
+        valor={bandeja}
+        onCambio={setBandeja}
+        controla="tabs-bandeja"
+        items={[
+          { id: "borradores", etiqueta: "Borradores", contador: 4 },
+          { id: "enviados", etiqueta: "Enviados" },
+        ]}
+      />
+      <div role="tabpanel" id="tabs-bandeja" aria-label="Contenido de la bandeja">
+        {texto(bandeja === "borradores" ? "Cuatro borradores sin enviar." : "Mensajes ya enviados.")}
+      </div>
     </div>
   );
 }

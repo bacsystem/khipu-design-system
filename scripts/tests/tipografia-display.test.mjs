@@ -87,9 +87,9 @@ test("check:tipografia acepta la escala display", () => {
   assert.deepEqual(revisarTexto('"font-heading text-display text-display-seccion"', "src/app/ejemplos/x.tsx"), []);
 });
 
-test("la galería muestra los dos títulos display en <p>, fuera de los niveles de título de sus secciones", () => {
-  const galeria = leer("src/app/(docs)/galeria/galeria.tsx");
-  assert.match(galeria, /<p className=\{cn\(TITULO_DISPLAY, "text-foreground"\)\}>Interoperabilidad/);
-  assert.match(galeria, /<p className=\{cn\(TITULO_DISPLAY_SECCION, "text-foreground"\)\}>/);
-  assert.doesNotMatch(galeria, /<h[1-6] className=\{cn\(TITULO_DISPLAY/);
+test("la página de Tipografía muestra los dos títulos display en <p>, fuera de sus niveles de título", () => {
+  const pagina = leer("src/app/(docs)/fundamentos/tipografia/page.tsx");
+  assert.match(pagina, /<p className=\{cn\(TITULO_DISPLAY, "text-foreground"\)\}>/);
+  assert.match(pagina, /<p className=\{cn\(TITULO_DISPLAY_SECCION, "text-foreground"\)\}>/);
+  assert.doesNotMatch(pagina, /<h[1-6] className=\{cn\(TITULO_DISPLAY/);
 });

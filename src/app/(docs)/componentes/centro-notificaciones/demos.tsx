@@ -22,6 +22,7 @@ export function Campana({ vacio = false, mostrarCuenta = false }: { vacio?: bool
       categorias={vacio ? undefined : [{ id: "tareas", etiqueta: "Tareas" }, { id: "menciones", etiqueta: "Menciones" }]}
       onLeer={(id) => setNotificaciones((l) => l.map((n) => (n.id === id ? { ...n, leida: true } : n)))}
       onLeerTodas={() => setNotificaciones((l) => l.map((n) => ({ ...n, leida: true })))}
+      verTodas={{ href: "/ejemplos/series", etiqueta: "Ver historial completo" }}
     />
   );
 }

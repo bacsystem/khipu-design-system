@@ -6,6 +6,7 @@ import { FilaMetricas, Metrica } from "khipu-design-system/patrones/metricas";
 
 <FilaMetricas columnas={2}>
   <Kpi etiqueta="Visitas" valor="12,480" variacion={12.4} serie={[42, 48, 45, 60]} />
+  <Kpi etiqueta="Entregas a tiempo" tono="ok" valorConTono valor="82" sufijo="%" />
   <Metrica etiqueta="Tareas abiertas" sufijo="/ 40">12</Metrica>
 </FilaMetricas>`;
 
