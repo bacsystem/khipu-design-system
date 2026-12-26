@@ -41,6 +41,9 @@ test("faltantes ve un componente, un icono o una receta sin importar, y un nombr
   assert.deepEqual(await faltantes(`<Button className={BOTON_PRIMARIO}><PlusIcon /></Button>`), ["Button sin importar", "BOTON_PRIMARIO sin importar", "PlusIcon sin importar"]);
   assert.deepEqual(await faltantes(`import { Boton } from "khipu-design-system/ui/button";\n<Boton />`), ["Boton no está en khipu-design-system/ui/button"]);
   assert.deepEqual(await faltantes(`import { Button } from "khipu-design-system/ui/button";\n<Button>{process.env.NEXT_PUBLIC_ID}</Button>`), []);
+  // Con alias, en el módulo se busca el nombre original y en el fragmento se usa el alias.
+  assert.deepEqual(await faltantes(`import { Boton as Button } from "khipu-design-system/ui/button";\n<Button />`), ["Boton no está en khipu-design-system/ui/button"]);
+  assert.deepEqual(await faltantes(`import { Button as B } from "khipu-design-system/ui/button";\n<B />`), []);
   // Imports por defecto, de espacio de nombres y de solo efectos; etiquetas con punto; imports de solo tipos.
   assert.deepEqual(await faltantes(`import React from "react";\nimport * as Iconos from "@phosphor-icons/react";\nimport "x.css";\n<Iconos.PlusIcon />`), []);
   assert.deepEqual(await faltantes(`import { Toolbar } from "khipu-design-system/ui/toolbar";\n<Toolbar.Item />`), []);
