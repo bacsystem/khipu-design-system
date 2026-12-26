@@ -12,7 +12,7 @@ import { MobileNav } from "khipu-design-system/nav/mobile-nav";
   accion={{ href: rutas.nuevo, etiqueta: "Nuevo proyecto", icono: PlusIcon }}
 />
 
-{/* El mismo menú, en un cajón desde la barra superior. */}
+{/* El mismo menú, en un cajón desde la barra superior. También usa la ruta: dentro de <Suspense>. */}
 <MobileNav>
   <p>Menú completo</p>
 </MobileNav>`;
