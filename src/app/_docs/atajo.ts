@@ -3,7 +3,7 @@ export const DIALOGO_ABIERTO = "[role=dialog][data-open], [role=alertdialog][dat
 
 /**
  * ⌘K / Ctrl+K abre y cierra el buscador de la documentación. Con otro diálogo abierto no lo abre: quedarían dos apilados.
- * Se atiende en captura y no se deja seguir: la galería y las muestras montan su propia paleta, que también escucha el atajo.
+ * Se atiende en captura y no se deja seguir: las muestras montan su propia paleta, que también escucha el atajo.
  * Devuelve la función que deja de escuchar.
  */
 export function escucharAtajoBuscador(ventana: Window, documento: Document, cambiar: (siguiente: (abierto: boolean) => boolean) => void): () => void {

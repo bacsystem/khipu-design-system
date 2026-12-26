@@ -6,7 +6,9 @@ import { MenuUsuario } from "@/components/nav/menu-usuario";
 import { SelectorContexto } from "@/components/nav/selector-contexto";
 import { ChipSidebar, SidebarContent, TarjetaPieDeshabilitada } from "@/components/nav/sidebar";
 import type { GrupoNav } from "@/components/nav/sidebar-nav";
-import { FOTO_DEMO } from "../(docs)/galeria/demo-menu-usuario";
+
+/** Foto de cuenta de la demo: una ilustración local (`public/demo`), no la de una persona real. */
+const FOTO_DEMO = "/demo/foto-cuenta.svg";
 
 // Todo lo específico de la app (rutas, textos, iconos, handlers) vive en este componente CLIENTE:
 // los iconos de lucide y los callbacks son funciones y no pueden cruzar desde un layout de servidor.

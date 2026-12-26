@@ -7,13 +7,12 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
-    // eslint-config-next 16 trae las reglas nuevas de react-hooks (las del React Compiler) como error. Estos 7 archivos
+    // eslint-config-next 16 trae las reglas nuevas de react-hooks (las del React Compiler) como error. Estos 6 archivos
     // las incumplen (ref sincronizada en el render, setState en un efecto de montaje para que la hidratación coincida…).
     // El comportamiento de esos efectos NO tiene pruebas, así que reescribirlos aquí cambiaría el componente sin red de
     // seguridad: quedan como aviso, solo ellos, y en el resto del repo siguen en error. Migración (empezando por escribir
     // sus pruebas): https://github.com/bacsystem/khipu-design-system/issues/58. Al migrar un archivo, quítalo de la lista.
     files: [
-      "src/app/(docs)/galeria/demo-avisos.tsx",
       "src/components/apariencia.tsx",
       "src/components/diseno.tsx",
       "src/components/formularios/calendario.tsx",
