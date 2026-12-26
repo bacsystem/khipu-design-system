@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { Variante } from "@/app/_docs/pagina-componente";
 import { TablaListado, type ColumnaListado } from "@/components/datos/tabla-listado";
+import { GrupoBotones } from "@/components/ui/grupo-botones";
 
 type Cliente = { id: string; nombre: string; correo: string; ciudad: string; pedidos: number };
 const CLIENTES: Cliente[] = [
@@ -26,21 +28,36 @@ const COLUMNAS: ColumnaListado<Cliente>[] = [
   { id: "pedidos", titulo: "Pedidos", ordenable: true, alinear: "derecha", className: "font-mono" },
 ];
 
+const CIUDADES = [
+  { valor: "todas", etiqueta: "Todas" },
+  { valor: "Lima", etiqueta: "Lima" },
+  { valor: "Bogotá", etiqueta: "Bogotá" },
+  { valor: "Quito", etiqueta: "Quito" },
+];
+
 export function Demo() {
+  const [ciudad, setCiudad] = useState("todas");
   return (
     <>
-      <Variante titulo="Buscador, columnas visibles, exportar e imprimir">
+      <Variante titulo="Buscador, filtros, columnas visibles, exportar e imprimir">
         <div className="w-full min-w-0">
           <TablaListado
             titulo="Clientes"
             columnas={COLUMNAS}
-            filas={CLIENTES}
+            filas={ciudad === "todas" ? CLIENTES : CLIENTES.filter((c) => c.ciudad === ciudad)}
+            reinicioPagina={ciudad}
+            filtros={<GrupoBotones etiqueta="Filtrar por ciudad" valor={ciudad} onCambio={setCiudad} opciones={CIUDADES} />}
             clave={(c) => c.id}
             unidad="clientes"
             placeholderBusqueda="Buscar por nombre o correo…"
             claveAlmacenamiento="khipu-ds-demo:clientes:columnas"
             anchoMinimo="34rem"
           />
+        </div>
+      </Variante>
+      <Variante titulo="Cargando">
+        <div className="w-full min-w-0">
+          <TablaListado titulo="Clientes en carga" columnas={COLUMNAS} filas={[]} clave={(c) => c.id} unidad="clientes" cargando />
         </div>
       </Variante>
       <Variante titulo="Vacío, sin buscador ni exportación">
