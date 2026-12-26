@@ -28,8 +28,13 @@ export function Rango() {
 
 export function Estados() {
   return (
-    <div className="w-full max-w-sm">
-      <Deslizador id="d-deslizador-off" etiqueta="Brillo" valor={60} onCambio={() => {}} disabled />
+    <div className="grid w-full max-w-sm gap-4">
+      <Campo id="d-deslizador-error" etiqueta="Cupo" error="Supera el cupo disponible.">
+        <Deslizador id="d-deslizador-error" etiqueta="Cupo" valor={90} onCambio={() => {}} />
+      </Campo>
+      <Campo id="d-deslizador-off" etiqueta="Brillo">
+        <Deslizador id="d-deslizador-off" etiqueta="Brillo" valor={60} onCambio={() => {}} disabled />
+      </Campo>
     </div>
   );
 }

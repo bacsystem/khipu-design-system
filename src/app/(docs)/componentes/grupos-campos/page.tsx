@@ -1,5 +1,5 @@
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
-import { Acciones, Adornos, Seccion } from "@/app/(docs)/componentes/grupos-campos/demos";
+import { Acciones, Adornos, Deshabilitado, Seccion } from "@/app/(docs)/componentes/grupos-campos/demos";
 
 const CODIGO = `<GrupoCampos leyenda="Contacto">{campos}</GrupoCampos>
 <GrupoEntrada prefijo="https://"><Entrada id="web" /></GrupoEntrada>`;
@@ -15,6 +15,9 @@ export default function GruposCamposPage() {
       </Variante>
       <Variante titulo="Con botón o select adosado, y error">
         <Acciones />
+      </Variante>
+      <Variante titulo="Deshabilitado">
+        <Deshabilitado />
       </Variante>
     </PaginaComponente>
   );

@@ -19,6 +19,9 @@ export function Cuatro() {
       <Campo id="d-codigo-corto" etiqueta="PIN">
         <CampoCodigo id="d-codigo-corto" longitud={4} />
       </Campo>
+      <Campo id="d-codigo-vencido" etiqueta="Código vencido" error="El código ya venció.">
+        <CampoCodigo id="d-codigo-vencido" longitud={4} defaultValor="0000" />
+      </Campo>
       <Campo id="d-codigo-off" etiqueta="Código usado">
         <CampoCodigo id="d-codigo-off" longitud={4} defaultValor="1234" disabled />
       </Campo>

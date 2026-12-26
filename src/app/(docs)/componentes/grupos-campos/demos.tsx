@@ -23,6 +23,18 @@ export function Seccion() {
   );
 }
 
+export function Deshabilitado() {
+  return (
+    <div className="w-full max-w-sm">
+      <Campo id="d-web-off" etiqueta="Dominio">
+        <GrupoEntrada prefijo="https://">
+          <Entrada id="d-web-off" defaultValue="acme.example" disabled />
+        </GrupoEntrada>
+      </Campo>
+    </div>
+  );
+}
+
 export function Adornos() {
   return (
     <div className="w-full max-w-sm">

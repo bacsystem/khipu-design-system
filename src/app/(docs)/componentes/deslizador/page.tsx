@@ -12,7 +12,7 @@ export default function DeslizadorPage() {
       <Variante titulo="Un rango">
         <Rango />
       </Variante>
-      <Variante titulo="Deshabilitado">
+      <Variante titulo="Error y deshabilitado">
         <Estados />
       </Variante>
     </PaginaComponente>

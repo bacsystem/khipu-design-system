@@ -1,7 +1,9 @@
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { Decimales, Estados, Limites } from "@/app/(docs)/componentes/stepper/demos";
 
-const CODIGO = `<StepperNumerico valor={personas} onCambio={setPersonas} min={1} max={12} decimales={0} />`;
+const CODIGO = `<Campo id="personas" etiqueta="Personas">
+  <StepperNumerico id="personas" valor={personas} onCambio={setPersonas} min={1} max={12} decimales={0} />
+</Campo>`;
 
 export default function StepperPage() {
   return (

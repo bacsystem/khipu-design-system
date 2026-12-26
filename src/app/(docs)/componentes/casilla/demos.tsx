@@ -15,6 +15,10 @@ export function Suelta() {
   );
 }
 
+export function GrupoDeshabilitado() {
+  return <GrupoCasillas leyenda="Integraciones" defaultValor={["calendario"]} disabled opciones={[{ valor: "calendario", etiqueta: "Calendario" }, { valor: "correo", etiqueta: "Correo" }]} />;
+}
+
 export function Grupo() {
   const [permisos, setPermisos] = useState<string[]>(["ver"]);
   return (

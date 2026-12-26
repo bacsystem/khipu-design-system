@@ -1,7 +1,9 @@
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
-import { ConError, Lista, Tarjetas } from "@/app/(docs)/componentes/opciones/demos";
+import { ConError, Deshabilitada, Lista, Tarjetas } from "@/app/(docs)/componentes/opciones/demos";
 
-const CODIGO = `<GrupoOpciones nombre="plan" estilo="tarjetas" valor={plan} onCambio={setPlan} opciones={opciones} />`;
+const CODIGO = `<Campo id="plan" etiqueta="Plan">
+  <GrupoOpciones id="plan" nombre="plan" estilo="tarjetas" valor={plan} onCambio={setPlan} opciones={opciones} />
+</Campo>`;
 
 export default function OpcionesPage() {
   return (
@@ -11,6 +13,9 @@ export default function OpcionesPage() {
       </Variante>
       <Variante titulo="Tarjetas">
         <Tarjetas />
+      </Variante>
+      <Variante titulo="Opción deshabilitada">
+        <Deshabilitada />
       </Variante>
       <Variante titulo="Error">
         <ConError />

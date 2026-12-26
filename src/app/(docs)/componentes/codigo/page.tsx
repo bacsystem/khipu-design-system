@@ -9,7 +9,7 @@ export default function CodigoPage() {
       <Variante titulo="Seis dígitos">
         <Seis />
       </Variante>
-      <Variante titulo="Cuatro dígitos y deshabilitado">
+      <Variante titulo="Cuatro dígitos: error y deshabilitado">
         <Cuatro />
       </Variante>
     </PaginaComponente>

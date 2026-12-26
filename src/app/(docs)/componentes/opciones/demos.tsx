@@ -18,16 +18,39 @@ export function Lista() {
 export function Tarjetas() {
   const [plan, setPlan] = useState<"personal" | "equipo">("equipo");
   return (
-    <GrupoOpciones
-      nombre="plan"
-      estilo="tarjetas"
-      valor={plan}
-      onCambio={setPlan}
-      opciones={[
-        { valor: "personal", etiqueta: "Personal", descripcion: "Para una persona" },
-        { valor: "equipo", etiqueta: "Equipo", descripcion: "Con roles y permisos" },
-      ]}
-    />
+    <div className="w-full">
+      <Campo id="d-opciones-plan" etiqueta="Plan">
+        <GrupoOpciones
+          id="d-opciones-plan"
+          nombre="plan"
+          estilo="tarjetas"
+          valor={plan}
+          onCambio={setPlan}
+          opciones={[
+            { valor: "personal", etiqueta: "Personal", descripcion: "Para una persona" },
+            { valor: "equipo", etiqueta: "Equipo", descripcion: "Con roles y permisos" },
+          ]}
+        />
+      </Campo>
+    </div>
+  );
+}
+
+export function Deshabilitada() {
+  return (
+    <div className="w-full max-w-sm">
+      <Campo id="d-opciones-off" etiqueta="Canal">
+        <GrupoOpciones
+          id="d-opciones-off"
+          nombre="canal"
+          defaultValor="correo"
+          opciones={[
+            { valor: "correo", etiqueta: "Correo" },
+            { valor: "sms", etiqueta: "SMS", disabled: true },
+          ]}
+        />
+      </Campo>
+    </div>
   );
 }
 
