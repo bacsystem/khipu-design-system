@@ -98,7 +98,7 @@ export const CONTADOR_PESTANA = "rounded-full bg-secondary px-1.5 py-px text-eti
 // ── Formularios: el campo y su CTA ──
 /** Foco de un campo en colores forzados: el sistema anula el borde de acento y el halo (`box-shadow`); el contorno lo pinta él con su color (#273). */
 export const FOCO_FORZADO = "forced-colors:focus:outline-2 forced-colors:focus:outline-solid";
-/** Foco de un campo: borde y anillo del acento de la paleta (en claro, el texto del acento para que el borde llegue a 3:1). `CAMPO_BASE` (de la que se compone `CAMPO`) y `SELECT_NATIVO` lo llevan escrito (las recetas de control van en texto plano: las revisa verificar-alturas). */
+/** Foco de un campo: borde y anillo del acento de la paleta (en claro, el texto del acento para que el borde llegue a 3:1). `CAMPO_BASE` (de la que se compone `CAMPO`) y `SELECT_NATIVO` lo llevan escrito. */
 export const FOCO_CAMPO = `focus:border-acento-texto focus:ring-3 focus:ring-acento/55 dark:focus:border-acento dark:focus:ring-acento/25 ${FOCO_FORZADO}`;
 /** Lo mismo que `FOCO_FORZADO` con `focus-visible` (disparadores de select, `ui/Input`, botones dentro de un campo). */
 export const FOCO_FORZADO_VISIBLE = "forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-solid";
