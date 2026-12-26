@@ -29,6 +29,7 @@ import { Kbd } from "@/components/ui/kbd";
 import { ACCION_SECUNDARIA, FOCO } from "@/lib/estilos";
 import type { IconoComponente } from "@/lib/iconos";
 import { cn } from "@/lib/utils";
+import { escucharAtajoBuscador } from "./atajo";
 import { CATALOGO, type IdGrupo } from "./catalogo";
 
 const ICONOS: Record<IdGrupo, IconoComponente> = {
@@ -70,17 +71,7 @@ export function ShellDocs({ publicadas, children }: { publicadas: string[]; chil
     ...CATALOGO.flatMap((grupo) => grupo.entradas.map((e) => ({ prefijo: e.href, seccion: grupo.titulo, pagina: e.titulo }))),
   ].sort((a, b) => b.prefijo.length - a.prefijo.length);
 
-  // La galería monta su propia paleta de muestra, que también escucha ⌘K: se atiende antes (captura) y no llega a ella.
-  useEffect(() => {
-    function atajo(e: KeyboardEvent) {
-      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== "k") return;
-      e.preventDefault();
-      e.stopPropagation();
-      setBuscando((v) => !v);
-    }
-    window.addEventListener("keydown", atajo, { capture: true });
-    return () => window.removeEventListener("keydown", atajo, { capture: true });
-  }, []);
+  useEffect(() => escucharAtajoBuscador(window, document, setBuscando), []);
 
   const menu = (
     <SidebarContent
