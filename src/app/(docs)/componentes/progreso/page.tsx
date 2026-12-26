@@ -4,7 +4,8 @@ import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 const CODIGO = `import { ProgresoCircular, ProgresoLineal } from "khipu-design-system/feedback/progreso";
 
 <ProgresoLineal etiqueta="Subiendo foto.png…" valor={64} />
-<ProgresoLineal nombreAccesible="Importando contactos" />   // sin valor: indeterminado
+{/* Sin valor: indeterminado */}
+<ProgresoLineal nombreAccesible="Importando contactos" />
 <ProgresoCircular valor={72} tamano="sm" />`;
 
 export default function ProgresoPage() {
