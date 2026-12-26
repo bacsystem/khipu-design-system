@@ -38,7 +38,7 @@ export function PaginaComponente({ slug, modulo, codigo, seccion, children }: { 
             rel="noreferrer"
             className={cn("rounded-sm font-medium text-foreground underline underline-offset-4", FOCO)}
           >
-            {seccion}
+            {seccion.replaceAll("`", "")}
           </a>
         </p>
       ) : null}
