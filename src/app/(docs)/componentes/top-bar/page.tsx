@@ -1,0 +1,24 @@
+import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
+import { BarraSuperior, BarraSinBuscador } from "./demos";
+
+const CODIGO = `import { TopBar } from "khipu-design-system/nav/top-bar";
+
+<TopBar
+  migas={[{ prefijo: rutas.proyectos, seccion: "Trabajo", pagina: "Proyectos" }]}
+  pills={[{ texto: "Modo de prueba", tono: "aviso" }]}
+  buscador={{ placeholder: "Buscar…", atajo: "⌘K", onClick: abrirBuscador }}
+  acciones={<Acciones />}
+/>`;
+
+export default function TopBarPage() {
+  return (
+    <PaginaComponente slug="top-bar" modulo="nav/top-bar" seccion="8. Top bar (`nav/top-bar.tsx`)" codigo={CODIGO}>
+      <Variante titulo="Con miga, pill, buscador y acciones">
+        <BarraSuperior />
+      </Variante>
+      <Variante titulo="Buscador pendiente">
+        <BarraSinBuscador />
+      </Variante>
+    </PaginaComponente>
+  );
+}
