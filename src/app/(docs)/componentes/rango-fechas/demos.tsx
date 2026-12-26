@@ -16,7 +16,7 @@ export function Simple() {
 export function Ingles() {
   const [rango, setRango] = useState<RangoFechas>({ desde: "2026-09-01", hasta: "2026-09-15" });
   return (
-    <Campo id="d-rango-en" etiqueta="Date range (locale en)" ayuda="Hasta el 30 de setiembre de 2026">
+    <Campo id="d-rango-en" etiqueta="Date range (locale en)" ayuda="max es el 30 Set 2026: un atajo que llega más allá queda deshabilitado">
       <EntradaRangoFechas id="d-rango-en" locale="en" valor={rango} onCambio={setRango} max="2026-09-30" />
     </Campo>
   );
