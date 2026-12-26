@@ -4,13 +4,15 @@ import { CabeceraSeccion } from "@/components/patrones/cabecera-seccion";
 import { Chip } from "@/components/patrones/pill-estado";
 import { ACCION_SECUNDARIA } from "@/lib/estilos";
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
-import { DialogoDeMuestra } from "./demos";
+import { DialogoDeMuestra } from "@/app/(docs)/componentes/cabeceras/demos";
 
 const CODIGO = `import { UsersIcon } from "@phosphor-icons/react";
 import { CabeceraPagina, EnlaceVolver } from "khipu-design-system/patrones/cabecera-pagina";
 import { CabeceraSeccion } from "khipu-design-system/patrones/cabecera-seccion";
 
 <CabeceraPagina volver={<EnlaceVolver href={rutas.equipos}>Equipos</EnlaceVolver>} titulo="Acme Studio" />
+{/* La página ya tiene su h1: el título baja de nivel sin cambiar de aspecto. */}
+<CabeceraPagina nivel={3} titulo="Proyectos del equipo" />
 <CabeceraSeccion icon={UsersIcon} titulo="Miembros" subtitulo="8 personas" />`;
 
 export default function CabecerasPage() {
@@ -20,6 +22,7 @@ export default function CabecerasPage() {
         <div className="w-full">
           <CabeceraPagina
             volver={<EnlaceVolver href="/">Introducción</EnlaceVolver>}
+            nivel={3}
             titulo="Acme Studio"
             descripcion="Para una página sin título en la barra superior: volver, título, descripción y acciones."
             acciones={<button type="button" className={ACCION_SECUNDARIA}>Editar</button>}
