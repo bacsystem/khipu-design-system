@@ -1,7 +1,9 @@
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { Estados, Texto } from "@/app/(docs)/componentes/entrada/demos";
 
-const CODIGO = `<Entrada id="sku" mono placeholder="PRD-0042" />`;
+const CODIGO = `import { Entrada } from "khipu-design-system/formularios/entrada";
+
+<Entrada id="sku" mono placeholder="PRD-0042" />`;
 
 export default function EntradaPage() {
   return (

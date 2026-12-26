@@ -8,6 +8,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import { cargarTsx } from "./cargar-tsx.mjs";
+import { codigoDe } from "./snippets-docs.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const APP = join(RAIZ, "src/app");
@@ -124,6 +125,94 @@ test("cada `seccion` de una página es un título de docs/design-system.md, y ca
     for (const s of seccion) assert.ok(titulos.includes(s), `${relative(RAIZ, archivo)}: «${s}»`);
     for (const m of modulo) assert.ok([".tsx", ".ts"].some((ext) => existsSync(join(RAIZ, "src/components", m + ext))), `${relative(RAIZ, archivo)}: ${m}`);
   }
+});
+
+// El componente de una página es el que se llama como su `slug` (`boton-async` → `BotonAsync`). Aquí, los de las páginas
+// cuyo `slug` no es el nombre del componente; una página nueva que sí coincide no se anota.
+const COMPONENTES_DE = {
+  apariencia: ["SelectorApariencia", "SelectorDiseno", "PanelApariencia", "ThemeToggle"],
+  archivos: ["ZonaArchivos"],
+  cabeceras: ["CabeceraPagina", "CabeceraSeccion", "CabeceraDialogo"],
+  codigo: ["CampoCodigo"],
+  "cuenta-regresiva": ["FranjaCuentaRegresiva"],
+  decimal: ["EntradaDecimal"],
+  fecha: ["EntradaFecha"],
+  "fecha-hora": ["EntradaFechaHora"],
+  graficos: ["GraficoBarras", "GraficoLineas", "GraficoDona", "GraficoAnillos"],
+  "grupos-campos": ["GrupoCampos", "GrupoEntrada"],
+  hora: ["EntradaHora"],
+  mes: ["EntradaMes"],
+  metricas: ["FilaMetricas", "Metrica", "Kpi"],
+  monto: ["EntradaMonto"],
+  opciones: ["GrupoOpciones"],
+  paginacion: ["Pagination", "PieTabla", "SelectorPorPagina"],
+  pill: ["PillEstado", "Badge", "IndicadorBadge"],
+  progreso: ["ProgresoLineal", "ProgresoCircular"],
+  qr: ["CodigoQR"],
+  rail: ["ProveedorRail", "BotonRail"],
+  "rango-fechas": ["EntradaRangoFechas"],
+  select: ["SelectCampo"],
+  separador: ["Separator"],
+  sidebar: ["SidebarContent", "SidebarNav"],
+  stepper: ["StepperNumerico"],
+  tabla: ["Table"],
+};
+
+/** `boton-async` y `BotonAsync` se comparan igual. */
+const comparable = (nombre) => nombre.replaceAll("-", "").toLowerCase();
+
+/** Los nombres que un archivo importa de un componente, con su nombre original. */
+function importados(codigo) {
+  const fuente = ts.createSourceFile("x.tsx", codigo, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  return fuente.statements
+    .filter((s) => ts.isImportDeclaration(s) && /^(@\/components|khipu-design-system)\//.test(s.moduleSpecifier.text))
+    .flatMap((s) => s.importClause?.namedBindings?.elements ?? [])
+    .map((e) => (e.propertyName ?? e.name).text);
+}
+
+/**
+ * Lo que está mal en el `modulo` de una página: el componente de la página no lo exporta ningún módulo (importar un auxiliar
+ * no basta), o un módulo de la lista no exporta nada de lo que se muestra. `exporta` es `{ modulo: [nombres] }`.
+ */
+function modulosMalPuestos(slug, exporta, mostrados, componentes = COMPONENTES_DE[slug]) {
+  const todos = Object.values(exporta).flat();
+  const propios = componentes ?? todos.filter((n) => comparable(n) === comparable(slug));
+  const lista = Object.keys(exporta).join(", ");
+  const mal = propios.length ? propios.filter((n) => !todos.includes(n)).map((n) => `${n} no está en ${lista}`) : [`ningún componente «${slug}» en ${lista}`];
+  for (const [modulo, nombres] of Object.entries(exporta)) {
+    if (!nombres.some((n) => propios.includes(n) || mostrados.has(n))) mal.push(`${modulo} no aporta nada de lo que se muestra`);
+  }
+  return mal;
+}
+
+test("el `modulo` de cada página exporta el componente que muestra (#331)", async () => {
+  const mal = [];
+  const vistas = new Set();
+  for (const archivo of fuentes.filter((f) => f.endsWith(`${sep}page.tsx`))) {
+    const codigo = readFileSync(archivo, "utf8");
+    const { modulo } = atributosDePagina(codigo);
+    if (!modulo.length) continue;
+    const slug = dirname(archivo).split(sep).at(-1);
+    vistas.add(slug);
+    const exporta = {};
+    for (const m of modulo) exporta[m] = Object.keys(await cargarTsx(`components/${m}`));
+    const carpeta = dirname(archivo);
+    const delDirectorio = readdirSync(carpeta).filter((f) => /\.tsx?$/.test(f)).map((f) => readFileSync(join(carpeta, f), "utf8"));
+    // El «Código» es un texto dentro de la página: sus imports se leen aparte.
+    const textos = [...delDirectorio, codigoDe(archivo) ?? ""];
+    for (const defecto of modulosMalPuestos(slug, exporta, new Set(textos.flatMap(importados)))) mal.push(`${relative(APP, archivo)}: ${defecto}`);
+  }
+  assert.deepEqual(mal, []);
+  assert.deepEqual(Object.keys(COMPONENTES_DE).filter((slug) => !vistas.has(slug)), [], "entradas de COMPONENTES_DE sin página");
+});
+
+test("modulosMalPuestos: un auxiliar no basta, y cada módulo de la lista aporta algo", () => {
+  const campo = ["Campo", "Entrada"];
+  assert.deepEqual(modulosMalPuestos("interruptor", { casilla: ["Casilla", "Interruptor"] }, new Set()), []);
+  assert.deepEqual(modulosMalPuestos("interruptor", { campo }, new Set(["Campo", "Interruptor"])), ["ningún componente «interruptor» en campo"]);
+  assert.deepEqual(modulosMalPuestos("casilla", { casilla: ["Casilla"], grupo: ["GrupoCasillas"] }, new Set(["GrupoCasillas"])), []);
+  assert.deepEqual(modulosMalPuestos("casilla", { casilla: ["Casilla"], grupo: ["GrupoCasillas"] }, new Set()), ["grupo no aporta nada de lo que se muestra"]);
+  assert.deepEqual(modulosMalPuestos("cabeceras", { a: ["CabeceraPagina"] }, new Set(), ["CabeceraPagina", "CabeceraSeccion"]), ["CabeceraSeccion no está en a"]);
 });
 
 test("⌘K abre y cierra el buscador, no lo apila sobre otro diálogo y no deja que el atajo siga", () => {

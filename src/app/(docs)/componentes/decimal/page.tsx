@@ -1,7 +1,9 @@
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { Estados, Numero, Simple } from "@/app/(docs)/componentes/decimal/demos";
 
-const CODIGO = `<EntradaDecimal id="descuento" valor={descuento} onCambio={setDescuento} min={0} max={100} sufijo="%" />`;
+const CODIGO = `import { EntradaDecimal } from "khipu-design-system/formularios/entrada-decimal";
+
+<EntradaDecimal id="descuento" valor={descuento} onCambio={setDescuento} min={0} max={100} sufijo="%" />`;
 
 export default function DecimalPage() {
   return (

@@ -1,7 +1,9 @@
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { Estados, Lista } from "@/app/(docs)/componentes/chip-quitable/demos";
 
-const CODIGO = `<ChipQuitable etiquetaQuitar="Quitar Lima" onQuitar={quitar}>Lima</ChipQuitable>`;
+const CODIGO = `import { ChipQuitable } from "khipu-design-system/formularios/chip-quitable";
+
+<ChipQuitable etiquetaQuitar="Quitar Lima" onQuitar={quitar}>Lima</ChipQuitable>`;
 
 export default function ChipQuitablePage() {
   return (

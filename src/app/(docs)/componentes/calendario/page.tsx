@@ -1,7 +1,9 @@
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { Fecha, Limites, Tramo } from "@/app/(docs)/componentes/calendario/demos";
 
-const CODIGO = `<Calendario modo="rango" meses={2} valor={rango} onElegir={setRango} />`;
+const CODIGO = `import { Calendario } from "khipu-design-system/formularios/calendario";
+
+<Calendario modo="rango" meses={2} valor={rango} onElegir={setRango} />`;
 
 export default function CalendarioPage() {
   return (

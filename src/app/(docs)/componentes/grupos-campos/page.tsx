@@ -1,7 +1,11 @@
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { Acciones, Adornos, Deshabilitado, Seccion } from "@/app/(docs)/componentes/grupos-campos/demos";
 
-const CODIGO = `<GrupoCampos leyenda="Contacto">{campos}</GrupoCampos>
+const CODIGO = `import { GrupoCampos } from "khipu-design-system/formularios/grupo-campos";
+import { GrupoEntrada } from "khipu-design-system/formularios/grupo-entrada";
+import { Entrada } from "khipu-design-system/formularios/campo";
+
+<GrupoCampos leyenda="Contacto">{campos}</GrupoCampos>
 <GrupoEntrada prefijo="https://"><Entrada id="web" /></GrupoEntrada>`;
 
 export default function GruposCamposPage() {
