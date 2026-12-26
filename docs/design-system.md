@@ -46,11 +46,11 @@ rounded:
   full: 9999px
 ---
 
-# khipu · Design System del portal
+# khipu design system
 
-Catálogo de lo que **realmente está implementado** en `portal/` (Next.js 15 + Tailwind v4 + base-ui). Referencia visual: proyecto Stitch "Next.js UI Redesign", estilo Linear/Stripe (`docs/design/*.html`). Cuando el diseño de Stitch y este documento difieran, manda este documento: es lo que está en el código.
+Reglas de diseño de este repo: tokens, componentes y patrones para aplicaciones Next.js (15.5+ o 16) con React 19, Tailwind v4 y base-ui. Nació en el portal de khipu, así que varios ejemplos hablan de su dominio; las reglas valen para cualquier aplicación. Cuando este documento y el código difieran, se corrige el que esté mal en el mismo cambio.
 
-Fuente de verdad de tokens: `portal/src/app/globals.css`. Recetas de clases: `portal/src/lib/estilos.ts`. Componentes base: `portal/src/components/ui/`. Navegación: `portal/src/components/nav/`.
+Fuente de verdad del color, los radios y las alturas: `src/styles/tokens.css` y `src/styles/theme.css`. Recetas de clases: `src/lib/estilos.ts`. Componentes: `src/components/` (primitivos sobre base-ui en `ui/`; el shell en `nav/`).
 
 ---
 

@@ -40,7 +40,7 @@ Por defecto no sobrescribe archivos que ya existan en tu proyecto (usa `--force`
 2. Envuelve la app con [`Providers`](src/components/providers.tsx) (tema + diseño + `AparienciaProvider` para la paleta y el tono oscuro + iconos duotono + toasts + tooltips), pon `ScriptDiseno` en el `<head>` y carga las fuentes (Inter + JetBrains Mono) como en [`src/app/layout.tsx`](src/app/layout.tsx).
 3. Asegura el alias `"@/*": ["./src/*"]` en `tsconfig.json`.
 
-**Alternativa manual (todo de una vez):** copia `src/components/` y `src/lib/` completos a tu `src/`, e instala tú mismo `@base-ui/react @phosphor-icons/react class-variance-authority cn next-themes motion` (+ `tw-animate-css` como dev dependency).
+**Alternativa manual (todo de una vez):** copia `src/components/` y `src/lib/` completos a tu `src/`, e instala tú mismo `@base-ui/react @phosphor-icons/react class-variance-authority cn next-themes motion uqr@0.1.3` (+ `tw-animate-css` como dev dependency).
 
 El registro que usa la CLI (`registry/registry.json`) se genera a partir de los imports reales de cada componente y **no está en git**: lo crean `npm install`/`npm ci` (`prepare`) y `npm run registry:build`. Con `npx github:…` o `npm install github:…` se genera al instalar; en un clon sin instalar, la CLI lo calcula en memoria.
 
