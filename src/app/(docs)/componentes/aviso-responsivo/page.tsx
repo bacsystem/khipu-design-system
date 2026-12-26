@@ -1,7 +1,8 @@
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { AvisoDescartable, AvisoObligatorio } from "./demos";
 
-const CODIGO = `import { AvisoResponsivo, CabeceraAviso, PieAviso } from "khipu-design-system/patrones/aviso-responsivo";
+const CODIGO = `import { BellIcon } from "@phosphor-icons/react";
+import { AvisoResponsivo, CabeceraAviso, PieAviso } from "khipu-design-system/patrones/aviso-responsivo";
 
 <AvisoResponsivo open={abierto} onOpenChange={setAbierto}>
   <CabeceraAviso icon={BellIcon} titulo="Activa las notificaciones" />

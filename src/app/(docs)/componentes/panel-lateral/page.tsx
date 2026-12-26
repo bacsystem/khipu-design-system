@@ -1,7 +1,8 @@
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { DetalleEnPanel } from "./demos";
 
-const CODIGO = `import { PanelLateral } from "khipu-design-system/navegacion/panel-lateral";
+const CODIGO = `import { FolderIcon } from "@phosphor-icons/react";
+import { PanelLateral } from "khipu-design-system/navegacion/panel-lateral";
 
 <PanelLateral open={abierto} onOpenChange={setAbierto} icon={FolderIcon} titulo="Proyecto Alfa" pie={<button type="button">Cerrar</button>}>
   …detalle del registro…

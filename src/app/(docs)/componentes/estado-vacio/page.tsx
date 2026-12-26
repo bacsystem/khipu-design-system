@@ -3,7 +3,8 @@ import { EstadoVacio } from "@/components/feedback/estado-vacio";
 import { BOTON_PRIMARIO } from "@/lib/estilos";
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 
-const CODIGO = `import { EstadoVacio } from "khipu-design-system/feedback/estado-vacio";
+const CODIGO = `import { TrayIcon } from "@phosphor-icons/react";
+import { EstadoVacio } from "khipu-design-system/feedback/estado-vacio";
 
 <EstadoVacio icon={TrayIcon} titulo="Sin tareas todavía" accion={<button type="button">Nueva tarea</button>}>
   Cuando crees la primera aparecerá aquí.

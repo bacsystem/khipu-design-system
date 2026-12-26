@@ -6,6 +6,7 @@ import { Indicadores } from "./demos";
 
 const CODIGO = `import { PillEstado } from "khipu-design-system/patrones/pill-estado";
 import { Badge } from "khipu-design-system/ui/badge";
+import { Button } from "khipu-design-system/ui/button";
 import { IndicadorBadge } from "khipu-design-system/ui/indicador-badge";
 
 <PillEstado tono="ok">Activo</PillEstado>
