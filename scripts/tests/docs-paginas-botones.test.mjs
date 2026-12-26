@@ -41,6 +41,10 @@ test("faltantes ve un componente, un icono o una receta sin importar, y un nombr
   assert.deepEqual(await faltantes(`<Button className={BOTON_PRIMARIO}><PlusIcon /></Button>`), ["Button sin importar", "BOTON_PRIMARIO sin importar", "PlusIcon sin importar"]);
   assert.deepEqual(await faltantes(`import { Boton } from "khipu-design-system/ui/button";\n<Boton />`), ["Boton no está en khipu-design-system/ui/button"]);
   assert.deepEqual(await faltantes(`import { Button } from "khipu-design-system/ui/button";\n<Button>{process.env.NEXT_PUBLIC_ID}</Button>`), []);
+  // Imports por defecto, de espacio de nombres y de solo efectos; etiquetas con punto; imports de solo tipos.
+  assert.deepEqual(await faltantes(`import React from "react";\nimport * as Iconos from "@phosphor-icons/react";\nimport "x.css";\n<Iconos.PlusIcon />`), []);
+  assert.deepEqual(await faltantes(`import { Toolbar } from "khipu-design-system/ui/toolbar";\n<Toolbar.Item />`), []);
+  assert.deepEqual(await faltantes(`import type { AccionFila } from "khipu-design-system/navegacion/menu-acciones";\nimport { type OpcionSegmentada } from "khipu-design-system/ui/grupo-botones";`), []);
 });
 
 test("el «Código» de cada página importa lo que usa", async () => {
