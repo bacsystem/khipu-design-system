@@ -1,7 +1,9 @@
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { Crece, Estados, Fija } from "@/app/(docs)/componentes/area-texto/demos";
 
-const CODIGO = `<AreaTexto id="descripcion" autoAjuste maxFilas={6} contador maxLength={250} />`;
+const CODIGO = `import { AreaTexto } from "khipu-design-system/formularios/entrada";
+
+<AreaTexto id="descripcion" autoAjuste maxFilas={6} contador maxLength={250} />`;
 
 export default function AreaTextoPage() {
   return (

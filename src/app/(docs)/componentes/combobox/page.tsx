@@ -1,7 +1,9 @@
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { Estados, Multiple, Simple } from "@/app/(docs)/componentes/combobox/demos";
 
-const CODIGO = `<Combobox id="cliente" valor={cliente} onCambio={setCliente} items={[{ value: "acme", label: "Acme", detalle: "Lima" }]} />`;
+const CODIGO = `import { Combobox } from "khipu-design-system/formularios/combobox";
+
+<Combobox id="cliente" valor={cliente} onCambio={setCliente} items={[{ value: "acme", label: "Acme", detalle: "Lima" }]} />`;
 
 export default function ComboboxPage() {
   return (

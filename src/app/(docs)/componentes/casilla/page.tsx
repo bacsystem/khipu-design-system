@@ -1,7 +1,10 @@
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { Grupo, GrupoDeshabilitado, Suelta } from "@/app/(docs)/componentes/casilla/demos";
 
-const CODIGO = `<Casilla id="resumen" etiqueta="Enviarme un resumen" defaultChecked />
+const CODIGO = `import { Casilla } from "khipu-design-system/formularios/casilla";
+import { GrupoCasillas } from "khipu-design-system/formularios/grupo-casillas";
+
+<Casilla id="resumen" etiqueta="Enviarme un resumen" defaultChecked />
 <GrupoCasillas leyenda="Permisos" seleccionarTodos opciones={opciones} valor={valor} onCambio={setValor} />`;
 
 export default function CasillaPage() {

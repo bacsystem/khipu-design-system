@@ -1,7 +1,9 @@
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { ConMoneda, Estados, NoAdivina } from "@/app/(docs)/componentes/monto/demos";
 
-const CODIGO = `<EntradaMonto id="presupuesto" valor={monto} onCambio={setMonto} moneda={moneda} onMoneda={setMoneda} />`;
+const CODIGO = `import { EntradaMonto } from "khipu-design-system/formularios/entrada-monto";
+
+<EntradaMonto id="presupuesto" valor={monto} onCambio={setMonto} moneda={moneda} onMoneda={setMoneda} />`;
 
 export default function MontoPage() {
   return (

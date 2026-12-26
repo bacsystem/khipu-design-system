@@ -1,7 +1,9 @@
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { Basica, Estados } from "@/app/(docs)/componentes/archivos/demos";
 
-const CODIGO = `<ZonaArchivos id="imagen" archivo={archivo} onCambio={setArchivo} accept=".png,.jpg" />`;
+const CODIGO = `import { ZonaArchivos } from "khipu-design-system/formularios/zona-archivos";
+
+<ZonaArchivos id="imagen" archivo={archivo} onCambio={setArchivo} accept=".png,.jpg" />`;
 
 export default function ArchivosPage() {
   return (

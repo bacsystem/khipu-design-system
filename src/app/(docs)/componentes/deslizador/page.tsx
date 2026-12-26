@@ -1,7 +1,9 @@
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { Estados, Rango, Simple } from "@/app/(docs)/componentes/deslizador/demos";
 
-const CODIGO = `<Deslizador etiqueta="Volumen" valor={volumen} onCambio={(v) => setVolumen(v as number)} formato={(v) => \`\${v}%\`} />`;
+const CODIGO = `import { Deslizador } from "khipu-design-system/formularios/deslizador";
+
+<Deslizador etiqueta="Volumen" valor={volumen} onCambio={(v) => setVolumen(v as number)} formato={(v) => \`\${v}%\`} />`;
 
 export default function DeslizadorPage() {
   return (

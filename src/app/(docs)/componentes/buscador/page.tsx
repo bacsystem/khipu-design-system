@@ -1,7 +1,9 @@
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { DeCampo, Estados, Filtro } from "@/app/(docs)/componentes/buscador/demos";
 
-const CODIGO = `<Buscador etiqueta="Buscar tareas" valor={texto} onCambio={setTexto} />`;
+const CODIGO = `import { Buscador } from "khipu-design-system/formularios/buscador";
+
+<Buscador etiqueta="Buscar tareas" valor={texto} onCambio={setTexto} />`;
 
 export default function BuscadorPage() {
   return (
