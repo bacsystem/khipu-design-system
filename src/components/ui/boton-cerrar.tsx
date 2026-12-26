@@ -1,9 +1,9 @@
 import { XIcon } from "@phosphor-icons/react/dist/ssr";
 import type { ComponentProps } from "react";
-import { FOCO, OBJETIVO_TACTIL } from "@/lib/estilos";
+import { DESHABILITADO, FOCO, OBJETIVO_TACTIL } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
-const BASE = `inline-flex shrink-0 items-center justify-center transition-[color,background-color,opacity] duration-(--duracion-rapida) ease-salida ${FOCO} not-disabled:hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-60`;
+const BASE = `inline-flex shrink-0 items-center justify-center transition-[color,background-color,opacity] duration-(--duracion-rapida) ease-salida ${FOCO} not-disabled:hover:bg-secondary ${DESHABILITADO}`;
 const TAMANOS = { default: "size-control rounded-full [&_svg]:size-4", sm: "rounded p-0.5 [&_svg]:size-3.5" } as const;
 const COLOR = { default: "text-texto-terciario not-disabled:hover:text-foreground", sm: "text-muted-foreground/70 not-disabled:hover:text-foreground" } as const;
 // En reposo ya va al 70 %: deshabilitado baja al 40 % para que se note.
