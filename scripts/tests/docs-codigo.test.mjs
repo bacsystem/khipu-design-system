@@ -1,7 +1,7 @@
 // El «Código» de todas las páginas de la demo (#331): el lector lo copia, así que importa lo que usa, no importa de más y no
 // deja comentarios que se pintan como texto. Las páginas se descubren; una nueva entra sola.
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { test } from "node:test";
@@ -12,7 +12,21 @@ import { codigoDe, comentariosEnJsx, faltantes, paginasConCodigo, sobrantes } fr
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const APP = join(RAIZ, "src/app");
 const { rutasPublicadas } = await cargarTsx("app/_docs/paginas");
-const PAGINAS = paginasConCodigo(join(APP, "(docs)"));
+const DOCS = join(APP, "(docs)");
+const PAGINAS = paginasConCodigo(DOCS);
+/** Las rutas publicadas del sitio de documentación que no muestran «Código»: la Introducción. */
+const SIN_CODIGO = ["/"];
+
+/** De las `rutas` publicadas con página bajo `carpeta`, las que no están entre las halladas ni en `sinCodigo`, y las de `sinCodigo` que sobran. */
+function descuadres(carpeta, rutas, halladas, sinCodigo) {
+  const conPagina = rutas.filter((ruta) => existsSync(join(carpeta, ruta, "page.tsx")));
+  const revisadas = new Set(halladas.map((f) => join(dirname(f), ".")));
+  const revisada = (ruta) => revisadas.has(join(carpeta, ruta, "."));
+  return [
+    ...conPagina.filter((ruta) => !revisada(ruta) && !sinCodigo.includes(ruta)).map((ruta) => `${ruta}: publicada y sin «Código» revisado`),
+    ...sinCodigo.filter((ruta) => !conPagina.includes(ruta) || revisada(ruta)).map((ruta) => `${ruta}: sobra en la lista sin «Código»`),
+  ];
+}
 
 /** Todo lo que exporta la librería: un fragmento que use uno de estos nombres tiene que importarlo, también si va en minúscula. */
 const EXPORTADOS = new Set();
@@ -23,9 +37,8 @@ for (const carpeta of ["components", "lib"]) {
 }
 
 test("cada página con «Código» pasa su `CODIGO` literal", () => {
-  // Todas las entradas de /componentes publicadas tienen que estar: así un fallo del descubrimiento no deja el test en verde.
-  const conPagina = new Set(PAGINAS.map((f) => `/${relative(join(APP, "(docs)"), dirname(f))}`));
-  assert.deepEqual(rutasPublicadas().filter((ruta) => ruta.startsWith("/componentes/") && !conPagina.has(ruta)), []);
+  // Toda ruta publicada del sitio tiene que estar: así un fallo del descubrimiento no deja el test en verde.
+  assert.deepEqual(descuadres(DOCS, rutasPublicadas(), PAGINAS, SIN_CODIGO), []);
   for (const pagina of PAGINAS) {
     assert.ok(codigoDe(pagina), `${relative(RAIZ, pagina)}: sin \`const CODIGO\` literal`);
     assert.match(readFileSync(pagina, "utf8"), /\scodigo=\{CODIGO\}/, relative(RAIZ, pagina));
@@ -72,10 +85,18 @@ test("se revisa el «Código» de cualquier plantilla: de componente y de guía"
   const codigo = "const CODIGO = `<Button />`;\n";
   escribir("componentes/button/page.tsx", `${codigo}export default () => <PaginaComponente slug="button" codigo={CODIGO} />;`);
   escribir("fundamentos/colores/page.tsx", `${codigo}export default () => (\n  <PaginaGuia slug="colores">\n    <BloqueCodigo url="Código" codigo={CODIGO} />\n  </PaginaGuia>\n);`);
+  // Con `const CODIGO` entra aunque el bloque se rotule de otra forma, y con el rótulo en llaves aunque falte la constante.
+  escribir("fundamentos/alturas/page.tsx", `${codigo}export default () => <PaginaGuia><BloqueCodigo url="Uso" codigo={CODIGO} /></PaginaGuia>;`);
+  escribir("fundamentos/iconos/page.tsx", `export default () => <PaginaGuia><BloqueCodigo url={"Código"} codigo="x" /></PaginaGuia>;`);
   // Una guía sin «Código» (solo un comando) no entra, ni un archivo que no es la página.
   escribir("empezar/instalacion/page.tsx", `export default () => <PaginaGuia><BloqueCodigo url="Instalar" codigo="npm i" /></PaginaGuia>;`);
   escribir("fundamentos/colores/demo.tsx", `<BloqueCodigo url="Código" />`);
   const halladas = paginasConCodigo(carpeta).map((f) => relative(carpeta, f)).sort();
-  assert.deepEqual(halladas, [join("componentes", "button", "page.tsx"), join("fundamentos", "colores", "page.tsx")]);
-  assert.equal(codigoDe(join(carpeta, halladas[1])), "<Button />");
+  assert.deepEqual(halladas, ["componentes/button", "fundamentos/alturas", "fundamentos/colores", "fundamentos/iconos"].map((r) => join(r, "page.tsx")));
+  assert.equal(codigoDe(join(carpeta, "fundamentos/colores/page.tsx")), "<Button />");
+  const rutas = ["/componentes/button", "/empezar/instalacion", "/empezar/sin-pagina"];
+  const absolutas = halladas.map((f) => join(carpeta, f));
+  assert.deepEqual(descuadres(carpeta, rutas, absolutas, []), ["/empezar/instalacion: publicada y sin «Código» revisado"]);
+  assert.deepEqual(descuadres(carpeta, rutas, absolutas, ["/empezar/instalacion"]), []);
+  assert.deepEqual(descuadres(carpeta, rutas, absolutas, ["/empezar/instalacion", "/componentes/button", "/no-publicada"]), ["/componentes/button: sobra en la lista sin «Código»", "/no-publicada: sobra en la lista sin «Código»"]);
 });

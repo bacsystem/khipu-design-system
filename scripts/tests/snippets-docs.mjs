@@ -8,13 +8,14 @@ const analizar = (codigo) => ts.createSourceFile("x.tsx", codigo, ts.ScriptTarge
 
 /**
  * Las páginas bajo `carpeta` que muestran un «Código», usen la plantilla que usen: `PaginaComponente` (lo pinta con su prop
- * `codigo`) o un bloque propio con `url="Código"`, como las de `PaginaGuia`.
+ * `codigo`), las que declaran `const CODIGO` (se pinte como se pinte) y las de un bloque rotulado «Código» sin esa constante,
+ * que así fallan por no tenerla. Las que no entren por aquí las ve la comprobación de rutas publicadas.
  */
 export const paginasConCodigo = (carpeta) =>
   readdirSync(carpeta, { recursive: true })
     .filter((f) => f.endsWith("page.tsx"))
     .map((f) => join(carpeta, f))
-    .filter((f) => /<PaginaComponente[\s>]|\surl="Código"/.test(readFileSync(f, "utf8")));
+    .filter((f) => /<PaginaComponente[\s>]|\bconst CODIGO\b|\burl=\{?\s*["'`]Código/.test(readFileSync(f, "utf8")));
 
 /** El texto de `const CODIGO = `…`` de un `page.tsx`. */
 export function codigoDe(ruta) {
