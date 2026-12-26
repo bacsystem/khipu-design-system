@@ -13,6 +13,7 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const APP = join(RAIZ, "src/app");
 const { CATALOGO, ENTRADAS, buscarEntrada } = await cargarTsx("app/_docs/catalogo");
 const { rutasPublicadas } = await cargarTsx("app/_docs/paginas");
+const { escucharAtajoBuscador, DIALOGO_ABIERTO } = await cargarTsx("app/_docs/atajo");
 const { anclaDeSeccion, comandoAdd, NOMBRES_AMBIGUOS } = await cargarTsx("app/_docs/referencias");
 const { PaginaComponente, Variante } = await cargarTsx("app/_docs/pagina-componente");
 const { default: IntroduccionPage } = await cargarTsx("app/(docs)/page");
@@ -121,4 +122,32 @@ test("cada `seccion` de una página es un título de docs/design-system.md, y ca
     for (const s of seccion) assert.ok(titulos.includes(s), `${relative(RAIZ, archivo)}: «${s}»`);
     for (const m of modulo) assert.ok([".tsx", ".ts"].some((ext) => existsSync(join(RAIZ, "src/components", m + ext))), `${relative(RAIZ, archivo)}: ${m}`);
   }
+});
+
+test("⌘K abre y cierra el buscador, no lo apila sobre otro diálogo y no deja que el atajo siga", () => {
+  let oyente, opciones, hayDialogo = false, abierto = false;
+  const ventana = { addEventListener: (_, f, o) => ((oyente = f), (opciones = o)), removeEventListener: (_, f) => f === oyente && (oyente = undefined) };
+  const documento = { querySelector: (selector) => (assert.equal(selector, DIALOGO_ABIERTO), hayDialogo ? {} : null) };
+  const dejar = escucharAtajoBuscador(ventana, documento, (siguiente) => (abierto = siguiente(abierto)));
+  assert.deepEqual(opciones, { capture: true });
+  const pulsar = (extra) => {
+    const hecho = [];
+    oyente({ key: "k", metaKey: true, ctrlKey: false, preventDefault: () => hecho.push("prevenido"), stopPropagation: () => hecho.push("detenido"), ...extra });
+    return hecho;
+  };
+  assert.deepEqual(pulsar(), ["prevenido", "detenido"]);
+  assert.equal(abierto, true);
+  hayDialogo = true; // el propio buscador abierto también es un diálogo: se cierra igual
+  pulsar({ metaKey: false, ctrlKey: true, key: "K" });
+  assert.equal(abierto, false);
+  assert.deepEqual(pulsar(), ["prevenido", "detenido"]);
+  assert.equal(abierto, false, "con otro diálogo abierto no se abre");
+  hayDialogo = false;
+  assert.deepEqual(pulsar({ metaKey: false }), []);
+  assert.deepEqual(pulsar({ key: "j" }), []);
+  assert.equal(abierto, false);
+  // Los dos tipos de diálogo, y solo los abiertos (un aviso no lleva `data-open`).
+  for (const parte of ["[role=dialog][data-open]", "[role=alertdialog][data-open]"]) assert.ok(DIALOGO_ABIERTO.includes(parte), parte);
+  dejar();
+  assert.equal(oyente, undefined);
 });
