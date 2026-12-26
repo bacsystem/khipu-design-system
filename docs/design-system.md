@@ -1,5 +1,5 @@
 ---
-name: khipu · Design System del portal
+name: khipu design system
 version: 2026-11-01
 colors:
   background: '#eceef1'
@@ -46,11 +46,11 @@ rounded:
   full: 9999px
 ---
 
-# khipu · Design System del portal
+# khipu design system
 
-Catálogo de lo que **realmente está implementado** en `portal/` (Next.js 15 + Tailwind v4 + base-ui). Referencia visual: proyecto Stitch "Next.js UI Redesign", estilo Linear/Stripe (`docs/design/*.html`). Cuando el diseño de Stitch y este documento difieran, manda este documento: es lo que está en el código.
+Reglas de diseño de este repo: tokens, componentes y patrones para aplicaciones Next.js (15.5+ o 16) con React 19, Tailwind v4 y base-ui. Nació en el portal de khipu, así que varios ejemplos hablan de su dominio; las reglas valen para cualquier aplicación. Cuando este documento y el código difieran, se corrige el que esté mal en el mismo cambio.
 
-Fuente de verdad de tokens: `portal/src/app/globals.css`. Recetas de clases: `portal/src/lib/estilos.ts`. Componentes base: `portal/src/components/ui/`. Navegación: `portal/src/components/nav/`.
+Fuente de verdad del color, los radios y las alturas: `src/styles/tokens.css` y `src/styles/theme.css`. Recetas de clases: `src/lib/estilos.ts`. Componentes: `src/components/` (primitivos sobre base-ui en `ui/`; el shell en `nav/`).
 
 ---
 
@@ -174,7 +174,7 @@ Reglas:
 - **Mono solo para identificadores.** Ni las ayudas de campo ni los montos van en mono.
 - **Números:** `tabular-nums` en todo dato numérico; montos en 650.
 - El texto terciario nunca baja de 4.5:1 (§2 «Contraste»).
-- `npm run check:tipografia` prohíbe en `src/components`, `src/app/ejemplo` y `src/lib` los tamaños sueltos (`text-[Npx]`), los de Tailwind (`text-sm`, `text-base`…, también en los primitivos de `components/ui/`) y `uppercase` o el tracking ancho fuera de `src/lib/estilos.ts`. Una línea que necesite un literal en mayúsculas lleva el comentario de exención `tipografia-ok`. `cn` (`src/lib/utils.ts`) conoce la escala, `titulo`, `titulo-pagina` y la display incluidos, así que no confunde un tamaño con un color al combinar clases.
+- `npm run check:tipografia` prohíbe en `src/components`, `src/app` y `src/lib` los tamaños sueltos (`text-[Npx]`), los de Tailwind (`text-sm`, `text-base`…, también en los primitivos de `components/ui/`) y `uppercase` o el tracking ancho fuera de `src/lib/estilos.ts`. Una línea que necesite un literal en mayúsculas lleva el comentario de exención `tipografia-ok`. `cn` (`src/lib/utils.ts`) conoce la escala, `titulo`, `titulo-pagina` y la display incluidos, así que no confunde un tamaño con un color al combinar clases.
 
 ---
 
@@ -345,7 +345,7 @@ Tamaños: `default`, `sm` y `lg` miden `h-control` (cambian padding y texto); ic
 ### Acciones dentro de tablas
 `inline-flex h-control rounded-lg px-2.5 text-control font-medium` + icono 14 px: neutras en `text-muted-foreground`, destructivas en `text-destructive-texto hover:bg-destructive-suave`, separadas por `|` (`text-border`). Iconos-botón de fila y menú «⋯»: `size-control`, visibles al 80 % y al 100 % en hover de la fila (`group-hover`). La fila crece hasta la altura del control: una acción de fila mide lo mismo que el botón o el filtro de arriba de la tabla.
 
-### Botón copiar (`comprobantes/boton-copiar.tsx`)
+### Botón copiar (`patrones/boton-copiar.tsx`)
 Icono `Copy` → `Check` 1,5 s, `p-0.5 rounded text-muted-foreground/70 hover:bg-secondary`; en filas aparece con `opacity-0 group-hover:opacity-100`. Con `etiqueta` (barras de acciones) muestra además el texto «Copiar» → «Copiado», `inline-flex gap-1.5 rounded-md text-muted-foreground`, y el check pasa a `text-success-foreground` (`patrones/boton-copiar.tsx`).
 
 ### Botón deshabilitado + hover (regla obligatoria)
@@ -437,7 +437,7 @@ Filtrado/paginación en cliente cuando la API devuelve todo (series, API keys); 
 
 ## 13. Pills, badges y estados
 
-- **Pill de estado** (`comprobantes/estado-badge.tsx` y equivalentes): `PillEstado` (`patrones/pill-estado.tsx`): `inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-etiqueta font-medium whitespace-nowrap`, sin borde: relleno `bg-*` + punto `size-1.5 rounded-full bg-*-solid`.
+- **Pill de estado**: `PillEstado` (`patrones/pill-estado.tsx`): `inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-etiqueta font-medium whitespace-nowrap`, sin borde: relleno `bg-*` + punto `size-1.5 rounded-full bg-*-solid`.
 - **Pill con icono** (`PillEstado icon={…}`): el icono Phosphor reemplaza al punto, en `size-3.5` y `PESO_ICONO`, con el color del texto del tono (`currentColor`, cuyo contraste ya verifica `check:contraste`). Es decorativo (`aria-hidden`): el estado lo dice el texto, así que nunca va una pill solo con icono. Úsala cuando el icono suma (salud de un servicio: ✓ operativo, ⚠ degradado, ✕ caído); en una tabla de estados, el punto. Sin `icon` la pill es la de siempre.
 
 | Tono | Clases | Estados SUNAT / entidades |
@@ -526,7 +526,7 @@ Para un aviso corto que pide una decisión (la sesión está por finalizar, la s
 
 - **Barra de endpoint**: `bg-muted border-b px-4 py-2` con chip de método (`rounded-md bg-accent px-1.5 py-0.5 font-mono text-etiqueta font-semibold text-accent-foreground`; el verbo es un literal, se escribe con `toUpperCase()`), URL `font-mono text-control` truncada, pestañas de lenguaje (`cURL · Node.js / TS · Python`, control segmentado `h-control` con segmentos `h-7`) y botón copiar.
 - **Bloque de código**: `pre` con `bg-codigo text-codigo-foreground p-4 font-mono text-control leading-relaxed overflow-auto` dentro de una tarjeta `border-border` (siempre casi negro, en ambos temas). Respuestas JSON: `bg-muted/40 text-foreground`.
-- **Vista previa XML/CDR** (`comprobantes/vista-previa.tsx`): pestañas XML/CDR, `formatearXml()`, botón "Descargar XML/ZIP".
+- **Vista previa XML/CDR** (patrón de la app consumidora, no viene en el kit): pestañas XML/CDR, `formatearXml()`, botón "Descargar XML/ZIP".
 - **Hash / UUID**: mono, `truncate` con `title` completo; ids acortados a 8 caracteres en listados.
 
 ### Código QR (`patrones/codigo-qr`)
@@ -939,7 +939,7 @@ Para detalles y formularios largos. `secciones={[{ id, titulo, nivel? }]}` apunt
 - **Colocación:** en su propia columna (`md:grid-cols-[12rem_minmax(0,1fr)]`); desde `md` queda pegado a `margenSuperior`. En `Shell`, el `main` deja de desplazar en horizontal desde `md` en las páginas que tienen un índice (si no, nada se quedaría pegado): el contenido ancho necesita su propio contenedor con scroll, como ya hacen las tablas del kit. Sin `Shell`, ningún ancestro entre el índice y la ventana puede tener `overflow` distinto de `visible` o `clip`. Debajo de `md` va en el flujo, arriba del contenido. Cuenta con que se desplaza la página entera: dentro de un contenedor con scroll propio marca bien las secciones, pero no detecta su final.
 - Las secciones pueden montarse tarde o cambiar de alto: se vuelve a medir.
 
-### Área de texto que crece y contador (`formularios/campo`)
+### Área de texto que crece y contador (`formularios/entrada`)
 
 `AreaTexto` mide 3 líneas como mínimo y se redimensiona a mano. Dos props opcionales, independientes:
 

@@ -11,7 +11,7 @@ Guidance for coding agents in this repository: Claude Code reads it directly; Ge
 **Users:** developers of every app that consumes it (khipu portal and backoffice, and other projects of different domains), never end users directly.
 
 **Because many projects depend on it:**
-- **Domain-agnostic components.** No business rule of one product (SUNAT, invoicing, a specific API) inside a component: domain words live in props, defaults that can be overridden, or the demo data in `src/app/ejemplo`. A component that only makes sense for one product belongs in that product.
+- **Domain-agnostic components.** No business rule of one product (SUNAT, invoicing, a specific API) inside a component: domain words live in props, defaults that can be overridden, or the demo data in `src/app/(docs)/componentes` and `src/app/ejemplos`. A component that only makes sense for one product belongs in that product.
 - **Stability first.** Every change is judged by its effect on all consumers. Prefer additive changes (a new optional prop) over breaking ones; when one is unavoidable, deprecate first (keep the old prop working, mark it `@deprecated` in its JSDoc and in the changelog) and remove it in a later minor.
 - **Theming, not forking.** A project adapts the look through tokens, palettes and `AparienciaProvider` (as the portal does in `docs/adopcion-en-el-portal.md`), never by copying and editing components; if a project needs a variant, it is added here for everyone. Three ways to consume it (README): the CLI (`npx github:bacsystem/khipu-design-system add <componente>`, copies the source like shadcn), the npm package installed from a git tag (`dist/` built by `prepare`), or copying `src/components` + `src/lib` by hand. A change is only done when it works for all three.
 
@@ -23,7 +23,7 @@ This repo uses Next.js 16, which may differ from your training data: read the ma
 
 ```bash
 npm ci                    # also runs `prepare`: builds dist/ and registry/registry.json
-npm run dev               # demo app at http://localhost:3000 → /ejemplo (the gallery); success: 200 on /ejemplo
+npm run dev               # demo app at http://localhost:3000 (documentation site); success: 200 on /
 npm run lint              # eslint + check:alturas + check:tipografia + check:contraste; success: 0 errors
 npm run typecheck         # tsc --noEmit; success: exit 0
 npm test                  # node --test scripts/tests/*.test.mjs; success: «ℹ fail 0»
@@ -51,7 +51,7 @@ src/components/
   navegacion/    tabs, pasos, acordeón, paleta ⌘K, panel lateral, menú de acciones
   patrones/      compositions (PillEstado, PieTabla, CabeceraPagina, TarjetaDestacada…)
   nav/           app shell (Shell, Sidebar, Rail, TopBar, BarraInferior): depends on next/link + next-themes
-src/app/ejemplo/                the demo app; galeria.tsx shows every component
+src/app/                        the demo app: (docs)/ has one page per component, _docs/ its catalog and templates, ejemplos/ a full app
 cli/                            khipu-ds CLI (add, list, verificar) — reads registry/registry.json
 scripts/                        build, registry, inventory, changelog, the check:* guards and their tests
 ```
@@ -69,7 +69,7 @@ Rules that the guards enforce (a PR that breaks one fails `npm run lint` or `npm
 
 **Breaking changes** (renamed prop, changed default, moved file) go under `### Changed` in the changelog fragment, starting with **bold**, and ship a codemod in `scripts/codemod-*.mjs` when the change is mechanical. Consumers re-copy with the CLI, so say which files to re-copy.
 
-**Adding a component** touches: the file in its folder; tests in `scripts/tests/`; its section in `galeria.tsx`; its prose in `docs/design-system.md` (own section, never the generated lists between `<!-- generado:componentes -->` markers); a fragment `changelog.d/<slug>.md` (the branch name with `/` turned into `-`: a file in a subfolder is not counted and CI fails); `exports` only for a new folder. `registry/registry.json` and the README/§19 lists are generated, never edited by hand.
+**Adding a component** touches: the file in its folder; tests in `scripts/tests/`; its page in `src/app/(docs)/componentes/<slug>/` (if `src/app/_docs/catalogo.ts` already lists it, its entry activates by itself; otherwise add its row to its group); its prose in `docs/design-system.md` (own section, never the generated lists between `<!-- generado:componentes -->` markers); a fragment `changelog.d/<slug>.md` (the branch name with `/` turned into `-`: a file in a subfolder is not counted and CI fails); `exports` only for a new folder. `registry/registry.json` and the README/§19 lists are generated, never edited by hand.
 
 **Critical flows** (do not touch without understanding them):
 - **The package build:** `prepare` → `scripts/build-paquete.mjs` compiles `src/` to `dist/` keeping every `"use client"`, and `dist/styles.css` carries the `@source` lines that make the *consumer's* Tailwind generate the components' classes. A class built by string concatenation is invisible to that scan.
@@ -107,7 +107,7 @@ The team uses the global agents from `bacsystem/skills` (tech-lead, architect, p
 - **tech-lead:** splits each issue into tasks, assigns them without overlaps, runs `/pr-review`, keeps `main` moving and asks the user for every merge and release.
 - **architect:** before a task touches a shared API (`lib/estilos.ts` recipes, tokens, `Campo`'s contract, base-ui wrappers in `ui/`), a new runtime dependency, or a breaking change; writes the props contract in the issue.
 - **po:** writes and refines issues; resolves `necesita-decision` with the user before anyone implements; accepts deliveries against the criteria.
-- **qa:** runs the full pre-PR set, checks the criteria, the gallery at 360 px and 1280 px in light and dark, keyboard and screen-reader names.
+- **qa:** runs the full pre-PR set, checks the criteria, the component's page at 360 px and 1280 px in light and dark, keyboard and screen-reader names.
 - **devops:** `.github/workflows/`, `scripts/build-*.mjs`, `scripts/verificar-paquete.mjs`, `package.json` scripts/exports/deps, the release PR.
 
 **File ownership** (two instances never share a folder at the same time; the tech-lead reassigns per batch and records it in the issue):
@@ -119,10 +119,10 @@ The team uses the global agents from `bacsystem/skills` (tech-lead, architect, p
 | `frontend-dev-3` | `src/components/{navegacion,nav,feedback,patrones}/`, `src/lib/{navegacion,rail,cola-toast,movimiento,iconos}.ts` |
 | architect (approval) + tech-lead | `src/styles/`, `src/lib/{estilos,utils}.ts`, `docs/design-system.md` §1–§18, the root files of `src/components/` (`providers`, `apariencia`, `apariencia-opciones`, `diseno`, `disenos`, `movimiento`, `script-diseno`: theming and providers every app mounts) |
 | devops | `.github/`, `scripts/` and their tests, `cli/`, `package.json`, `next.config.ts`, `eslint.config.mjs`, `postcss.config.mjs`, `tsconfig*.json`, `.nvmrc` |
-| tech-lead | `src/app/` (demo app: `layout`, `page`, `globals.css`, `ejemplo/`), `docs/adopcion-en-el-portal.md` |
+| tech-lead | `src/app/` (demo app: `layout`, `globals.css`, `(docs)/`, `_docs/`, `ejemplos/`), `docs/adopcion-en-el-portal.md` |
 | tech-lead, with the user's approval | `CLAUDE.md`, `GEMINI.md`, `CONTRIBUTING.md`, `README.md` |
 
-Each developer owns the tests of its components in `scripts/tests/`. A developer adds to the demo app only what its component needs, and tells the tech-lead. Shared hot spots every component PR touches — `src/app/ejemplo/galeria.tsx` and `docs/design-system.md` §20 — are edited only in the developer's own section; the later PR rebases on `main` after the earlier merges. Adding more developers: another `nextjs-dev` instance with another name and its own row above.
+Each developer owns the tests of its components in `scripts/tests/`. A developer adds to the demo app only what its component needs, and tells the tech-lead. Shared hot spots a component PR may touch — `src/app/_docs/catalogo.ts` and `docs/design-system.md` §20 — are edited only in the developer's own entry or section; the later PR rebases on `main` after the earlier merges. Adding more developers: another `nextjs-dev` instance with another name and its own row above.
 
 **Process rules**
 
@@ -130,13 +130,13 @@ Each developer owns the tests of its components in `scripts/tests/`. A developer
 - Every developer working in parallel has its own worktree under `.worktrees/` (gitignored) and its own branch; nobody edits another role's files without telling them.
 - An issue labeled `necesita-decision` is not implemented until the po records the user's decision in the issue and removes the label.
 - Before opening a PR, each developer walks `docs/checklist-revision.md`: the defect classes earlier reviews found, each with the PR or issue where it appeared. A retro (`docs/retros/`) adds the new ones.
-- Evidence in every PR: the full pre-PR set exiting 0 (`ℹ fail 0` visible from `npm test`, never `| tail`), plus screenshots or a short description of the gallery section at 360 px and 1280 px for visual changes. The reviewer reruns the suites.
+- Evidence in every PR: the full pre-PR set exiting 0 (`ℹ fail 0` visible from `npm test`, never `| tail`), plus screenshots or a short description of the component's page at 360 px and 1280 px for visual changes. The reviewer reruns the suites.
 - Issues (po): Spanish, in the format of #112–#124 (problem, scope, criteria, open decisions, base-ui primitive, size) with labels `prioridad: *`, and the milestone when it belongs to v1.0.
 - Communication: announce start, finish, blockers and any change that affects another member (a recipe in `estilos.ts`, a token, a prop rename), directly to that member.
 
 **Secrets.** The repo holds none: CI uses only `GITHUB_TOKEN`. Never commit `.env*`, `*.pem`, npm tokens or credentials of the consuming apps.
 
-**Publication.** The repo is public. Issues, PRs, fixtures and the gallery carry no customer data, no real RUC/DNI of real companies or people, no real certificates, and nothing from the khipu product's private docs (pricing, business plan, audits, internal strategy). Use invented data (`ACME PERÚ S.A.C.`, `20123456789`).
+**Publication.** The repo is public. Issues, PRs, fixtures and the demo app carry no customer data, no real RUC/DNI of real companies or people, no real certificates, and nothing from the khipu product's private docs (pricing, business plan, audits, internal strategy). Use invented data (`ACME PERÚ S.A.C.`, `20123456789`).
 
 ## Status docs
 

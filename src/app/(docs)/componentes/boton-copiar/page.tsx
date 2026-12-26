@@ -8,7 +8,7 @@ const CODIGO = `import { BotonCopiar } from "khipu-design-system/patrones/boton-
 
 export default function BotonCopiarPage() {
   return (
-    <PaginaComponente slug="boton-copiar" modulo="patrones/boton-copiar" codigo={CODIGO} seccion="9. Botones">
+    <PaginaComponente slug="boton-copiar" modulo="patrones/boton-copiar" codigo={CODIGO} seccion={"Botón copiar (`patrones/boton-copiar.tsx`)"}>
       <Demo />
     </PaginaComponente>
   );
