@@ -137,7 +137,7 @@ test("dentro de un Campo con su mismo id, el grupo se llama como la etiqueta y c
 });
 
 test("sin Campo o con otro id, el grupo lleva el nombre por defecto; uno vacío no lo deja sin nombre", () => {
-  for (const salida of [html({}), enCampo({}, "otro"), html({ textos: { grupo: "" } })]) {
+  for (const salida of [html({}), enCampo({}, "otro"), html({ textos: { grupo: "" } }), html({ textos: { grupo: " " } })]) {
     assert.match(grupo(salida), /aria-label="Código de verificación"/);
     assert.doesNotMatch(grupo(salida), /aria-labelledby/);
   }
@@ -147,6 +147,7 @@ test("textos.grupo manda también dentro de un Campo; traducir solo las casillas
   const propio = grupo(enCampo({ textos: { grupo: "Verification code" } }));
   assert.match(propio, /aria-label="Verification code"/);
   assert.doesNotMatch(propio, /aria-labelledby/);
+  assert.match(grupo(enCampo({ textos: { grupo: " " } })), /aria-labelledby="codigo-etiqueta"/, "solo espacios no es un nombre");
   assert.match(grupo(enCampo({ textos: { digito: (p) => `Digit ${p}` } })), /aria-labelledby="codigo-etiqueta"/);
 });
 

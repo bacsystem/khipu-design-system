@@ -66,7 +66,7 @@ export function CampoCodigo({
   const a = useAtributosCampo({ id, invalido, describidoPor });
   // El nombre del grupo: `textos.grupo` si se pasa; si no, la etiqueta del `Campo` con el mismo `id`; suelto, el texto por defecto.
   const campo = useCampo();
-  const idEtiqueta = !textosParciales?.grupo && campo !== null && id === campo.id ? `${id}-etiqueta` : undefined;
+  const idEtiqueta = !textosParciales?.grupo?.trim() && campo !== null && id === campo.id ? `${id}-etiqueta` : undefined;
   // Los manejadores viven en `lib/codigo-verificacion` (se prueban sin DOM); se crean en cada evento con el código de este render.
   const control = () =>
     crearControlCodigo({
@@ -84,7 +84,7 @@ export function CampoCodigo({
   return (
     <div
       role="group"
-      aria-label={idEtiqueta ? undefined : textos.grupo || TEXTOS_CAMPO_CODIGO_ES.grupo}
+      aria-label={idEtiqueta ? undefined : textos.grupo?.trim() ? textos.grupo : TEXTOS_CAMPO_CODIGO_ES.grupo}
       aria-labelledby={idEtiqueta}
       aria-describedby={a["aria-describedby"]}
       className={cn("flex items-center gap-1.5 sm:gap-2", className)}

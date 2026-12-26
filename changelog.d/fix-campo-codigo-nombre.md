@@ -1,3 +1,3 @@
 ### Changed
 
-- **`CampoCodigo` dentro de un `Campo` toma el nombre de su etiqueta** (`aria-labelledby`), en lugar de anunciarse siempre como «Código de verificación» (#337). Un `textos.grupo` explícito sigue mandando, y suelto o con otro `id` no cambia. Quien lo copió con la CLI, que vuelva a copiar `formularios/campo-codigo`.
+- **`CampoCodigo` dentro de un `Campo` toma el nombre de su etiqueta** (`aria-labelledby`), en lugar de anunciarse siempre como «Código de verificación» (#337). Un `textos.grupo` explícito sigue mandando, y suelto o con otro `id` no cambia. Qué se rompe al subir de versión (paquete npm o copia): las pruebas de la app que buscan el grupo como «Código de verificación» dentro de un `Campo` con etiqueta lo encuentran ahora por la etiqueta; `textos={{ grupo: "Código de verificación" }}` conserva el nombre anterior. Quien lo copió con la CLI, que vuelva a copiar `formularios/campo-codigo`.
