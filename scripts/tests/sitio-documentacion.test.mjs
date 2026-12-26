@@ -190,8 +190,9 @@ test("el `modulo` de cada página exporta el componente que muestra (#331)", asy
   const vistas = new Set();
   for (const archivo of fuentes.filter((f) => f.endsWith(`${sep}page.tsx`))) {
     const codigo = readFileSync(archivo, "utf8");
+    if (!/<PaginaComponente[\s>]/.test(codigo)) continue;
     const { modulo } = atributosDePagina(codigo);
-    if (!modulo.length) continue;
+    if (!modulo.length) mal.push(`${relative(APP, archivo)}: \`modulo\` vacío`);
     const slug = dirname(archivo).split(sep).at(-1);
     vistas.add(slug);
     const exporta = {};
