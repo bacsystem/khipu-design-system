@@ -6,6 +6,7 @@ import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 const CODIGO = `import { Pagina, Shell } from "khipu-design-system/nav/shell";
 import { TopBar } from "khipu-design-system/nav/top-bar";
 
+{/* Con cacheComponents (Next 16), dentro de <Suspense>. */}
 <Shell rail="auto" sidebar={menu} topBar={<TopBar migas={migas} />} barraInferior={barra}>
   <Pagina>{children}</Pagina>
 </Shell>`;

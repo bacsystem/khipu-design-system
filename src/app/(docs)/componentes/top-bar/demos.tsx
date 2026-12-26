@@ -13,7 +13,7 @@ export function BarraSuperior() {
       <TopBar
         migas={MIGAS}
         migaComoTitulo={false}
-        etiquetaUbicacion="Ubicación de muestra"
+        etiquetaUbicacion="Ubicación de muestra con acciones"
         pills={[{ texto: "Modo de prueba", tono: "aviso" }]}
         buscador={{ placeholder: "Buscar…", onClick: () => toast.info("Aquí se abre tu buscador") }}
         acciones={
@@ -31,7 +31,7 @@ export function BarraSuperior() {
 export function BarraSinBuscador() {
   return (
     <div className={MARCO}>
-      <TopBar migas={MIGAS} migaComoTitulo={false} etiquetaUbicacion="Ubicación de muestra" buscador={{ placeholder: "Buscar…", title: "Búsqueda: próximamente" }} />
+      <TopBar migas={MIGAS} migaComoTitulo={false} etiquetaUbicacion="Ubicación de muestra sin buscador" buscador={{ placeholder: "Buscar…", title: "Búsqueda: próximamente" }} />
     </div>
   );
 }

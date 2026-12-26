@@ -5,6 +5,7 @@ const CODIGO = `import { ChartBarIcon, HouseIcon, PlusIcon } from "@phosphor-ico
 import { BarraInferior } from "khipu-design-system/nav/barra-inferior";
 import { MobileNav } from "khipu-design-system/nav/mobile-nav";
 
+{/* Con cacheComponents (Next 16), dentro de <Suspense>. */}
 <BarraInferior
   items={[{ href: rutas.inicio, label: "Inicio", icon: HouseIcon, exacto: true }, { label: "Informes", icon: ChartBarIcon }]}
   mas={{ etiqueta: "Más", contenido: <p>Menú completo</p> }}

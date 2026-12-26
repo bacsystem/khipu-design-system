@@ -3,6 +3,7 @@ import { BarraSuperior, BarraSinBuscador } from "./demos";
 
 const CODIGO = `import { TopBar } from "khipu-design-system/nav/top-bar";
 
+{/* Con cacheComponents (Next 16), dentro de <Suspense>. */}
 <TopBar
   migas={[{ prefijo: rutas.proyectos, seccion: "Trabajo", pagina: "Proyectos" }]}
   pills={[{ texto: "Modo de prueba", tono: "aviso" }]}

@@ -5,6 +5,7 @@ const CODIGO = `import { ChartBarIcon, FolderIcon } from "@phosphor-icons/react"
 import { LogoMarca } from "khipu-design-system/nav/logo";
 import { ChipSidebar, SidebarContent } from "khipu-design-system/nav/sidebar";
 
+{/* Con cacheComponents (Next 16), dentro de <Suspense>. */}
 <SidebarContent
   marca={<LogoMarca nombre="acme" sufijo=".app" />}
   chip={<ChipSidebar>v1.0</ChipSidebar>}
