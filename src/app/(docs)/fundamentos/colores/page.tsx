@@ -1,7 +1,7 @@
 import { BloqueCodigo } from "@/components/patrones/bloque-codigo";
 import { PaginaGuia } from "@/app/_docs/pagina-guia";
 import { Variante } from "@/app/_docs/pagina-componente";
-import { tokensDeColor } from "@/app/_docs/tokens";
+import { paresDeContraste, tokensDeColor } from "@/app/_docs/tokens";
 
 const CODIGO = `{/* Cada token es una utilidad de Tailwind: bg-*, text-*, border-*, ring-*. */}
 <div className="rounded-xl border border-border bg-card p-4 text-foreground">
@@ -10,9 +10,7 @@ const CODIGO = `{/* Cada token es una utilidad de Tailwind: bg-*, text-*, border
 
 export default function ColoresPage() {
   const colores = tokensDeColor();
-  const nombres = new Set(colores.map((c) => c.nombre));
-  // El par de un fondo se llama como él con «-foreground» o «-texto».
-  const pares = colores.flatMap(({ nombre }) => [`${nombre}-foreground`, `${nombre}-texto`].filter((texto) => nombres.has(texto)).map((texto) => [nombre, texto]));
+  const pares = paresDeContraste();
   return (
     <PaginaGuia slug="colores" seccion="2. Tokens de color">
       <Variante titulo="Tokens">
@@ -35,8 +33,8 @@ export default function ColoresPage() {
       </Variante>
       <Variante titulo="Pares de texto y fondo">
         <ul className="flex flex-wrap gap-3">
-          {pares.map(([fondo, texto]) => (
-            <li key={texto} className="rounded-lg border border-border px-3 py-2 font-mono text-etiqueta" style={{ background: `var(--${fondo})`, color: `var(--${texto})` }}>
+          {pares.map(([texto, fondo]) => (
+            <li key={`${texto} ${fondo}`} className="rounded-lg border border-border px-3 py-2 font-mono text-etiqueta" style={{ background: `var(--${fondo})`, color: `var(--${texto})` }}>
               {texto} sobre {fondo}
             </li>
           ))}

@@ -14,7 +14,7 @@ npx github:bacsystem/khipu-design-system add panel-lateral`;
 const CSS = `@import "tailwindcss";
 @import "khipu-design-system/styles.css";`;
 
-const DEPENDENCIAS = `npm install @base-ui/react @phosphor-icons/react class-variance-authority cn next-themes motion
+const DEPENDENCIAS = `npm install @base-ui/react @phosphor-icons/react class-variance-authority cn next-themes motion uqr@0.1.3
 npm install --save-dev tw-animate-css`;
 
 const TEXTO = "w-full text-control text-muted-foreground";

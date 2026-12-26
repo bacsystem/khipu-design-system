@@ -3,7 +3,7 @@ import { Campana } from "./demos";
 
 const CODIGO = `import { CentroNotificaciones } from "khipu-design-system/nav/centro-notificaciones";
 
-<CentroNotificaciones notificaciones={notificaciones} onLeer={marcarLeida} onLeerTodas={marcarTodas} />`;
+<CentroNotificaciones notificaciones={notificaciones} onLeer={marcarLeida} onLeerTodas={marcarTodas} verTodas={{ href: rutas.historial, etiqueta: "Ver historial" }} />`;
 
 export default function CentroNotificacionesPage() {
   return (

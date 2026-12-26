@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { PaginaGuia } from "@/app/_docs/pagina-guia";
 import { Variante } from "@/app/_docs/pagina-componente";
 import { declaraciones, bloque, familia, leerEstilos } from "@/app/_docs/tokens";
-import { CLASES_DE_RADIO } from "@/app/_docs/clases-tema";
+import { RADIOS } from "@/app/_docs/clases-tema";
 
 const CODIGO = `<div className="flex items-center gap-2">
   <input className="h-control rounded-lg border border-input px-3" aria-label="Nombre" />
@@ -12,6 +12,7 @@ const CODIGO = `<div className="flex items-center gap-2">
 
 export default function AlturasPage() {
   const radioBase = declaraciones(bloque(leerEstilos("tokens.css"), ":root")).get("radius");
+  const radios = new Map(familia("radius").map((t) => [t.nombre, t.valor]));
   const espacios = new Map(familia("spacing").map((t) => [t.nombre, t.valor]));
   return (
     <PaginaGuia slug="alturas" seccion="4. Espaciado, radios y elevación">
@@ -27,14 +28,17 @@ export default function AlturasPage() {
       </Variante>
       <Variante titulo="Radios">
         <p className="w-full text-control text-muted-foreground">
-          Todos salen de <code className="font-mono">--radius: {radioBase}</code>.
+          La escala son estos cuatro. Salen de <code className="font-mono">--radius: {radioBase}</code>, salvo la píldora. El tema define otros tamaños para uso interno: <code className="font-mono">khipu-ds verificar</code> los marca como fuera de escala.
         </p>
-        <ul className="flex flex-wrap gap-4">
-          {familia("radius").map(({ nombre, valor }) => (
-            <li key={nombre} className="grid justify-items-center gap-1">
-              <span aria-hidden className={cn(CLASES_DE_RADIO[nombre], "size-16 border border-border bg-secondary")} />
-              <span className="font-mono text-etiqueta text-foreground">rounded-{nombre}</span>
-              <span className="font-mono text-etiqueta text-muted-foreground">{valor}</span>
+        <ul className="grid w-full gap-4 sm:grid-cols-2">
+          {Object.entries(RADIOS).map(([nombre, { clase, uso }]) => (
+            <li key={nombre} className="flex min-w-0 items-center gap-3">
+              <span aria-hidden className={cn(clase, "size-16 shrink-0 border border-border bg-secondary")} />
+              <div className="min-w-0">
+                <p className="font-mono text-etiqueta text-foreground">{clase}</p>
+                <p className="font-mono text-etiqueta break-words text-muted-foreground">{radios.get(nombre) ?? "píldora"}</p>
+                <p className="text-etiqueta text-muted-foreground">{uso}</p>
+              </div>
             </li>
           ))}
         </ul>

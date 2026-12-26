@@ -2,6 +2,7 @@ import { PaginaComponente } from "@/app/_docs/pagina-componente";
 import { Demo } from "@/app/(docs)/componentes/tabla-datos/demo";
 
 const CODIGO = `import { TablaDatos } from "khipu-design-system/datos/tabla-datos";
+import { ACCION_MASIVA_PELIGRO } from "khipu-design-system/lib/estilos";
 
 <TablaDatos
   columnas={[
@@ -11,6 +12,13 @@ const CODIGO = `import { TablaDatos } from "khipu-design-system/datos/tabla-dato
   filas={proyectos}
   clave={(p) => p.id}
   unidad="proyectos"
+  seleccion={{
+    seleccionados,
+    onCambio: setSeleccionados,
+    acciones: (
+      <button type="button" className={ACCION_MASIVA_PELIGRO} onClick={eliminar}>Eliminar</button>
+    ),
+  }}
 />`;
 
 export default function TablaDatosPage() {

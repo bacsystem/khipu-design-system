@@ -42,3 +42,9 @@ export function familia(prefijo: string, css: string = leerEstilos("theme.css"))
     .filter(([nombre]) => nombre.startsWith(`${prefijo}-`) && !nombre.includes("--"))
     .map(([nombre, valor]) => ({ nombre: nombre.slice(prefijo.length + 1), valor }));
 }
+
+/** Los pares [texto, fondo] que mide `npm run check:contraste`, sin los `--`. */
+export function paresDeContraste(): Array<[string, string]> {
+  const pares: Array<[string, string]> = JSON.parse(readFileSync(join(/*turbopackIgnore: true*/ process.cwd(), "scripts/pares-contraste.json"), "utf8"));
+  return pares.map(([texto, fondo]) => [texto.slice(2), fondo.slice(2)]);
+}

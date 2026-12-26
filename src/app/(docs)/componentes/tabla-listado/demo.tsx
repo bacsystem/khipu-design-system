@@ -37,14 +37,16 @@ const CIUDADES = [
 
 export function Demo() {
   const [ciudad, setCiudad] = useState("todas");
+  const [activo, setActivo] = useState<string>();
+  const visibles = ciudad === "todas" ? CLIENTES : CLIENTES.filter((c) => c.ciudad === ciudad);
   return (
     <>
-      <Variante titulo="Buscador, filtros, columnas visibles, exportar e imprimir">
+      <Variante titulo="Buscador, filtros, columnas, exportar, fila activa, totales y tarjeta en el móvil">
         <div className="w-full min-w-0">
           <TablaListado
             titulo="Clientes"
             columnas={COLUMNAS}
-            filas={ciudad === "todas" ? CLIENTES : CLIENTES.filter((c) => c.ciudad === ciudad)}
+            filas={visibles}
             reinicioPagina={ciudad}
             filtros={<GrupoBotones etiqueta="Filtrar por ciudad" valor={ciudad} onCambio={setCiudad} opciones={CIUDADES} />}
             clave={(c) => c.id}
@@ -52,6 +54,18 @@ export function Demo() {
             placeholderBusqueda="Buscar por nombre o correo…"
             claveAlmacenamiento="khipu-ds-demo:clientes:columnas"
             anchoMinimo="34rem"
+            filaActiva={activo}
+            onFila={(c) => setActivo(c.id)}
+            pieEtiqueta="Total"
+            pie={{ pedidos: visibles.reduce((suma, c) => suma + c.pedidos, 0) }}
+            tarjetaMovil={(c) => (
+              <div className="flex min-w-0 flex-col gap-1">
+                <span className="font-semibold">{c.nombre}</span>
+                <span className="truncate text-muted-foreground">
+                  {c.correo} · Pedidos: {c.pedidos}
+                </span>
+              </div>
+            )}
           />
         </div>
       </Variante>

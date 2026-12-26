@@ -13,6 +13,11 @@ const CODIGO = `import { TablaListado } from "khipu-design-system/datos/tabla-li
   clave={(c) => c.id}
   unidad="clientes"
   claveAlmacenamiento="mi-app:clientes:columnas"
+  filaActiva={activo}
+  onFila={(c) => setActivo(c.id)}
+  pieEtiqueta="Total"
+  pie={{ nombre: clientes.length }}
+  tarjetaMovil={(c) => <p>{c.nombre}</p>}
 />`;
 
 export default function TablaListadoPage() {

@@ -1,12 +1,12 @@
 "use client";
 
-import { ArchiveIcon } from "@phosphor-icons/react";
+import { ArchiveIcon, TrashIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Variante } from "@/app/_docs/pagina-componente";
 import { TablaDatos, type Columna } from "@/components/datos/tabla-datos";
 import { toast } from "@/components/feedback/toast";
 import { PillEstado } from "@/components/patrones/pill-estado";
-import { ACCION_MASIVA } from "@/lib/estilos";
+import { ACCION_MASIVA, ACCION_MASIVA_PELIGRO } from "@/lib/estilos";
 
 type Proyecto = { id: string; nombre: string; responsable: string; tareas: number; estado: "ok" | "aviso" };
 const PROYECTOS: Proyecto[] = [
@@ -53,10 +53,16 @@ export function Demo() {
               seleccionados,
               onCambio: setSeleccionados,
               acciones: (
-                <button type="button" className={ACCION_MASIVA} onClick={() => toast.ok("Archivados", `${seleccionados.length} proyecto(s).`)}>
-                  <ArchiveIcon className="size-4" />
-                  Archivar
-                </button>
+                <>
+                  <button type="button" className={ACCION_MASIVA} onClick={() => toast.ok("Archivados", `${seleccionados.length} proyecto(s).`)}>
+                    <ArchiveIcon className="size-4" />
+                    Archivar
+                  </button>
+                  <button type="button" className={ACCION_MASIVA_PELIGRO} onClick={() => toast.error("No se pudo eliminar", "Requiere una confirmación.")}>
+                    <TrashIcon className="size-4" />
+                    Eliminar
+                  </button>
+                </>
               ),
             }}
           />

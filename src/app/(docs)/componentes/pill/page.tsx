@@ -13,6 +13,10 @@ import { IndicadorBadge } from "khipu-design-system/ui/indicador-badge";
 <Badge variant="secondary">Nuevo</Badge>
 <IndicadorBadge cuenta={3} etiqueta={(n) => \`\${n} sin leer\`}>
   <Button size="icon" aria-label="Notificaciones">…</Button>
+</IndicadorBadge>
+{/* Un punto dentro de la caja del hijo, para contenedores que recortan. */}
+<IndicadorBadge punto="metido" etiqueta={() => "con mensajes sin leer"}>
+  <Button size="icon" aria-label="Mensajes">…</Button>
 </IndicadorBadge>`;
 
 export default function PillPage() {
