@@ -4,7 +4,7 @@ import { MinusIcon, PlusIcon } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 import { useAtributosCampo } from "@/components/formularios/campo-contexto";
 import { acotarDecimales, admiteNegativos, ajustarDecimal, cambioAlSalir, enfocaAlPulsar, esNormalizacionDelTexto, interpretarEntrada, moverValor, pasoConModificadores, textoConDecimales, valorFinito } from "@/lib/decimal";
-import { FOCO_FORZADO_VISIBLE } from "@/lib/estilos";
+import { DESHABILITADO, FOCO_FORZADO_VISIBLE } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 // Las dos variantes miden h-control (altura única de control); `variante` se conserva por compatibilidad.
@@ -162,7 +162,7 @@ export function StepperNumerico({
           const cambio = cambioAlSalir(actual, min);
           if (cambio !== undefined) confirmar(cambio);
         }}
-        className="min-w-12 max-w-40 bg-transparent text-center text-campo md:text-control font-semibold text-foreground tabular-nums outline-none disabled:cursor-not-allowed disabled:opacity-60"
+        className={cn("min-w-12 max-w-40 bg-transparent text-center text-campo md:text-control font-semibold text-foreground tabular-nums outline-none", DESHABILITADO)}
       />
       <button
         type="button"
