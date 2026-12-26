@@ -925,7 +925,7 @@ Para tarjetas de módulo, de empresa o de registro que llevan a otra página. El
 
 ### Botón de cerrar (`ui/boton-cerrar`) y alerta descartable
 
-`BotonCerrar` es la X de todo el kit: `Dialog`, `Sheet` y `PanelLateral` usan `tamano="default"` (32 px); `Popover`, `Toast`, `Banner` y `Alerta`, `tamano="sm"` (18 px, para no hacer más alta la banda). Con `heredarColor` toma el color del tono. Es un `<button type="button">` que reenvía sus props y la `ref`, así que sirve en el `render` de un `Close` de base-ui. Su nombre es `etiqueta` («Cerrar»); cada componente lo pasa desde su propia `etiquetaCerrar` (`ToastProvider` incluido). Para una X propia, usa este componente en vez de pintar otra.
+`BotonCerrar` es la X de todo el kit: `Dialog`, `Sheet` y `PanelLateral` usan `tamano="default"` (32 px); `Popover`, `Toast`, `Banner` y `Alerta`, `tamano="sm"` (18 px, para no hacer más alta la banda). Con `heredarColor` toma el color del tono. Es un `<button type="button">` que reenvía sus props y la `ref`, así que sirve en el `render` de un `Close` de base-ui. Su nombre es `etiqueta` («Cerrar»); cada componente lo pasa desde su propia `etiquetaCerrar` (`ToastProvider` incluido). Para una X propia, usa este componente en vez de pintar otra. Con `disabled` se atenúa al 60 % (40 % con `heredarColor`, que en reposo va al 70 %), muestra el cursor `not-allowed` y no reacciona al puntero.
 
 **`Alerta` descartable:** con `onCerrar` muestra la X al final, después de `accion` («Cerrar aviso», traducible con `etiquetaCerrar`). Como en `Banner`, la alerta no se oculta sola ni recuerda nada: quien la usa deja de pintarla. Si al cerrarla el foco no debe perderse, muévelo tú a un elemento cercano.
 

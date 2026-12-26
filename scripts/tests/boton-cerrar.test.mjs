@@ -136,3 +136,23 @@ test("ToastProvider: `etiquetaCerrar` («Cerrar» por defecto) llega a la lista"
   assert.match(codigo, /etiquetaCerrar = "Cerrar"/);
   assert.match(codigo, /<Lista [^>]*etiquetaCerrar=\{etiquetaCerrar\}/);
 });
+
+test("BotonCerrar: deshabilitado se ve como los botones de lib/estilos.ts en sus dos tamaños, y al 40 % con `heredarColor` (#334)", async () => {
+  const { BOTON_SECUNDARIO } = await cargarTsx("lib/estilos");
+  const receta = BOTON_SECUNDARIO.split(" ").filter((c) => c.startsWith("disabled:")).sort();
+  const deshabilitado = (props) => boton(pintar(BotonCerrar, { disabled: true, ...props })).clases.filter((c) => c.startsWith("disabled:")).sort();
+  assert.deepEqual(receta, ["disabled:cursor-not-allowed", "disabled:opacity-60"]);
+  for (const tamano of ["default", "sm"]) {
+    assert.deepEqual(deshabilitado({ tamano }), receta, tamano);
+    assert.deepEqual(deshabilitado({ tamano, heredarColor: true }), ["disabled:cursor-not-allowed", "disabled:opacity-40"], `${tamano} heredado`);
+  }
+});
+
+test("BotonCerrar: deshabilitado, el puntero no cambia nada (todo hover va con `not-disabled:`), tampoco con la receta de Dialog y Sheet", () => {
+  for (const tamano of ["default", "sm"]) {
+    for (const heredarColor of [false, true]) {
+      const { clases } = boton(pintar(BotonCerrar, { tamano, heredarColor, className: CERRAR_DE_VENTANA }));
+      assert.deepEqual(clases.filter((c) => c.includes("hover:") && !c.includes("not-disabled:")), [], `${tamano} ${heredarColor}`);
+    }
+  }
+});

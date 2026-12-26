@@ -3,10 +3,11 @@ import type { ComponentProps } from "react";
 import { FOCO, OBJETIVO_TACTIL } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
-const BASE = `inline-flex shrink-0 items-center justify-center transition-[color,background-color,opacity] duration-(--duracion-rapida) ease-salida ${FOCO} not-disabled:hover:bg-secondary`;
+const BASE = `inline-flex shrink-0 items-center justify-center transition-[color,background-color,opacity] duration-(--duracion-rapida) ease-salida ${FOCO} not-disabled:hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-60`;
 const TAMANOS = { default: "size-control rounded-full [&_svg]:size-4", sm: "rounded p-0.5 [&_svg]:size-3.5" } as const;
 const COLOR = { default: "text-texto-terciario not-disabled:hover:text-foreground", sm: "text-muted-foreground/70 not-disabled:hover:text-foreground" } as const;
-const COLOR_HEREDADO = "text-current opacity-70 not-disabled:hover:bg-transparent not-disabled:hover:opacity-100";
+// En reposo ya va al 70 %: deshabilitado baja al 40 % para que se note.
+const COLOR_HEREDADO = "text-current opacity-70 not-disabled:hover:bg-transparent not-disabled:hover:opacity-100 disabled:opacity-40";
 
 /**
  * El aspecto que la X de `Dialog` y `Sheet` ya tenía (el de `Button` fantasma: hover apagado y se hunde al pulsar).
