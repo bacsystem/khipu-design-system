@@ -6,7 +6,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { elegirEnRango, elegirExtremo, hoyIso, primerMesVisible } from "../../src/lib/calendario.ts";
+import { elegirEnRango, elegirExtremo, primerMesVisible, sumarDias } from "../../src/lib/calendario.ts";
 import { cargarTsx } from "./cargar-tsx.mjs";
 
 // #120: rango de fechas en un solo calendario.
@@ -83,11 +83,15 @@ test("EntradaRangoFechas: atajos y nombres según locale, y un atajo fuera de mi
   assert.match(html({ textosAtajos: { semana: "Semana" } }), />Semana</);
 });
 
+const ZONA = "America/Lima";
+// El «hoy» de una zona: el hijo de `pintar` pinta en la suya, no en la del proceso de las pruebas (UTC en la CI).
+const hoyEn = (zona) => new Intl.DateTimeFormat("en-CA", { timeZone: zona }).format(new Date());
+
 /**
  * Pinta `EntradaRangoFechas` en otro proceso, con su zona horaria. Con `cliente`, `useSyncExternalStore` devuelve la foto del
  * navegador (tras hidratar); sin él, la del servidor. El atajo se toca antes de cargar nada que importe `react`.
  */
-function pintar(props, { zona = "America/Lima", cliente = false } = {}) {
+function pintar(props, { zona = ZONA, cliente = false } = {}) {
   const guion = `
     import { createRequire } from "node:module";
     const React = createRequire(process.cwd() + "/package.json")("react");
@@ -103,7 +107,7 @@ function pintar(props, { zona = "America/Lima", cliente = false } = {}) {
 
 // Con 25 horas entre las dos zonas, el día nunca es el mismo.
 test("EntradaRangoFechas: el HTML del servidor no depende del día de su zona horaria", () => {
-  const max = new Intl.DateTimeFormat("en-CA", { timeZone: "Pacific/Pago_Pago" }).format(new Date());
+  const max = hoyEn("Pacific/Pago_Pago");
   const antes = pintar({ max }, { zona: "Pacific/Pago_Pago" });
   assert.equal(pintar({ max }, { zona: "Pacific/Kiritimati" }), antes);
   assert.doesNotMatch(antes, /disabled=""/);
@@ -113,10 +117,12 @@ test("EntradaRangoFechas: ya en el navegador, un atajo fuera de min/max queda de
   const html = (p) => pintar(p, { cliente: true });
   assert.match(html({ max: "2000-01-01" }), /<button type="button" disabled="" title="Hoy: fuera de las fechas permitidas"[^>]*>Hoy</);
   assert.doesNotMatch(html({}), /disabled=""|title=/);
+  // Con `max` en ayer, «7 días» empieza dentro pero termina hoy, fuera: se mira el tramo entero.
+  assert.match(html({ max: sumarDias(hoyEn(ZONA), -1) }), /disabled="" title="7 días: fuera de las fechas permitidas"[^>]*>7 días</);
   // Con `min` en hoy, «Hoy» vale y los atajos que empiezan antes, no.
-  const desdeHoy = html({ min: hoyIso() });
+  const desdeHoy = html({ min: hoyEn(ZONA) });
   assert.match(desdeHoy, /disabled="" title="7 días: fuera de las fechas permitidas"[^>]*>7 días</);
-  assert.match(html({ min: hoyIso(), textosAtajos: { fueraDeRango: "no disponible" } }), /title="7 días: no disponible"/);
+  assert.match(html({ min: hoyEn(ZONA), textosAtajos: { fueraDeRango: "no disponible" } }), /title="7 días: no disponible"/);
   assert.doesNotMatch(desdeHoy, /title="Hoy:/);
   assert.doesNotMatch(html({ disabled: true }), /title=/);
   // Sin `pointer-events-none`: con él el `title` no se vería.
