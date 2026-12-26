@@ -437,7 +437,7 @@ Filtrado/paginación en cliente cuando la API devuelve todo (series, API keys); 
 
 ## 13. Pills, badges y estados
 
-- **Pill de estado** (`comprobantes/estado-badge.tsx` y equivalentes): `PillEstado` (`patrones/pill-estado.tsx`): `inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-etiqueta font-medium whitespace-nowrap`, sin borde: relleno `bg-*` + punto `size-1.5 rounded-full bg-*-solid`.
+- **Pill de estado**: `PillEstado` (`patrones/pill-estado.tsx`): `inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-etiqueta font-medium whitespace-nowrap`, sin borde: relleno `bg-*` + punto `size-1.5 rounded-full bg-*-solid`.
 - **Pill con icono** (`PillEstado icon={…}`): el icono Phosphor reemplaza al punto, en `size-3.5` y `PESO_ICONO`, con el color del texto del tono (`currentColor`, cuyo contraste ya verifica `check:contraste`). Es decorativo (`aria-hidden`): el estado lo dice el texto, así que nunca va una pill solo con icono. Úsala cuando el icono suma (salud de un servicio: ✓ operativo, ⚠ degradado, ✕ caído); en una tabla de estados, el punto. Sin `icon` la pill es la de siempre.
 
 | Tono | Clases | Estados SUNAT / entidades |
@@ -526,7 +526,7 @@ Para un aviso corto que pide una decisión (la sesión está por finalizar, la s
 
 - **Barra de endpoint**: `bg-muted border-b px-4 py-2` con chip de método (`rounded-md bg-accent px-1.5 py-0.5 font-mono text-etiqueta font-semibold text-accent-foreground`; el verbo es un literal, se escribe con `toUpperCase()`), URL `font-mono text-control` truncada, pestañas de lenguaje (`cURL · Node.js / TS · Python`, control segmentado `h-control` con segmentos `h-7`) y botón copiar.
 - **Bloque de código**: `pre` con `bg-codigo text-codigo-foreground p-4 font-mono text-control leading-relaxed overflow-auto` dentro de una tarjeta `border-border` (siempre casi negro, en ambos temas). Respuestas JSON: `bg-muted/40 text-foreground`.
-- **Vista previa XML/CDR** (`comprobantes/vista-previa.tsx`): pestañas XML/CDR, `formatearXml()`, botón "Descargar XML/ZIP".
+- **Vista previa XML/CDR** (patrón de la app consumidora, no viene en el kit): pestañas XML/CDR, `formatearXml()`, botón "Descargar XML/ZIP".
 - **Hash / UUID**: mono, `truncate` con `title` completo; ids acortados a 8 caracteres en listados.
 
 ### Código QR (`patrones/codigo-qr`)

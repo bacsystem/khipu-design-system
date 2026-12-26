@@ -232,7 +232,7 @@ export default function Layout({ children }) {
 >
 ```
 
-Para que no parpadee, `ScriptDiseno` va en el `<head>` (copia la preferencia a `<html data-rail>` antes del primer pintado) y, para que la barra respete la zona segura de iOS, el `viewport` lleva `viewportFit: "cover"`. Si usas la CLI (`khipu add`), la variante `rail:` vive en `styles/theme.css`: copia también ese bloque. Ver [`src/app/ejemplos/layout.tsx`](src/app/ejemplos/layout.tsx) y [`barra-inferior-app.tsx`](src/app/ejemplos/barra-inferior-app.tsx).
+Para que no parpadee, `ScriptDiseno` va en el `<head>` (copia la preferencia a `<html data-rail>` antes del primer pintado) y, para que la barra respete la zona segura de iOS, el `viewport` lleva `viewportFit: "cover"`. Si usas la CLI (`khipu add`), la variante `rail:` vive en `styles/theme.css`: copia también ese bloque. El `ScriptDiseno` y el `viewport` están en [`src/app/layout.tsx`](src/app/layout.tsx); el shell con rail, en [`src/app/ejemplos/layout.tsx`](src/app/ejemplos/layout.tsx) y [`barra-inferior-app.tsx`](src/app/ejemplos/barra-inferior-app.tsx).
 
 `SidebarApp` (ver [`src/app/ejemplos/sidebar-app.tsx`](src/app/ejemplos/sidebar-app.tsx)) compone `SidebarContent` con `LogoMarca`, `SelectorContexto`, los grupos de `SidebarNav` y `MenuUsuario`.
 
