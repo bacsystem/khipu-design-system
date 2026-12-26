@@ -1,0 +1,20 @@
+import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
+import { Decimales, Estados, Limites } from "@/app/(docs)/componentes/stepper/demos";
+
+const CODIGO = `<StepperNumerico valor={personas} onCambio={setPersonas} min={1} max={12} decimales={0} />`;
+
+export default function StepperPage() {
+  return (
+    <PaginaComponente slug="stepper" modulo="formularios/stepper-numerico" seccion={"10. Formularios"} codigo={CODIGO}>
+      <Variante titulo="Con límites">
+        <Limites />
+      </Variante>
+      <Variante titulo="Con decimales">
+        <Decimales />
+      </Variante>
+      <Variante titulo="Error y deshabilitado">
+        <Estados />
+      </Variante>
+    </PaginaComponente>
+  );
+}
