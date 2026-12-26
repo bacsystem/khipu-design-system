@@ -121,6 +121,35 @@ test("dentro de un Campo con error: todas las casillas aria-invalid y el grupo d
   assert.equal((salida.match(/aria-describedby=/g) ?? []).length, 1, "el mensaje se enlaza una sola vez");
 });
 
+const grupo = (marcado) => marcado.match(/<div role="group"[^>]*>/)[0];
+const enCampo = (props = {}, idCampo = "codigo") =>
+  renderToStaticMarkup(createElement(Campo, { id: idCampo, etiqueta: "PIN" }, createElement(CampoCodigo, { id: "codigo", ...props })));
+
+test("dentro de un Campo con su mismo id, el grupo se llama como la etiqueta y cada casilla por su posición (#337)", () => {
+  const salida = enCampo({ longitud: 4 });
+  assert.match(grupo(salida), /aria-labelledby="codigo-etiqueta"/);
+  assert.doesNotMatch(grupo(salida), /aria-label=/);
+  assert.match(salida, /<label for="codigo" id="codigo-etiqueta"[^>]*>PIN</);
+  casillas(salida).forEach((casilla, i) => {
+    assert.match(casilla, new RegExp(`aria-label="Dígito ${i + 1} de 4"`));
+    assert.doesNotMatch(casilla, /aria-labelledby/);
+  });
+});
+
+test("sin Campo o con otro id, el grupo lleva el nombre por defecto; uno vacío no lo deja sin nombre", () => {
+  for (const salida of [html({}), enCampo({}, "otro"), html({ textos: { grupo: "" } })]) {
+    assert.match(grupo(salida), /aria-label="Código de verificación"/);
+    assert.doesNotMatch(grupo(salida), /aria-labelledby/);
+  }
+});
+
+test("textos.grupo manda también dentro de un Campo; traducir solo las casillas no quita la etiqueta", () => {
+  const propio = grupo(enCampo({ textos: { grupo: "Verification code" } }));
+  assert.match(propio, /aria-label="Verification code"/);
+  assert.doesNotMatch(propio, /aria-labelledby/);
+  assert.match(grupo(enCampo({ textos: { digito: (p) => `Digit ${p}` } })), /aria-labelledby="codigo-etiqueta"/);
+});
+
 test("los textos se traducen", () => {
   const salida = html({ longitud: 2, textos: { grupo: "Verification code", digito: (p, t) => `Digit ${p} of ${t}` } });
   assert.match(salida, /aria-label="Verification code"/);

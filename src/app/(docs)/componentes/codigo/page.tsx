@@ -1,7 +1,9 @@
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { Cuatro, Seis } from "@/app/(docs)/componentes/codigo/demos";
 
-const CODIGO = `<CampoCodigo id="codigo" valor={codigo} onCambio={setCodigo} onCompleto={enviar} />`;
+const CODIGO = `<Campo id="codigo" etiqueta="Código de verificación">
+  <CampoCodigo id="codigo" valor={codigo} onCambio={setCodigo} onCompleto={enviar} />
+</Campo>`;
 
 export default function CodigoPage() {
   return (
