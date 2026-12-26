@@ -49,9 +49,9 @@ test("la paleta (su buscador), el toast y su acción llevan el foco del kit, com
   const toast = readFileSync("src/components/feedback/toast.tsx", "utf8");
   assert.match(toast, /<ToastPrimitive\.Action className=\{cn\("[^"]*", FOCO\)\}/);
   assert.match(toast, /<ToastPrimitive\.Root[\s\S]*?\n\s+FOCO,\n\s+\)\}/);
-  const galeria = readFileSync("src/app/(docs)/galeria/galeria.tsx", "utf8");
   assert.match(readFileSync("src/app/ejemplos/facturacion/tabla.tsx", "utf8"), /title="Refrescar" className=\{cn\(CONTROL_FILTRO, "[^"]*", FOCO\)\}/);
-  for (const id of ["g-monto-poner-100", "g-monto-ocultar"]) assert.match(galeria, new RegExp(`id="${id}" className=\\{cn\\("[^"]*", FOCO\\)\\}`), id);
+  const monto = readFileSync("src/app/(docs)/componentes/monto/demos.tsx", "utf8");
+  for (const id of ["g-monto-poner-100", "g-monto-ocultar"]) assert.match(monto, new RegExp(`id="${id}" className=\\{cn\\("[^"]*", FOCO\\)\\}`), id);
 });
 
 test("el buscador de la paleta redondea su contorno y separa el texto; la zona de toasts tiene foco y nombre traducible", () => {
