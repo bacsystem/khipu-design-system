@@ -7,7 +7,7 @@ const CODIGO = `import { AreaTexto } from "khipu-design-system/formularios/entra
 
 export default function AreaTextoPage() {
   return (
-    <PaginaComponente slug="area-texto" modulo="formularios/entrada" seccion={"Área de texto que crece y contador (`formularios/campo`)"} codigo={CODIGO}>
+    <PaginaComponente slug="area-texto" modulo="formularios/entrada" seccion={"Área de texto que crece y contador (`formularios/entrada`)"} codigo={CODIGO}>
       <Variante titulo="Fija y opcional">
         <Fija />
       </Variante>

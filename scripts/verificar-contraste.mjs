@@ -16,44 +16,10 @@ export const TONOS = ["medianoche", "grafito", "tintado"];
 const selectorPaleta = (p) => `html:root[data-paleta="${p}"]`;
 const selectorTono = (t) => `html:root.dark[data-oscuro="${t}"]`;
 
-export const PARES = [
-  ["--foreground", "--background"],
-  ["--foreground", "--card"],
-  ["--muted-foreground", "--background"],
-  ["--muted-foreground", "--card"],
-  ["--muted-foreground", "--popover"],
-  ["--muted-foreground", "--secondary"],
-  ["--texto-terciario", "--background"],
-  ["--texto-terciario", "--card"],
-  ["--texto-terciario", "--secondary"],
-  ["--texto-terciario", "--popover"],
-  ["--primary-foreground", "--primary"],
-  ["--accent-foreground", "--accent"],
-  ["--acento-texto", "--acento"],
-  ["--acento-2-texto", "--acento-2"],
-  ["--acento-superficie-texto", "--acento-superficie"],
-  ["--destructive-foreground", "--destructive"],
-  ["--destructive-texto", "--destructive-suave"],
-  ["--destructive-texto", "--card"],
-  ["--success-foreground", "--success"],
-  ["--warning-foreground", "--warning"],
-  ["--info-foreground", "--info"],
-  // Chip sólido (`Chip solido`): el color del texto del tono hace de fondo y el tinte de texto.
-  ["--success", "--success-foreground"],
-  ["--warning", "--warning-foreground"],
-  ["--info", "--info-foreground"],
-  ["--background", "--foreground"],
-  ["--sidebar-foreground", "--sidebar"],
-  ["--sidebar-primary-foreground", "--sidebar-primary"],
-  ["--sidebar-accent-foreground", "--sidebar-accent"],
-  ["--codigo-foreground", "--codigo"],
-  // `valorConTono` de Metrica/Kpi pinta el valor y la ayuda en el color del tono sobre la tarjeta y, dentro de otra tarjeta, sobre `--secondary`.
-  ["--success-foreground", "--card"],
-  ["--success-foreground", "--secondary"],
-  ["--warning-foreground", "--card"],
-  ["--warning-foreground", "--secondary"],
-  ["--destructive-texto", "--secondary"],
-];
+// Los pares [texto, fondo] viven en `pares-contraste.json` porque la página de Colores de la demo pinta los mismos.
+// Chip sólido (`Chip solido`): el color del texto del tono hace de fondo y el tinte de texto.
+// `valorConTono` de Metrica/Kpi pinta el valor y la ayuda en el color del tono sobre la tarjeta y, dentro de otra tarjeta, sobre `--secondary`.
+export const PARES = JSON.parse(readFileSync(join(ROOT, "scripts/pares-contraste.json"), "utf8"));
 // El tono `acento` de una métrica usa `--acento-2-texto` en claro y `--acento-2` en oscuro (`dark:`).
 export const PARES_CLARO = [
   ["--acento-2-texto", "--card"],

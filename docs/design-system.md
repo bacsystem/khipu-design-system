@@ -1,5 +1,5 @@
 ---
-name: khipu · Design System del portal
+name: khipu design system
 version: 2026-11-01
 colors:
   background: '#eceef1'
@@ -46,11 +46,11 @@ rounded:
   full: 9999px
 ---
 
-# khipu · Design System del portal
+# khipu design system
 
-Catálogo de lo que **realmente está implementado** en `portal/` (Next.js 15 + Tailwind v4 + base-ui). Referencia visual: proyecto Stitch "Next.js UI Redesign", estilo Linear/Stripe (`docs/design/*.html`). Cuando el diseño de Stitch y este documento difieran, manda este documento: es lo que está en el código.
+Reglas de diseño de este repo: tokens, componentes y patrones para aplicaciones Next.js (15.5+ o 16) con React 19, Tailwind v4 y base-ui. Nació en el portal de khipu, así que varios ejemplos hablan de su dominio; las reglas valen para cualquier aplicación. Cuando este documento y el código difieran, se corrige el que esté mal en el mismo cambio.
 
-Fuente de verdad de tokens: `portal/src/app/globals.css`. Recetas de clases: `portal/src/lib/estilos.ts`. Componentes base: `portal/src/components/ui/`. Navegación: `portal/src/components/nav/`.
+Fuente de verdad del color, los radios y las alturas: `src/styles/tokens.css` y `src/styles/theme.css`. Recetas de clases: `src/lib/estilos.ts`. Componentes: `src/components/` (primitivos sobre base-ui en `ui/`; el shell en `nav/`).
 
 ---
 
@@ -174,7 +174,7 @@ Reglas:
 - **Mono solo para identificadores.** Ni las ayudas de campo ni los montos van en mono.
 - **Números:** `tabular-nums` en todo dato numérico; montos en 650.
 - El texto terciario nunca baja de 4.5:1 (§2 «Contraste»).
-- `npm run check:tipografia` prohíbe en `src/components`, `src/app/ejemplo` y `src/lib` los tamaños sueltos (`text-[Npx]`), los de Tailwind (`text-sm`, `text-base`…, también en los primitivos de `components/ui/`) y `uppercase` o el tracking ancho fuera de `src/lib/estilos.ts`. Una línea que necesite un literal en mayúsculas lleva el comentario de exención `tipografia-ok`. `cn` (`src/lib/utils.ts`) conoce la escala, `titulo`, `titulo-pagina` y la display incluidos, así que no confunde un tamaño con un color al combinar clases.
+- `npm run check:tipografia` prohíbe en `src/components`, `src/app` y `src/lib` los tamaños sueltos (`text-[Npx]`), los de Tailwind (`text-sm`, `text-base`…, también en los primitivos de `components/ui/`) y `uppercase` o el tracking ancho fuera de `src/lib/estilos.ts`. Una línea que necesite un literal en mayúsculas lleva el comentario de exención `tipografia-ok`. `cn` (`src/lib/utils.ts`) conoce la escala, `titulo`, `titulo-pagina` y la display incluidos, así que no confunde un tamaño con un color al combinar clases.
 
 ---
 
@@ -345,7 +345,7 @@ Tamaños: `default`, `sm` y `lg` miden `h-control` (cambian padding y texto); ic
 ### Acciones dentro de tablas
 `inline-flex h-control rounded-lg px-2.5 text-control font-medium` + icono 14 px: neutras en `text-muted-foreground`, destructivas en `text-destructive-texto hover:bg-destructive-suave`, separadas por `|` (`text-border`). Iconos-botón de fila y menú «⋯»: `size-control`, visibles al 80 % y al 100 % en hover de la fila (`group-hover`). La fila crece hasta la altura del control: una acción de fila mide lo mismo que el botón o el filtro de arriba de la tabla.
 
-### Botón copiar (`comprobantes/boton-copiar.tsx`)
+### Botón copiar (`patrones/boton-copiar.tsx`)
 Icono `Copy` → `Check` 1,5 s, `p-0.5 rounded text-muted-foreground/70 hover:bg-secondary`; en filas aparece con `opacity-0 group-hover:opacity-100`. Con `etiqueta` (barras de acciones) muestra además el texto «Copiar» → «Copiado», `inline-flex gap-1.5 rounded-md text-muted-foreground`, y el check pasa a `text-success-foreground` (`patrones/boton-copiar.tsx`).
 
 ### Botón deshabilitado + hover (regla obligatoria)
@@ -409,7 +409,7 @@ Control segmentado para un enum corto, sobre `base-ui/toggle-group`: una parada 
 
 ## 11. Tarjetas y secciones
 
-- **Tarjeta** (`TARJETA`): `rounded-xl` (18 px) `bg-card`, sin borde ni sombra en reposo en claro (`--borde-tarjeta` transparente): la separa el lienzo gris. En oscuro lleva borde `color-mix(fg 7 %)`, brillo interior arriba (`--brillo-tarjeta`) y un degradado de +2.5 % blanco en los primeros 120 px. `TARJETA_ELEVABLE` (métricas) sube 2 px y toma `--sombra-elevada` al pasar el mouse; con «reducir movimiento» solo cambia la sombra.
+- **Tarjeta** (`TARJETA`): `rounded-xl` (18 px) `bg-card`, sin borde ni sombra en reposo en claro (`--borde-tarjeta` transparente): la separa el lienzo gris. En oscuro lleva borde `color-mix(fg 7 %)`, brillo interior arriba (`--brillo-tarjeta`) y un degradado de +2.5 % blanco en los primeros 120 px. `TARJETA_ELEVABLE` (métricas) sube 2 px y toma `--sombra-elevada` al pasar el mouse; con «reducir movimiento» solo cambia la sombra. Mientras está elevada, un `::before` transparente detrás del contenido cubre la huella que tenía en reposo. Así la zona sensible no se mueve con la tarjeta, y con el cursor en el borde inferior no vibra (#319; lo fija `scripts/tests/tarjeta-elevable.test.mjs`). La banda se calcula con el mismo valor que la elevación, así que acompaña al tamaño de letra del navegador. Una tarjeta elevable no lleva `overflow-hidden`, porque recorta la banda y la vibración vuelve; si hay que recortar el contenido, se recorta en un hijo.
 - **Cabecera de sección**: `flex items-center gap-2.5 px-4 py-3 border-b border-border/60` → icono Phosphor 16 px sin caja ni fondo, en `muted-foreground` o el color de su tono + título `text-titulo` + subtítulo `text-etiqueta`; a la derecha, chips/contadores (`rounded-md bg-secondary px-2 py-0.5 font-mono text-etiqueta`). `CabeceraSeccion` pinta el título como `h2`; en una sección anidada se baja con `nivel={3}` o `nivel={4}`.
 - **Pie de tarjeta**: `border-t border-border/60 bg-muted/60 px-4 py-2 text-etiqueta text-muted-foreground`, con iconos 12 px (`Lock`, `KeyRound`).
 - **Fila de métricas** (cabecera de cada página): `FilaMetricas` es una grilla de tarjetas separadas (`gap-3`; 1 columna en móvil, 2 en tablet y `columnas`, por defecto 4, en `lg`); cada `Metrica` es su propia tarjeta con la anatomía de «Tarjetas de métrica» (§20).
@@ -437,7 +437,7 @@ Filtrado/paginación en cliente cuando la API devuelve todo (series, API keys); 
 
 ## 13. Pills, badges y estados
 
-- **Pill de estado** (`comprobantes/estado-badge.tsx` y equivalentes): `PillEstado` (`patrones/pill-estado.tsx`): `inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-etiqueta font-medium whitespace-nowrap`, sin borde: relleno `bg-*` + punto `size-1.5 rounded-full bg-*-solid`.
+- **Pill de estado**: `PillEstado` (`patrones/pill-estado.tsx`): `inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-etiqueta font-medium whitespace-nowrap`, sin borde: relleno `bg-*` + punto `size-1.5 rounded-full bg-*-solid`.
 - **Pill con icono** (`PillEstado icon={…}`): el icono Phosphor reemplaza al punto, en `size-3.5` y `PESO_ICONO`, con el color del texto del tono (`currentColor`, cuyo contraste ya verifica `check:contraste`). Es decorativo (`aria-hidden`): el estado lo dice el texto, así que nunca va una pill solo con icono. Úsala cuando el icono suma (salud de un servicio: ✓ operativo, ⚠ degradado, ✕ caído); en una tabla de estados, el punto. Sin `icon` la pill es la de siempre.
 
 | Tono | Clases | Estados SUNAT / entidades |
@@ -526,7 +526,7 @@ Para un aviso corto que pide una decisión (la sesión está por finalizar, la s
 
 - **Barra de endpoint**: `bg-muted border-b px-4 py-2` con chip de método (`rounded-md bg-accent px-1.5 py-0.5 font-mono text-etiqueta font-semibold text-accent-foreground`; el verbo es un literal, se escribe con `toUpperCase()`), URL `font-mono text-control` truncada, pestañas de lenguaje (`cURL · Node.js / TS · Python`, control segmentado `h-control` con segmentos `h-7`) y botón copiar.
 - **Bloque de código**: `pre` con `bg-codigo text-codigo-foreground p-4 font-mono text-control leading-relaxed overflow-auto` dentro de una tarjeta `border-border` (siempre casi negro, en ambos temas). Respuestas JSON: `bg-muted/40 text-foreground`.
-- **Vista previa XML/CDR** (`comprobantes/vista-previa.tsx`): pestañas XML/CDR, `formatearXml()`, botón "Descargar XML/ZIP".
+- **Vista previa XML/CDR** (patrón de la app consumidora, no viene en el kit): pestañas XML/CDR, `formatearXml()`, botón "Descargar XML/ZIP".
 - **Hash / UUID**: mono, `truncate` con `title` completo; ids acortados a 8 caracteres en listados.
 
 ### Código QR (`patrones/codigo-qr`)
@@ -863,6 +863,7 @@ Props nuevas, todas opcionales: `icono`, `tono` (`ok | aviso | error | neutro | 
 - **Props:** `id` (el de la primera casilla; las demás `<id>-2`…), `longitud?` (6), `valor?` + `onCambio?(codigo)` (controlado) o `defaultValor?`, `onCompleto?(codigo)` (al llenarse la última, desde el cambio: no al montar con un valor ya completo), `name?` (un `<input type="hidden">` para el envío nativo), `disabled?`, `autoFocus?`, `invalido?`, `describidoPor?`, `textos?` (`grupo`, el nombre del `role="group"`, y `digito(posicion, total)`, el de cada casilla: «Dígito 1 de 6»).
 - **Comportamiento:** solo dígitos; el código es una cadena **sin huecos** (escribir en una casilla posterior a la primera vacía escribe en la primera vacía, y el foco salta a ella), así controlado y no controlado guardan lo mismo. Escribir avanza; Retroceso con dígito lo borra (los de la derecha se corren) y en una casilla vacía vuelve a la anterior y la borra; Supr borra; ←/→, Inicio y Fin mueven el foco. Pegar el código entero en **cualquier** casilla rellena todas (se ignoran espacios y guiones: «123 456»); un trozo rellena desde la casilla.
 - **Móvil:** `inputMode="numeric"`, `pattern="[0-9]*"` y `autoComplete="one-time-code"` en la primera casilla (el teclado ofrece el código recibido). Las casillas **no** llevan `maxLength`: el autocompletado del sistema mete el código entero en una sola casilla y se reparte; un teclado que borra sin mandar una tecla (Android) se trata como Retroceso. Solo la primera casilla vacía está en el orden de Tab (con el código completo, la última). Seis casillas de 40 px caben en 360 px.
+- **Nombre del grupo:** `textos.grupo` si se pasa; si no, dentro de un `Campo` con el mismo `id`, la etiqueta del campo (`aria-labelledby`); suelto o con otro `id`, «Código de verificación». Cada casilla se llama siempre por su posición.
 - **Con `Campo`:** con el mismo `id`, la etiqueta apunta a la primera casilla, el error marca **todas** con `aria-invalid` (borde rojo de la receta `CAMPO`) y el mensaje se enlaza **una vez**, con `aria-describedby` en el grupo. La lógica pura (`escribirDigitos`, `borrarDigito`, `soloDigitos`, `textoEscrito`) y los manejadores de eventos de las casillas (`crearControlCodigo`, sin React ni DOM, para probarlos con casillas falsas) viven en `lib/codigo-verificacion`.
 
 ### Botón de Google (`patrones/boton-google`)
@@ -925,7 +926,7 @@ Para tarjetas de módulo, de empresa o de registro que llevan a otra página. El
 
 ### Botón de cerrar (`ui/boton-cerrar`) y alerta descartable
 
-`BotonCerrar` es la X de todo el kit: `Dialog`, `Sheet` y `PanelLateral` usan `tamano="default"` (32 px); `Popover`, `Toast`, `Banner` y `Alerta`, `tamano="sm"` (18 px, para no hacer más alta la banda). Con `heredarColor` toma el color del tono. Es un `<button type="button">` que reenvía sus props y la `ref`, así que sirve en el `render` de un `Close` de base-ui. Su nombre es `etiqueta` («Cerrar»); cada componente lo pasa desde su propia `etiquetaCerrar` (`ToastProvider` incluido). Para una X propia, usa este componente en vez de pintar otra.
+`BotonCerrar` es la X de todo el kit: `Dialog`, `Sheet` y `PanelLateral` usan `tamano="default"` (32 px); `Popover`, `Toast`, `Banner` y `Alerta`, `tamano="sm"` (18 px, para no hacer más alta la banda). Con `heredarColor` toma el color del tono. Es un `<button type="button">` que reenvía sus props y la `ref`, así que sirve en el `render` de un `Close` de base-ui. Su nombre es `etiqueta` («Cerrar»); cada componente lo pasa desde su propia `etiquetaCerrar` (`ToastProvider` incluido). Para una X propia, usa este componente en vez de pintar otra. Con `disabled` se atenúa al 60 % (40 % con `heredarColor`, que en reposo va al 70 %), muestra el cursor `not-allowed` y no reacciona al puntero.
 
 **`Alerta` descartable:** con `onCerrar` muestra la X al final, después de `accion` («Cerrar aviso», traducible con `etiquetaCerrar`). Como en `Banner`, la alerta no se oculta sola ni recuerda nada: quien la usa deja de pintarla. Si al cerrarla el foco no debe perderse, muévelo tú a un elemento cercano.
 
@@ -938,7 +939,7 @@ Para detalles y formularios largos. `secciones={[{ id, titulo, nivel? }]}` apunt
 - **Colocación:** en su propia columna (`md:grid-cols-[12rem_minmax(0,1fr)]`); desde `md` queda pegado a `margenSuperior`. En `Shell`, el `main` deja de desplazar en horizontal desde `md` en las páginas que tienen un índice (si no, nada se quedaría pegado): el contenido ancho necesita su propio contenedor con scroll, como ya hacen las tablas del kit. Sin `Shell`, ningún ancestro entre el índice y la ventana puede tener `overflow` distinto de `visible` o `clip`. Debajo de `md` va en el flujo, arriba del contenido. Cuenta con que se desplaza la página entera: dentro de un contenedor con scroll propio marca bien las secciones, pero no detecta su final.
 - Las secciones pueden montarse tarde o cambiar de alto: se vuelve a medir.
 
-### Área de texto que crece y contador (`formularios/campo`)
+### Área de texto que crece y contador (`formularios/entrada`)
 
 `AreaTexto` mide 3 líneas como mínimo y se redimensiona a mano. Dos props opcionales, independientes:
 

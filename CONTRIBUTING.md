@@ -13,7 +13,7 @@ Para que dos PR abiertos a la vez no choquen al mezclar, **un PR normal no edita
 | Las listas de componentes de `README.md` y `docs/design-system.md` §19 (entre `<!-- generado:componentes -->` y `<!-- /generado:componentes -->`) | Las regenera el PR de release (`npm run docs:build`). |
 | `version` de `package.json` | Solo el PR de release. |
 
-Sí editas: el código, sus pruebas, la **prosa** de tu componente en `docs/design-system.md` (en su propia sección, no en tablas compartidas), la galería de `src/app/ejemplo` y el subpath en `package.json` `exports` si creas una carpeta nueva en `src/components/`.
+Sí editas: el código, sus pruebas, la **prosa** de tu componente en `docs/design-system.md` (en su propia sección, no en tablas compartidas), la página de tu componente en `src/app/(docs)/componentes/` (si `catalogo.ts` ya lo lista, su entrada se activa sola; si no, añade su fila en su grupo) y el subpath en `package.json` `exports` si creas una carpeta nueva en `src/components/`.
 
 ## Changelog: un fragmento por PR
 

@@ -14,11 +14,11 @@ export default function IntroduccionPage() {
       <header className="px-1 pt-1">
         <h1 className="text-titulo-pagina text-foreground">Introducción</h1>
         <p className="mt-0.5 max-w-3xl text-cuerpo text-muted-foreground">
-          Tokens, componentes y patrones para aplicaciones Next.js con React 19 y Tailwind v4. Cada componente tiene su página; mientras se escriben, todos se ven juntos en la{" "}
-          <Link href="/galeria" className={cn(ENLACE, FOCO)}>
-            galería
-          </Link>
-          .
+          Tokens, componentes y patrones para aplicaciones Next.js con React 19 y Tailwind v4. Empieza por la{" "}
+          <Link href="/empezar/instalacion" className={cn(ENLACE, FOCO)}>
+            instalación
+          </Link>{" "}
+          o mira cada componente en su página.
         </p>
       </header>
       <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 xl:grid-cols-3">

@@ -15,7 +15,6 @@ import {
   StackIcon,
   TableIcon,
 } from "@phosphor-icons/react";
-import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { LogoMarca } from "@/components/nav/logo";
 import { MobileNav } from "@/components/nav/mobile-nav";
@@ -67,7 +66,6 @@ export function ShellDocs({ publicadas, children }: { publicadas: string[]; chil
 
   // La primera miga cuyo prefijo coincide gana: la raíz, que coincide con todo, va al final.
   const migas: Miga[] = [
-    { prefijo: "/galeria", seccion: "Empezar", pagina: "Galería" },
     ...CATALOGO.flatMap((grupo) => grupo.entradas.map((e) => ({ prefijo: e.href, seccion: grupo.titulo, pagina: e.titulo }))),
   ].sort((a, b) => b.prefijo.length - a.prefijo.length);
 
@@ -81,9 +79,9 @@ export function ShellDocs({ publicadas, children }: { publicadas: string[]; chil
       acordeonNav
       pie={
         <>
-          <Link href="/galeria" className={cn("rounded-md px-3 py-1 text-control text-muted-foreground hover:text-foreground", FOCO)}>
-            Galería en una página
-          </Link>
+          <a href="https://github.com/bacsystem/khipu-design-system" target="_blank" rel="noreferrer" className={cn("rounded-md px-3 py-1 text-control text-muted-foreground hover:text-foreground", FOCO)}>
+            Código en GitHub
+          </a>
           {/* En el teléfono el tema no entra en la barra superior: está en el cajón del menú. */}
           <ThemeToggle className="self-start sm:hidden" />
         </>

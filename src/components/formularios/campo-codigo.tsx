@@ -4,11 +4,11 @@ import { useRef, useState } from "react";
 import { CAMPO } from "@/lib/estilos";
 import { LONGITUD_CODIGO, casillaAlcanzable, crearControlCodigo, soloDigitos } from "@/lib/codigo-verificacion";
 import { cn } from "@/lib/utils";
-import { useAtributosCampo } from "@/components/formularios/campo-contexto";
+import { useAtributosCampo, useCampo } from "@/components/formularios/campo-contexto";
 
 /** Textos de `CampoCodigo`: pasa los que quieras traducir, el resto queda en castellano. */
 export type TextosCampoCodigo = {
-  /** Nombre accesible del grupo de casillas. */
+  /** Nombre accesible del grupo de casillas. Si lo pasas, manda también dentro de un `Campo` (que si no lo nombra con su etiqueta). */
   grupo: string;
   /** Nombre accesible de cada casilla (`posicion` empieza en 1). */
   digito: (posicion: number, total: number) => string;
@@ -24,7 +24,8 @@ export const TEXTOS_CAMPO_CODIGO_ES: TextosCampoCodigo = {
  * móvil ofrece el código del SMS o del correo). Escribir pasa a la siguiente casilla; Retroceso en una vacía vuelve a la
  * anterior; ←/→, Inicio y Fin mueven el foco; pegar el código entero en cualquier casilla las rellena todas.
  * `onCompleto(codigo)` se llama al llenarse la última. Controlado (`valor` + `onCambio`) o no (`defaultValor`).
- * Dentro de un `Campo` con el mismo `id` la etiqueta apunta a la primera casilla y el error marca todas (`aria-invalid`).
+ * Dentro de un `Campo` con el mismo `id` la etiqueta nombra el grupo (salvo que se pase `textos.grupo`) y apunta a la primera casilla, y el
+ * error marca todas (`aria-invalid`).
  */
 export function CampoCodigo({
   id,
@@ -63,6 +64,9 @@ export function CampoCodigo({
   const casillas = useRef<(HTMLInputElement | null)[]>([]);
   const enfocandoDesdeElCampo = useRef(false);
   const a = useAtributosCampo({ id, invalido, describidoPor });
+  // El nombre del grupo: `textos.grupo` si se pasa; si no, la etiqueta del `Campo` con el mismo `id`; suelto, el texto por defecto.
+  const campo = useCampo();
+  const idEtiqueta = !textosParciales?.grupo?.trim() && campo !== null && id === campo.id ? `${id}-etiqueta` : undefined;
   // Los manejadores viven en `lib/codigo-verificacion` (se prueban sin DOM); se crean en cada evento con el código de este render.
   const control = () =>
     crearControlCodigo({
@@ -80,7 +84,8 @@ export function CampoCodigo({
   return (
     <div
       role="group"
-      aria-label={textos.grupo}
+      aria-label={idEtiqueta ? undefined : textos.grupo?.trim() ? textos.grupo : TEXTOS_CAMPO_CODIGO_ES.grupo}
+      aria-labelledby={idEtiqueta}
       aria-describedby={a["aria-describedby"]}
       className={cn("flex items-center gap-1.5 sm:gap-2", className)}
     >

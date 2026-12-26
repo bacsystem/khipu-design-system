@@ -1,4 +1,4 @@
-// La galería es una sola página: con un `id` repetido el lector anuncia la etiqueta dos veces («Descuento Descuento») y
+// En una página de la demo: con un `id` repetido el lector anuncia la etiqueta dos veces («Descuento Descuento») y
 // `Campo` duplica además `…-ayuda` y `…-error`. Ni el lint ni el build lo ven (#229).
 // Se analiza el JSX de cada archivo de src/app: solo ids literales; los calculados no se pueden comprobar así.
 import { test } from "node:test";
@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
 const raiz = fileURLToPath(new URL("../../", import.meta.url));
-const galeria = join(raiz, "src/app");
+const app = join(raiz, "src/app");
 
 /** Valor de `id="x"`, `id={"x"}` o `id={`x`}`; null si el elemento no lleva un `id` literal. */
 function idLiteral(apertura) {
@@ -94,8 +94,9 @@ test("idsRepetidos: un Campo y su control comparten id; repetirlo de otra forma 
 });
 
 test("ningún archivo de src/app repite un id literal (#229)", () => {
-  const archivos = readdirSync(galeria, { recursive: true }).filter((f) => f.endsWith(".tsx")).map((f) => join(galeria, f));
-  assert.ok(archivos.some((f) => f.endsWith("galeria.tsx")), "no se encontró la galería");
+  const archivos = readdirSync(app, { recursive: true }).filter((f) => f.endsWith(".tsx")).map((f) => join(app, f));
+  // Las muestras de formularios son las que llevan `id`: si el recorrido dejara de verlas, esta prueba no miraría nada.
+  assert.ok(archivos.some((f) => f.endsWith(join("componentes", "grupos-campos", "demos.tsx"))), "no se encontraron las muestras");
   const repetidos = archivos.flatMap((f) => idsRepetidos(readFileSync(f, "utf8"), f).map((r) => `${relative(raiz, f)}: ${r}`));
   assert.deepEqual(repetidos, []);
 });

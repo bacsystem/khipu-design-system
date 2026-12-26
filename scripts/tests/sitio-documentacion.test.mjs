@@ -53,7 +53,10 @@ test("ninguna página de componente, fundamento o «Empezar» queda fuera del ca
 test("la Introducción enlaza las entradas con página y deshabilita las demás con «próximamente»", () => {
   const html = renderToStaticMarkup(createElement(IntroduccionPage));
   assert.match(html, /<a [^>]*href="\/ejemplos\/facturacion">Panel de facturación<\/a>/);
-  assert.match(html, /<a [^>]*href="\/galeria">galería<\/a>/);
+  assert.match(html, /<a [^>]*href="\/empezar\/instalacion">instalación<\/a>/);
+  assert.match(html, /<a [^>]*href="\/componentes\/button">Button<\/a>/);
+  // La galería de una sola página se retiró (#325): nada del sitio enlaza a ella.
+  assert.deepEqual(fuentes.filter((f) => /["'`]\/galeria\b/.test(readFileSync(f, "utf8"))), []);
   const publicadas = rutasPublicadas();
   for (const e of ENTRADAS) {
     if (publicadas.includes(e.href)) assert.ok(html.includes(`href="${e.href}"`), e.href);
