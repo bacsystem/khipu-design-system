@@ -84,6 +84,7 @@ test("cada variante que mostraba la galería retirada sigue en la página de su 
     "graficos/demo": [/^\s+plano$/m, "rotuloVisible={", "tituloDeCategoria={", "etiquetadoPor="],
     "tabla-listado/demo": ["tarjetaMovil={", "filaActiva={", "onFila={", "pie={{"],
     "aviso-responsivo/demos": ['tono="peligro"'],
+    "tabs/demos": ["controla="],
     "pill/demos": ['punto="metido"', "atributosMarca={"],
     "centro-notificaciones/demos": ["verTodas={"],
   };
