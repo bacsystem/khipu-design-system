@@ -71,6 +71,8 @@ test("PaginaComponente presenta título, propósito, importación, comando, vari
   assert.match(html, /<h1[^>]*>Button<\/h1>/);
   assert.match(html, /design-system\.md#9-botones"/);
   assert.doesNotMatch(pagina({}), /design-system\.md/);
+  // Los acentos graves del título son de Markdown: no se leen en el enlace, y el ancla no cambia.
+  assert.match(pagina({ seccion: "Tarjeta enlace (`patrones/tarjeta-enlace`)" }), /design-system\.md#tarjeta-enlace-patronestarjeta-enlace"[^>]*>Tarjeta enlace \(patrones\/tarjeta-enlace\)<\/a>/);
   assert.throws(() => pagina({ slug: "no-existe" }), /no-existe/);
 });
 
