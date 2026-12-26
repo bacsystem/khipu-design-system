@@ -12,15 +12,15 @@ import { TablaVacia } from "@/components/patrones/pie-tabla";
 import { TextoEscritura } from "@/components/patrones/texto-escritura";
 import { ENTRADA, TARJETA, pasoEntrada } from "@/lib/estilos";
 import { PESO_ICONO } from "@/lib/iconos";
-import { PiesEjemplo } from "./pies";
-import { TablaEjemplo } from "./tabla";
+import { PiesEjemplo } from "@/app/ejemplos/facturacion/pies";
+import { TablaEjemplo } from "@/app/ejemplos/facturacion/tabla";
 
 export default function FacturacionPage() {
   return (
     <Pagina>
       <header className={`${ENTRADA} flex flex-wrap items-end justify-between gap-3 px-1 pt-1`} style={pasoEntrada(0)}>
         <div>
-          <h1 className="text-titulo-pagina text-foreground">Documentos</h1>
+          <h2 className="text-titulo-pagina text-foreground">Documentos</h2>
           <p className="mt-0.5 text-control text-texto-terciario">Comprobantes electrónicos emitidos y su estado ante SUNAT.</p>
         </div>
       </header>

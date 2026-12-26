@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { Shell } from "@/components/nav/shell";
 import { ACCION_PRINCIPAL, ACCION_SECUNDARIA, TopBar } from "@/components/nav/top-bar";
-import { AccionesEjemplo } from "./acciones";
-import { BarraInferiorApp } from "./barra-inferior-app";
-import { SidebarApp } from "./sidebar-app";
+import { AccionesEjemplo } from "@/app/ejemplos/acciones";
+import { BarraInferiorApp } from "@/app/ejemplos/barra-inferior-app";
+import { SidebarApp } from "@/app/ejemplos/sidebar-app";
 
 // Migas y pills son datos planos: pueden vivir en el layout de servidor.
 const MIGAS = [
