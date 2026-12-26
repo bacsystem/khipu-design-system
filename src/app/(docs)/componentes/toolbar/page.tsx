@@ -1,7 +1,8 @@
 import { PaginaComponente } from "@/app/_docs/pagina-componente";
 import { Demo } from "@/app/(docs)/componentes/toolbar/demo";
 
-const CODIGO = `import { Toolbar, ToolbarButton, ToolbarSeparator } from "khipu-design-system/ui/toolbar";
+const CODIGO = `import { TextBIcon } from "@phosphor-icons/react";
+import { Toolbar, ToolbarButton, ToolbarSeparator } from "khipu-design-system/ui/toolbar";
 
 <Toolbar aria-label="Formato de texto">
   <ToolbarButton aria-label="Negrita" aria-pressed={negrita} onClick={alternar}>

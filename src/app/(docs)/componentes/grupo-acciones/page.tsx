@@ -1,7 +1,8 @@
 import { PaginaComponente } from "@/app/_docs/pagina-componente";
 import { Demo } from "@/app/(docs)/componentes/grupo-acciones/demo";
 
-const CODIGO = `import { GrupoAcciones } from "khipu-design-system/ui/grupo-acciones";
+const CODIGO = `import { Button } from "khipu-design-system/ui/button";
+import { GrupoAcciones } from "khipu-design-system/ui/grupo-acciones";
 
 <GrupoAcciones etiqueta="Navegar por meses">
   <Button variant="outline">Anterior</Button>

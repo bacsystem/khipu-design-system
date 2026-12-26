@@ -1,7 +1,7 @@
 "use client";
 
 import { FloppyDiskIcon, PaperPlaneTiltIcon } from "@phosphor-icons/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Variante } from "@/app/_docs/pagina-componente";
 import { BotonAsync } from "@/components/patrones/boton-async";
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO } from "@/lib/estilos";
@@ -9,14 +9,19 @@ import { BOTON_PRIMARIO, BOTON_SECUNDARIO } from "@/lib/estilos";
 /** Una acción que tarda un momento, sin servidor. */
 function useAccion(alTerminar?: () => void) {
   const [pendiente, setPendiente] = useState(false);
+  // La función llega nueva en cada render: va en un ref para que no reinicie el reloj.
+  const alFinal = useRef(alTerminar);
+  useEffect(() => {
+    alFinal.current = alTerminar;
+  });
   useEffect(() => {
     if (!pendiente) return;
     const reloj = setTimeout(() => {
       setPendiente(false);
-      alTerminar?.();
+      alFinal.current?.();
     }, 1800);
     return () => clearTimeout(reloj);
-  }, [pendiente, alTerminar]);
+  }, [pendiente]);
   return [pendiente, () => setPendiente(true)] as const;
 }
 

@@ -1,7 +1,8 @@
 import { PaginaComponente } from "@/app/_docs/pagina-componente";
 import { Demo } from "@/app/(docs)/componentes/button/demo";
 
-const CODIGO = `import { Button } from "khipu-design-system/ui/button";
+const CODIGO = `import { PencilSimpleIcon } from "@phosphor-icons/react";
+import { Button } from "khipu-design-system/ui/button";
 
 <Button>Guardar</Button>
 <Button variant="outline">Cancelar</Button>
