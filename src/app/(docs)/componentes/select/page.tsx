@@ -1,7 +1,9 @@
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { ConGrupos, Estados, Multiple } from "@/app/(docs)/componentes/select/demos";
 
-const CODIGO = `<SelectCampo id="zona" valor={zona} onCambio={setZona} opciones={[{ value: "lima", label: "Lima" }]} />`;
+const CODIGO = `import { SelectCampo } from "khipu-design-system/formularios/select-campo";
+
+<SelectCampo id="zona" valor={zona} onCambio={setZona} opciones={[{ value: "lima", label: "Lima" }]} />`;
 
 export default function SelectPage() {
   return (

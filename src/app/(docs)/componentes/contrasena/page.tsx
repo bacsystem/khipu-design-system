@@ -1,7 +1,9 @@
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { Estados, Login, Registro } from "@/app/(docs)/componentes/contrasena/demos";
 
-const CODIGO = `<Contrasena id="clave" valor={clave} onCambio={setClave} conFuerza autoComplete="new-password" />`;
+const CODIGO = `import { Contrasena } from "khipu-design-system/formularios/contrasena";
+
+<Contrasena id="clave" valor={clave} onCambio={setClave} conFuerza autoComplete="new-password" />`;
 
 export default function ContrasenaPage() {
   return (

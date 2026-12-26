@@ -1,7 +1,9 @@
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { ConAyuda, ConError, EnColumnas } from "@/app/(docs)/componentes/campo/demos";
 
-const CODIGO = `<Campo id="nombre" etiqueta="Nombre" ayuda="Como aparece en tu perfil" error={error}>
+const CODIGO = `import { Campo, Entrada } from "khipu-design-system/formularios/campo";
+
+<Campo id="nombre" etiqueta="Nombre" ayuda="Como aparece en tu perfil" error={error}>
   <Entrada id="nombre" />
 </Campo>`;
 

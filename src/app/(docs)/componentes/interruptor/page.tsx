@@ -1,7 +1,9 @@
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { Basico, Estados } from "@/app/(docs)/componentes/interruptor/demos";
 
-const CODIGO = `<Interruptor id="avisos" etiqueta="Notificar por correo" checked={avisos} onCheckedChange={setAvisos} />`;
+const CODIGO = `import { Interruptor } from "khipu-design-system/formularios/casilla";
+
+<Interruptor id="avisos" etiqueta="Notificar por correo" checked={avisos} onCheckedChange={setAvisos} />`;
 
 export default function InterruptorPage() {
   return (

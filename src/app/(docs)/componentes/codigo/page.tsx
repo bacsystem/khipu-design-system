@@ -1,7 +1,10 @@
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { Cuatro, Seis } from "@/app/(docs)/componentes/codigo/demos";
 
-const CODIGO = `<Campo id="codigo" etiqueta="Código de verificación">
+const CODIGO = `import { Campo } from "khipu-design-system/formularios/campo";
+import { CampoCodigo } from "khipu-design-system/formularios/campo-codigo";
+
+<Campo id="codigo" etiqueta="Código de verificación">
   <CampoCodigo id="codigo" valor={codigo} onCambio={setCodigo} onCompleto={enviar} />
 </Campo>`;
 

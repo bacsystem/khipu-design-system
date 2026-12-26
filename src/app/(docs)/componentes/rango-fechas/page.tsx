@@ -1,7 +1,9 @@
 import { PaginaComponente, Variante } from "@/app/_docs/pagina-componente";
 import { Estados, Ingles, Simple } from "@/app/(docs)/componentes/rango-fechas/demos";
 
-const CODIGO = `<EntradaRangoFechas id="periodo" valor={rango} onCambio={setRango} />`;
+const CODIGO = `import { EntradaRangoFechas } from "khipu-design-system/formularios/entrada-rango-fechas";
+
+<EntradaRangoFechas id="periodo" valor={rango} onCambio={setRango} />`;
 
 export default function RangoFechasPage() {
   return (
