@@ -22,7 +22,10 @@ export function Demo() {
         <BotonCerrar etiqueta="Cerrar (compacto)" tamano="sm" />
       </Variante>
       <Variante titulo="Deshabilitado">
-        <BotonCerrar etiqueta="Cerrar (deshabilitado)" disabled className="disabled:opacity-50" />
+        <BotonCerrar etiqueta="Cerrar (32 px, deshabilitado)" disabled />
+        <BotonCerrar etiqueta="Cerrar (compacto, deshabilitado)" tamano="sm" disabled />
+        <BotonCerrar etiqueta="Cerrar (32 px, color heredado, deshabilitado)" heredarColor disabled />
+        <BotonCerrar etiqueta="Cerrar (compacto, color heredado, deshabilitado)" tamano="sm" heredarColor disabled />
       </Variante>
       <Variante titulo="En una alerta descartable, con el color del tono">
         <div className="grid w-full gap-2">
