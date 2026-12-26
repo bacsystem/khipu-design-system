@@ -8,6 +8,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <!-- Los cambios por publicar viven en changelog.d/ (un fragmento por PR); el PR de release los junta aquí con
      `node scripts/changelog.mjs release`. No hay sección [Unreleased]: ver CONTRIBUTING.md. -->
 
+## [0.19.0] - 2026-12-26
+
+### Added
+- `CabeceraPagina` acepta `nivel` (1 a 6, por defecto 1) para elegir el encabezado del título sin cambiar su aspecto, y así no repetir el `h1` de la página (#338). Vuelve a copiar `patrones/cabecera-pagina`.
+- `BORDE_FORZADO` en `lib/estilos.ts`: un borde real de 1 px que solo existe en colores forzados, para las superficies cuyo límite es `ring-*` o una sombra (#295).
+- **`DESHABILITADO`** (`lib/estilos`): la receta de `:disabled` del kit (cursor `not-allowed` y atenuado al 60 %) se exporta para usarla en controles propios; `CAMPO_BASE`, `SELECT_NATIVO` y `BotonCerrar` la usan y se ven igual que antes (#346). No cubre `aria-disabled`. Vuelve a copiar `lib/estilos.ts` y `ui/boton-cerrar.tsx`.
+
+### Changed
+- **Un `BotonCerrar` con `disabled` ahora se ve deshabilitado**: cursor `not-allowed` y la X atenuada al 60 % (al 40 % con `heredarColor`), sin añadir clases (#334). Si lo compensabas con clases propias (`disabled:opacity-*`), puedes quitarlas; las tuyas siguen mandando. Vuelve a copiar `ui/boton-cerrar`.
+- **`CampoCodigo` dentro de un `Campo` toma el nombre de su etiqueta** (`aria-labelledby`), en lugar de anunciarse siempre como «Código de verificación» (#337). Un `textos.grupo` explícito sigue mandando, y suelto o con otro `id` no cambia. Qué se rompe al subir de versión (paquete npm o copia): las pruebas de la app que buscan el grupo como «Código de verificación» dentro de un `Campo` con etiqueta lo encuentran ahora por la etiqueta; `textos={{ grupo: "Código de verificación" }}` conserva el nombre anterior. Quien lo copió con la CLI, que vuelva a copiar `formularios/campo-codigo`.
+- **`khipu-ds add movimiento` ya no copia `components/movimiento` en silencio: falla (sale con 1, sin copiar nada) y pide la clave completa.** Usa `add components/movimiento` para el provider de movimiento o `add lib/movimiento` para las curvas y duraciones. Los demás nombres repetidos (`calendario`, `grupo-casillas`, `rail`) copian lo mismo que antes, porque el componente ya trae su `lib/`; lo que cambia es la salida: `list` y «Componentes resueltos» de `add` muestran los cuatro con su clave completa. Nada que volver a copiar (#135).
+- **`Paleta` cambia su recorrido con el teclado y su marcado:** las opciones salen del orden de Tab y el foco se queda en el buscador; se eligen con ↓, ↑ y Enter. El buscador pasa a ser `combobox` y las opciones dejan de ser `button` (una prueba o un estilo que los busque así debe cambiarlo). Vuelve a copiar `navegacion/paleta` (#293).
+
+### Fixed
+- `AvisoResponsivo` y `Tooltip`: en colores forzados (Windows) llevan un borde de 1 px; antes se confundían con la página. Fuera de ese modo no cambia nada. Con la CLI, vuelve a copiar con `--force` `patrones/aviso-responsivo`, `feedback/tooltip` y `lib/estilos` (#295).
+- Con el modo de colores forzados del sistema, los botones secundarios (`ACCION_SECUNDARIA`, `BOTON_SECUNDARIO` y `BOTON_SECUNDARIO_PIE`) muestran su borde: era una sombra, que ese modo anula, y quedaban como texto suelto (#296). En las pestañas segmentadas el foco se dibuja más adentro en ese modo. Fuera de él no cambia nada. Vuelve a copiar `lib/estilos.ts`.
+- `khipu-ds add` con un nombre como `constructor` responde «No se encontró» en vez de fallar con un stack trace (#135).
+- `Paleta` (⌘K) sigue el patrón combobox: el lector de pantalla recibe la opción activa al moverse con las flechas (con el nombre de su grupo), la lista la mantiene a la vista y «Sin resultados» se anuncia. Con la CLI, vuelve a copiar con `--force` `navegacion/paleta` (#293).
+- Con el modo de colores forzados del sistema, los popups muestran su límite: `Select`, `Menu` y sus submenús, `Popover` (también el calendario de `EntradaFecha`), `HoverCard`, `Dialog`, `Sheet`, `Drawer`, las listas de `Combobox`, `Autocomplete` y `EntradaHora` y la etiqueta flotante de los gráficos (#295). Su borde era una sombra, que ese modo anula. Fuera de él no cambia nada. Vuelve a copiar `lib/estilos.ts`, `ui/select.tsx`, `ui/menu.tsx`, `ui/popover.tsx`, `ui/hover-card.tsx`, `ui/dialog.tsx`, `ui/sheet.tsx`, `ui/drawer.tsx` y `datos/grafico.tsx`.
+- Las tarjetas elevables (`TARJETA_ELEVABLE`, usada por `Metrica`, `Kpi`, `TarjetaMetrica` y `TarjetaEnlace`) ya no vibran con el cursor quieto en su borde inferior. Al subir 2 px se apartaban del puntero, perdían el hover, bajaban y volvían a subir en bucle (#319). Mientras está elevada, un `::before` transparente detrás del contenido cubre la huella que tenía en reposo. El aspecto no cambia, y con «reducir movimiento» todo sigue igual. Vuelve a copiar `lib/estilos.ts`.
+
 ## [0.18.0] - 2026-12-25
 
 ### Added
