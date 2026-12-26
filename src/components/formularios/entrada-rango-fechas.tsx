@@ -6,7 +6,7 @@ import { useAtributosCampo, useCampo } from "@/components/formularios/campo-cont
 import { EntradaFechaBase } from "@/components/formularios/entrada-fecha";
 import { dentroDeRango, elegirExtremo, hoyIso, sumarDias, type RangoFechas } from "@/lib/calendario";
 import { esLocaleFecha, type LocaleFecha } from "@/lib/formato";
-import { FOCO } from "@/lib/estilos";
+import { DESHABILITADO, FOCO } from "@/lib/estilos";
 import { cn } from "@/lib/utils";
 
 export type { RangoFechas };
@@ -168,7 +168,7 @@ export function EntradaRangoFechas({
                 if (cabe(p.desde(hasta), hasta)) onCambio({ desde: p.desde(hasta), hasta });
               }}
               // Deshabilitado sigue recibiendo el puntero: su `title` tiene que poder verse.
-              className={cn("rounded-md border border-border/60 bg-secondary/80 px-2 py-1 text-etiqueta font-medium text-muted-foreground transition-colors not-disabled:hover:bg-secondary not-disabled:hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60", FOCO)}
+              className={cn("rounded-md border border-border/60 bg-secondary/80 px-2 py-1 text-etiqueta font-medium text-muted-foreground transition-colors not-disabled:hover:bg-secondary not-disabled:hover:text-foreground", DESHABILITADO, FOCO)}
             >
               {atajos[p.id]}
             </button>
