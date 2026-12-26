@@ -1,5 +1,5 @@
 ---
-name: khipu · Design System del portal
+name: khipu design system
 version: 2026-11-01
 colors:
   background: '#eceef1'
