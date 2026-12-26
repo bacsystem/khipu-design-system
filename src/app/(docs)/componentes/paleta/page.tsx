@@ -3,7 +3,7 @@ import { PaletaDeMuestra } from "./demos";
 
 const CODIGO = `import { Paleta } from "khipu-design-system/navegacion/paleta";
 
-// Una vez en el layout: se abre con ⌘K / Ctrl+K o con open.
+{/* Una vez en el layout: se abre con ⌘K / Ctrl+K o con open. */}
 <Paleta
   open={abierta}
   onOpenChange={setAbierta}
