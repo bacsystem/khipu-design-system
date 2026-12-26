@@ -1,20 +1,18 @@
 // El «Código» de todas las páginas de la demo (#331): el lector lo copia, así que importa lo que usa, no importa de más y no
 // deja comentarios que se pintan como texto. Las páginas se descubren; una nueva entra sola.
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { cargarTsx } from "./cargar-tsx.mjs";
-import { codigoDe, comentariosEnJsx, faltantes, sobrantes } from "./snippets-docs.mjs";
+import { codigoDe, comentariosEnJsx, faltantes, paginasConCodigo, sobrantes } from "./snippets-docs.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const APP = join(RAIZ, "src/app");
 const { rutasPublicadas } = await cargarTsx("app/_docs/paginas");
-const PAGINAS = readdirSync(APP, { recursive: true })
-  .filter((f) => f.endsWith("page.tsx"))
-  .map((f) => join(APP, f))
-  .filter((f) => /<PaginaComponente[\s>]/.test(readFileSync(f, "utf8")));
+const PAGINAS = paginasConCodigo(join(APP, "(docs)"));
 
 /** Todo lo que exporta la librería: un fragmento que use uno de estos nombres tiene que importarlo, también si va en minúscula. */
 const EXPORTADOS = new Set();
@@ -24,7 +22,7 @@ for (const carpeta of ["components", "lib"]) {
   }
 }
 
-test("cada página de componente pasa su `CODIGO` literal", () => {
+test("cada página con «Código» pasa su `CODIGO` literal", () => {
   // Todas las entradas de /componentes publicadas tienen que estar: así un fallo del descubrimiento no deja el test en verde.
   const conPagina = new Set(PAGINAS.map((f) => `/${relative(join(APP, "(docs)"), dirname(f))}`));
   assert.deepEqual(rutasPublicadas().filter((ruta) => ruta.startsWith("/componentes/") && !conPagina.has(ruta)), []);
@@ -62,4 +60,22 @@ test("las comprobaciones ven cada defecto, y no confunden lo que pone la app", a
   assert.deepEqual(comentariosEnJsx(`<div>\n  // dentro\n  <A /> // detrás\n</div>`), ["comentario que se pinta como texto: // dentro", "comentario que se pinta como texto: // detrás"]);
   assert.deepEqual(comentariosEnJsx(`<A />\n// entre dos\n<B />`), ["comentario que se pinta como texto: // entre dos"]);
   assert.deepEqual(comentariosEnJsx(`// antes de todo\nconst a = 1; // al final\n// sobre el JSX\n<a href="https://x.pe">{/* bien */}\n  {x // bien\n  }\n</a>`), []);
+});
+
+test("se revisa el «Código» de cualquier plantilla: de componente y de guía", (t) => {
+  const carpeta = mkdtempSync(join(tmpdir(), "khipu-paginas-"));
+  t.after(() => rmSync(carpeta, { recursive: true, force: true }));
+  const escribir = (ruta, texto) => {
+    mkdirSync(dirname(join(carpeta, ruta)), { recursive: true });
+    writeFileSync(join(carpeta, ruta), texto);
+  };
+  const codigo = "const CODIGO = `<Button />`;\n";
+  escribir("componentes/button/page.tsx", `${codigo}export default () => <PaginaComponente slug="button" codigo={CODIGO} />;`);
+  escribir("fundamentos/colores/page.tsx", `${codigo}export default () => (\n  <PaginaGuia slug="colores">\n    <BloqueCodigo url="Código" codigo={CODIGO} />\n  </PaginaGuia>\n);`);
+  // Una guía sin «Código» (solo un comando) no entra, ni un archivo que no es la página.
+  escribir("empezar/instalacion/page.tsx", `export default () => <PaginaGuia><BloqueCodigo url="Instalar" codigo="npm i" /></PaginaGuia>;`);
+  escribir("fundamentos/colores/demo.tsx", `<BloqueCodigo url="Código" />`);
+  const halladas = paginasConCodigo(carpeta).map((f) => relative(carpeta, f)).sort();
+  assert.deepEqual(halladas, [join("componentes", "button", "page.tsx"), join("fundamentos", "colores", "page.tsx")]);
+  assert.equal(codigoDe(join(carpeta, halladas[1])), "<Button />");
 });

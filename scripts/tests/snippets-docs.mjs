@@ -1,10 +1,20 @@
 // Ayuda de las pruebas de las páginas de componentes: revisa que el fragmento «Código» traiga lo que usa. No es una prueba.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import ts from "typescript";
 import { cargarTsx } from "./cargar-tsx.mjs";
 
 const analizar = (codigo) => ts.createSourceFile("x.tsx", codigo, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+
+/**
+ * Las páginas bajo `carpeta` que muestran un «Código», usen la plantilla que usen: `PaginaComponente` (lo pinta con su prop
+ * `codigo`) o un bloque propio con `url="Código"`, como las de `PaginaGuia`.
+ */
+export const paginasConCodigo = (carpeta) =>
+  readdirSync(carpeta, { recursive: true })
+    .filter((f) => f.endsWith("page.tsx"))
+    .map((f) => join(carpeta, f))
+    .filter((f) => /<PaginaComponente[\s>]|\surl="Código"/.test(readFileSync(f, "utf8")));
 
 /** El texto de `const CODIGO = `…`` de un `page.tsx`. */
 export function codigoDe(ruta) {
