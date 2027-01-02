@@ -2,7 +2,7 @@
 
 Design system para aplicaciones web de cualquier dominio: tokens (claro/oscuro), componentes base sobre [base-ui](https://base-ui.com), componentes de navegación (sidebar, top bar, selector de contexto, menú de usuario), patrones (métricas, pills, tablas, diálogos, código) y componentes de feedback, formularios, navegación y datos. Stack: **Next.js 15 y 16 · React 19 · Tailwind v4 · Motion · Phosphor**.
 
-Es genérico: cualquier cliente lo puede usar en cualquier proyecto, del dominio o el país que sea. Nació en el portal de facturación electrónica [khipu](https://github.com/bacsystem), pero está desacoplado de él: rutas, textos, iconos y handlers entran por props, y nada de un negocio concreto vive dentro de los componentes.
+Es genérico: cualquier cliente lo puede usar en cualquier proyecto, del dominio o el país que sea. Nació en el portal de facturación electrónica [khipu](https://github.com/bacsystem), pero está desacoplado de él: rutas, textos, iconos y handlers entran por props. Quedan algunos valores por defecto de ese origen (moneda, zona horaria, locale, el diseño por defecto); se están volviendo neutrales en [#355](https://github.com/bacsystem/khipu-design-system/issues/355), sin romper a quien ya los usa.
 
 - **Guía visual** (un solo HTML, claro/oscuro): [`docs/guia-visual.html`](docs/guia-visual.html)
 - **Catálogo y convenciones**: [`docs/design-system.md`](docs/design-system.md)
