@@ -4,11 +4,11 @@ Guidance for coding agents in this repository: Claude Code reads it directly; Ge
 
 ## What this is
 
-`khipu-design-system` (repo `bacsystem/khipu-design-system`, public, MIT) is the shared design system for **many projects**, not only khipu: tokens, components and patterns for Next.js 15.5+/16 apps with React 19, Tailwind v4, `@base-ui/react`, Phosphor icons and Motion. It was extracted from the khipu portal (SUNAT electronic invoicing for Peru), which is why the demo app and some defaults speak Peruvian business UI (RUC, series `F001-00000136`, PEN/USD).
+`khipu-design-system` (repo `bacsystem/khipu-design-system`, public, MIT) is the shared design system for **many projects**, not only khipu: tokens, components and patterns for Next.js 15.5+/16 apps with React 19, Tailwind v4, `@base-ui/react`, Phosphor icons and Motion. It was born in the khipu portal (electronic invoicing), but it is generic: any client can use it for any kind of project, of any domain or country. The demo app and the docs site use neutral, invented data; a few component defaults still carry the origin (currency `S/`/PEN in `EntradaMonto`, `+51`) and are being made neutral through deprecation, never by breaking consumers.
 
 **Goal (milestone «v1.0 — catálogo completo»):** a catalog as complete as Angular Material or Bootstrap, so every project adopts it instead of writing its own components. The gap analysis of 2026-12-12 is in issues #112–#133 (labels `prioridad: alta|media|baja`).
 
-**Users:** developers of every app that consumes it (khipu portal and backoffice, and other projects of different domains), never end users directly.
+**Users:** developers of every app that consumes it, of any client and domain (khipu's portal and backoffice are just two of them), never end users directly.
 
 **Because many projects depend on it:**
 - **Domain-agnostic components.** No business rule of one product (SUNAT, invoicing, a specific API) inside a component: domain words live in props, defaults that can be overridden, or the demo data in `src/app/(docs)/componentes` and `src/app/ejemplos`. A component that only makes sense for one product belongs in that product.
@@ -136,7 +136,7 @@ Each developer owns the tests of its components in `scripts/tests/`. A developer
 
 **Secrets.** The repo holds none: CI uses only `GITHUB_TOKEN`. Never commit `.env*`, `*.pem`, npm tokens or credentials of the consuming apps.
 
-**Publication.** The repo is public. Issues, PRs, fixtures and the demo app carry no customer data, no real RUC/DNI of real companies or people, no real certificates, and nothing from the khipu product's private docs (pricing, business plan, audits, internal strategy). Use invented data (`ACME PERÚ S.A.C.`, `20123456789`).
+**Publication.** The repo is public. Issues, PRs, fixtures and the demo app carry no customer data, no real RUC/DNI of real companies or people, no real certificates, and nothing from the khipu product's private docs (pricing, business plan, audits, internal strategy). Use invented, domain-neutral data (`ACME S.A.`, `Proyecto Aurora`, `ana@example.com`); never a real tax ID.
 
 ## Status docs
 

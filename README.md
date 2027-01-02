@@ -1,8 +1,8 @@
 # khipu design system
 
-Design system para aplicaciones de gestión: tokens (claro/oscuro), componentes base sobre [base-ui](https://base-ui.com), componentes de navegación (sidebar, top bar, selector de contexto, menú de usuario), patrones (métricas, pills, tablas, diálogos, código) y componentes de feedback, formularios, navegación y datos. Stack: **Next.js 15 y 16 · React 19 · Tailwind v4 · Motion · Phosphor**.
+Design system para aplicaciones web de cualquier dominio: tokens (claro/oscuro), componentes base sobre [base-ui](https://base-ui.com), componentes de navegación (sidebar, top bar, selector de contexto, menú de usuario), patrones (métricas, pills, tablas, diálogos, código) y componentes de feedback, formularios, navegación y datos. Stack: **Next.js 15 y 16 · React 19 · Tailwind v4 · Motion · Phosphor**.
 
-Nació en el portal de facturación electrónica [khipu](https://github.com/bacsystem) y está desacoplado de él: rutas, textos, iconos y handlers entran por props.
+Es genérico: cualquier cliente lo puede usar en cualquier proyecto, del dominio o el país que sea. Nació en el portal de facturación electrónica [khipu](https://github.com/bacsystem), pero está desacoplado de él: rutas, textos, iconos y handlers entran por props, y nada de un negocio concreto vive dentro de los componentes.
 
 - **Guía visual** (un solo HTML, claro/oscuro): [`docs/guia-visual.html`](docs/guia-visual.html)
 - **Catálogo y convenciones**: [`docs/design-system.md`](docs/design-system.md)
